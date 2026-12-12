@@ -1,0 +1,20 @@
+[
+    {
+        "id": "workspace",
+        "name": "Workspace",
+        "namespace": "default",
+        "machineId": "replace-with-runner-machine-id",
+        "profileId": "chat",
+        "cwd": "/srv/projects/workspace",
+        "tmux": "workspace"
+    },
+    {
+        "id": "docs",
+        "name": "Docs",
+        "namespace": "default",
+        "machineId": "replace-with-runner-machine-id",
+        "profileId": "api",
+        "cwd": "/srv/projects/docs",
+        "tmux": "docs"
+    }
+]

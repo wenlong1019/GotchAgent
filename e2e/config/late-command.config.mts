@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
-import base from './playwright.config'
+import base from '../../playwright.config.mjs'
 
-export default defineConfig({ ...base,
+export default defineConfig({
+    ...base,
     testMatch: ['late-codex-command-results.spec.ts'],
     projects: [
         { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--no-sandbox'] } } },

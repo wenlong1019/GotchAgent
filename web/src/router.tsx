@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NativeAppPromoButton, NativeAppPromoSheet } from '@/components/NativeAppPromo'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import {
     Outlet,
     createRootRoute,
@@ -23,7 +23,8 @@ import {
 } from '@/lib/sessionNavigation'
 import { App } from '@/App'
 import { SessionChat } from '@/components/SessionChat'
-import { FleetAgents } from '@/components/FleetAgents'
+import { FleetAgents } from '@/panefleet/FleetAgents'
+import { useFleetSession } from '@/panefleet/useFleetSession'
 import { SessionList } from '@/components/SessionList'
 import { SidebarShowButton } from '@/components/SidebarToggle'
 import { NewSession } from '@/components/NewSession'
@@ -440,17 +441,7 @@ function SessionPage() {
     const addToast = useAddToast()
     const { sessionId } = useParams({ from: '/sessions/$sessionId' })
     const { outline, messageId, messageQuery, pendingRequestId, fleet } = useSearch({ from: '/sessions/$sessionId' })
-    const fleetQuery = useQuery({
-        queryKey: ['fleet-follow', api?.getReadStateScope(), fleet],
-        queryFn: () => api!.fleetAction(fleet!, { action: 'status' }),
-        enabled: !!api && !!fleet, refetchInterval: 1000, retry: false
-    })
-    const fleetState = fleetQuery.data
-    useEffect(() => {
-        if (fleet && fleetState?.ready && fleetState.sessionId !== sessionId) {
-            void navigate({ to: '/sessions/$sessionId', params: { sessionId: fleetState.sessionId }, search: { fleet }, replace: true })
-        }
-    }, [fleet, fleetState, sessionId, navigate])
+    const fleetSession = useFleetSession(api, fleet, sessionId)
     const {
         effectiveMessageId: effectiveInitialMessageId,
         effectiveMessageQuery: effectiveInitialMessageQuery,
@@ -981,23 +972,19 @@ function SessionPage() {
         )
     }
 
-    if (fleet && (!fleetState?.ready || fleetState.sessionId !== sessionId || fleetQuery.isError)) {
+    if (fleetSession && !fleetSession.ready) {
         return <div role="status" className="m-auto p-4 text-sm">
-            {fleetQuery.error?.message ?? '等待固定 tmux pane 接入当前对话…'}
-            <button type="button" className="ml-2 underline" onClick={() => api.fleetAction(fleet, { action: 'open' })
-                .then(() => fleetQuery.refetch()).catch(e => addToast({ title: 'PaneFleet', body: String(e), sessionId, url: '' }))}>重新接入</button>
+            {fleetSession.error ?? '等待固定 tmux pane 接入当前对话…'}
+            <button type="button" className="ml-2 underline" onClick={() => fleetSession.reconnect()
+                .catch(e => addToast({ title: 'PaneFleet', body: String(e), sessionId, url: '' }))}>重新接入</button>
         </div>
     }
     return (
         <SessionChat
-            fleetHistory={fleet && fleetState ? fleetState.history.map(id => ({
+            fleetHistory={fleetSession?.history.map(id => ({
                 id, label: allSessions.find(session => session.id === id)?.metadata?.name ?? id
-            })) : undefined}
-            fleetCommand={fleet && fleetState ? async (target?: string) => {
-                const shared = { sessionId, runtimeId: fleetState.runtimeId, version: fleetState.version }
-                await api.fleetAction(fleet, target ? { action: 'resume', target, ...shared } : { action: 'new', ...shared })
-                await fleetQuery.refetch()
-            } : undefined}
+            }))}
+            fleetCommand={fleetSession?.switchSession}
             checkingSession={checkingSession}
             readThroughRevision={readThroughRevision}
             api={api}
@@ -1024,14 +1011,7 @@ function SessionPage() {
             onLoadMore={loadMoreMessages}
             onLoadNewer={handleLoadNewerMessages}
             onCancelLoadMore={cancelLoadMoreMessages}
-            onSend={fleet && fleetState ? async (...args) => {
-                const live = await api.fleetAction(fleet, { action: 'status' })
-                if (!live.ready || live.sessionId !== sessionId || live.runtimeId !== fleetState.runtimeId || live.version !== fleetState.version) {
-                    await fleetQuery.refetch()
-                    return false
-                }
-                return sendMessage(...args)
-            } : sendMessage}
+            onSend={fleetSession ? async (...args) => await fleetSession.canSend() && sendMessage(...args) : sendMessage}
             resolveSessionIdForUpload={async (id) => (await resolveSessionId(id)).sessionId}
             onUploadSessionResolved={handleSessionResolved}
             resolveSessionIdForVoice={resolveVoiceSessionId}

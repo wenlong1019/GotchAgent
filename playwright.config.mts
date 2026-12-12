@@ -1,11 +1,12 @@
 import { defineConfig, devices } from '@playwright/test'
+import { join } from 'node:path'
 
 const PORT = Number(process.env.PLAYWRIGHT_WEB_PORT ?? 5179)
 const BASE_URL = `http://localhost:${PORT}`
 
 export default defineConfig({
-    testDir: './e2e',
-    // Peer-stack specs need HAPI_PEER_* + mirror tooling; run via playwright.peer.config.ts only.
+    // Configs under e2e/config reuse these paths from a different directory.
+    testDir: join(import.meta.dirname, 'e2e'),
     testIgnore: ['**/peer/**'],
     timeout: 30_000,
     expect: { timeout: 5_000 },
@@ -38,6 +39,7 @@ export default defineConfig({
         },
     ],
     webServer: {
+        cwd: import.meta.dirname,
         // The fixture page mounts ScratchlistPanel in isolation; no hub
         // is required, which is why this dev server doesn't proxy /api.
         command: `bun run --cwd web dev -- --port ${PORT} --strictPort`,

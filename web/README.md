@@ -242,18 +242,25 @@ Unit tests run under vitest + jsdom:
 bun run test:web
 ```
 
-End-to-end browser tests for the scratchlist component (real Chromium, real
-`inert` focus blocking, real localStorage round-trips) live at the repo root
-under `e2e/`:
+Run the fixture-based Chromium suite in [`e2e/`](../e2e/) from the repository
+root. Playwright discovers [the default config](../playwright.config.mts).
+Specialized browser configurations live in [`e2e/config/`](../e2e/config/).
 
 ```bash
 bun run test:e2e          # headless
 bun run test:e2e:ui       # Playwright UI mode (debug)
+bun run test:e2e -c e2e/config/image-preview.config.mts
 ```
 
-The spec drives a Vite-served fixture page (`web/e2e-fixtures/scratchlist-fixture.html`)
-that mounts the production `ScratchlistPanel` in isolation, so no hub /
-auth / socket setup is required.
+For example, the scratchlist spec uses a Vite-served fixture page
+(`web/e2e-fixtures/scratchlist-fixture.html`) that mounts the production
+`ScratchlistPanel` in isolation. It runs without a hub or authentication.
+
+The Web workspace has its own [specs](e2e/), [default config](playwright.config.ts)
+and [live Hub configs](e2e/config/). Use `bun run --cwd web playwright test --list`
+to list that suite with the workspace's Playwright version. The root scripts
+`test:mermaid-lightbox:live` and `test:session-content-search:live` also use
+that version. Run live tests only against an isolated test Hub.
 
 ## Build
 

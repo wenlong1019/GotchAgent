@@ -1,10 +1,9 @@
-import { defineConfig, devices } from '@playwright/test'
-
-const chromePath = process.env.PLAYWRIGHT_CHROME_PATH
+import { defineConfig } from '@playwright/test'
+import { desktopChrome } from './chromium'
 
 /** Live hub session tests — no Vite; hits HAPI_URL with HAPI_LIVE=1. */
 export default defineConfig({
-    testDir: './e2e',
+    testDir: '..',
     testMatch: [
         'mermaid-lightbox-session.spec.ts',
         'session-list-filter-session.spec.ts',
@@ -22,15 +21,7 @@ export default defineConfig({
     workers: 1,
     reporter: [['list']],
     use: {
-        ...devices['Desktop Chrome'],
+        ...desktopChrome,
         viewport: { width: 1440, height: 1100 },
-        ...(chromePath
-            ? {
-                launchOptions: {
-                    executablePath: chromePath,
-                    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-                },
-            }
-            : {}),
     },
 })

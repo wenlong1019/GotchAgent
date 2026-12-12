@@ -7,7 +7,7 @@ export async function runCli(): Promise<void> {
     const args = getCliArgs()
 
     if (args[0] === 'panefleet-pane') {
-        const { followPane } = await import('@/runner/paneFleetTerminal')
+        const { followPane } = await import('@/panefleet/terminal')
         return followPane(args[1])
     }
 

@@ -1,8 +1,9 @@
 import { mkdir, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { FleetAgent, FleetId } from '../shared/src/paneFleet'
-import { withSettingsFileLock } from '../shared/src/settingsFileLock'
+import { FleetAgent, FleetId } from '@hapi/protocol/paneFleet'
+import { withSettingsFileLock } from '@hapi/protocol/settingsFileLock'
+
 const [invoked, name = 'workspace', path = invoked] = process.argv.slice(2)
 const id = FleetId.parse(name)
 const cwd = await realpath(resolve(invoked, path))

@@ -1,9 +1,10 @@
 import { defineConfig } from '@playwright/test'
-import base from './playwright.config'
+import base from '../../playwright.config.mjs'
 
 export default defineConfig({
     ...base,
-    testMatch: ['**/composer-image-preview.spec.ts', '**/image-preview-back.spec.ts'],
+    testMatch: '**/composer-image-drag.spec.ts',
+    timeout: 60_000,
     projects: [
         ...base.projects!,
         { name: 'firefox', use: { browserName: 'firefox' } },

@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
-import base from './playwright.config'
+import { resolve } from 'node:path'
+import base from '../../playwright.config.mjs'
 
 export default defineConfig({
     ...base,
@@ -7,7 +8,7 @@ export default defineConfig({
     retries: 0,
     timeout: 60_000,
     reporter: 'list',
-    outputDir: process.env.HAPI_E2E_ARTIFACT_DIR ?? 'test-results/attachments',
+    outputDir: resolve(import.meta.dirname, '../..', process.env.HAPI_E2E_ARTIFACT_DIR ?? 'test-results/attachments'),
     use: { ...base.use, serviceWorkers: 'block', video: process.env.HAPI_RECORD_E2E ? 'on' : 'retain-on-failure' },
     projects: [
         { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

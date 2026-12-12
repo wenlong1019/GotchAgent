@@ -115,7 +115,13 @@ trust_level = "trusted"
             processes.append(subprocess.Popen([CLI, *args], env=env, cwd=ROOT, stdout=log, stderr=log, start_new_session=True))
             log.close()
             if args[0] == 'hub':
-                jwt = until(lambda: api('/auth', {'accessToken': env['CLI_API_TOKEN']}), lambda v: 'token' in v, 'hub ready')['token']
+                login = until(lambda: api('/auth', {'accessToken': env['CLI_API_TOKEN']}), lambda v: 'token' in v, 'hub ready')
+                try:
+                    with urllib.request.urlopen(url + '/api/fleet', timeout=10):
+                        raise AssertionError('unauthenticated fleet access')
+                except urllib.error.HTTPError as e:
+                    assert e.code == 401
+                jwt = login['token']
         until(lambda: api('/machines'), lambda v: v['machines'], 'runner ready')
         assert len(api('/fleet')['agents']) == 1
         run('tmux', 'new-session', '-d', '-s', 'workspace', 'sleep', '180')
@@ -187,7 +193,7 @@ trust_level = "trusted"
             assert manual['runtimeId'] != native['runtimeId']
             print('verified manual HAPI session reuse passed', flush=True)
         if '--browser' in sys.argv:
-            subprocess.run(['node', str(ROOT / 'scripts/tests/panefleet-browser.mjs')], check=True, text=True,
+            subprocess.run(['node', str(Path(__file__).with_name('browser.mjs'))], check=True, text=True,
                            input=json.dumps(dict(url=url, token=env['CLI_API_TOKEN'], sessionId=native['sessionId'])))
     except BaseException:
         for file in (hh / 'logs').glob('*'):

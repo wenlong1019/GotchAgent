@@ -6,7 +6,6 @@ import {
     RenameMachineRequestSchema,
     SpawnSessionRequestSchema
 } from '@hapi/protocol'
-import { registerFleetRoutes } from './paneFleet'
 import { Hono, type Context } from 'hono'
 import {
     resolvePeerSpawnConfig,
@@ -67,7 +66,6 @@ export function createMachinesRoutes(
     options?: MachinesRoutesOptions
 ): Hono<WebAppEnv> {
     const app = new Hono<WebAppEnv>()
-    if (options?.dataDir) registerFleetRoutes(app, options.dataDir, getSyncEngine)
     const requireUsageQueryCapability = (c: Context<WebAppEnv>, machine: Machine | Response): Response | null => {
         if (machine instanceof Response) return machine
         if (!machine.metadata?.capabilities?.includes(MACHINE_CAPABILITIES.UsageQuery)) {
