@@ -4,7 +4,7 @@ PaneFleet 把 Linux 节点上的 Codex 工作目录组织成可重复打开的 A
 
 ## 本地启动
 
-需要 Bun 1.4.4、Node.js 22.16+（构建和测试工具）、tmux、Python 3（验收脚本）和支持共享协议的官方 Codex CLI（至少 0.154.0）。本地构建使用 Bun workspace 和 npm 包。这个工作目录已准备了 Bun、Node.js 和 tmux，启动器会优先使用 `.local/bin`。
+需要 Bun 1.4.4、Node.js 22.16+（构建和测试工具）、tmux、Python 3（验收脚本）和支持共享协议的官方 Codex CLI（至少 0.154.0）。请自行安装这些工具。启动器会优先使用 `.local/bin`，该目录不随仓库分发。
 
 ```bash
 # 全新检出时先安装依赖
@@ -37,6 +37,8 @@ tmux 默认用 `Ctrl-b d` 分离终端。Runner 启动的 wrapper 持有引擎�
 ```bash
 CODEX_HOME="$PWD/.local/home/profiles/default" codex login
 ```
+
+默认的 `.local/` 已由 Git 忽略。自定义 `HAPI_HOME` 或 `CODEX_HOME` 时，建议选择仓库外的目录。请勿提交访问令牌、真实节点配置、登录文件、会话数据库或日志。分享配置示例时，请使用占位路径和环境变量名。
 
 | 配置文件 | 内容 |
 | --- | --- |
@@ -74,4 +76,4 @@ python3 scripts/tests/panefleet-smoke.py
 
 ## 来源与许可
 
-PaneFleet 的本地工作树基于 HAPI 提交 `bea661ca`。上游的 CLI、Runner、Hub、Web 和共享协议均保留在对应 workspace 中。PaneFleet 的新增代码沿用仓库的 [GNU AGPL v3 许可证](LICENSE)。HAPI 功能可参考[上游使用指南](docs/guide/how-it-works.md)。
+PaneFleet 基于 [HAPI 提交 `bea661ca`](https://github.com/tiann/hapi/commit/bea661caae6d85f302b5b90e88cb81a5f8c915fe)。上游的 CLI、Runner、Hub、Web 和共享协议均保留在对应 workspace 中。PaneFleet 的新增代码沿用仓库的 [GNU AGPL v3 许可证](LICENSE)。HAPI 功能可参考[上游使用指南](docs/guide/how-it-works.md)。

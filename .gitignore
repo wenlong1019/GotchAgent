@@ -82,3 +82,24 @@ android/app/google-services.json
 
 /hapi/
 /.local/
+
+# Local PaneFleet, HAPI and Codex state, including custom data directories
+.hapi/
+.codex/
+panefleet.json
+panefleet-profiles.json
+panefleet-bindings/
+codex-runtimes/
+settings.json
+auth.json
+hapi.db
+hapi.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
