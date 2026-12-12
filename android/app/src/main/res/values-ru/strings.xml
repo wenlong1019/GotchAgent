@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HAPI</string>
+    <string name="app_name">GotchAgent</string>
 
     <!-- Markdown / code / diff rendering (B-M2d1) -->
     <string name="code_copy">Копировать</string>
@@ -15,8 +15,8 @@
 
     <!-- Pairing (B-M1d) -->
     <string name="pairing_title">Сопряжение с хабом</string>
-    <string name="pairing_intro">HAPI размещается самостоятельно: ваши агенты кодинга работают на ваших машинах за хабом HAPI, которым управляете вы. Сопрягите это приложение с хабом, чтобы наблюдать за ними и управлять ими с телефона.</string>
-    <string name="pairing_hint">Отсканируйте QR-код «Companion app», который хаб печатает при запуске (с --relay), либо введите URL хаба и токен доступа вручную.</string>
+    <string name="pairing_intro">GotchAgent размещается самостоятельно: ваши агенты кодинга работают на ваших машинах за хабом GotchAgent, которым управляете вы. Сопрягите это приложение с хабом, чтобы наблюдать за ними и управлять ими с телефона.</string>
+    <string name="pairing_hint">Отсканируйте QR-код в настройках веб-приложения или введите HTTPS-адрес и токен.</string>
     <string name="pairing_scan_qr">Сканировать QR-код</string>
     <string name="pairing_manual_entry">Ввести вручную</string>
     <string name="pairing_notice_dismiss">Закрыть</string>
@@ -33,7 +33,7 @@
 
     <!-- Manual entry -->
     <string name="pairing_manual_title">Ручное сопряжение</string>
-    <string name="pairing_manual_hint">Оба значения можно найти в терминале хаба при запуске или в веб-приложении в разделе Настройки → Сопряжение с приложением.</string>
+    <string name="pairing_manual_hint">Введите HTTPS-адрес Hub и токен доступа из команды gotchagent token.</string>
     <string name="pairing_hub_url_label">URL хаба</string>
     <string name="pairing_hub_url_placeholder">https://hub.example.com</string>
     <string name="pairing_token_label">Токен доступа</string>
@@ -43,7 +43,7 @@
     <!-- QR scan -->
     <string name="pairing_scan_title">Сканировать QR для сопряжения</string>
     <string name="pairing_scan_prompt">Наведите камеру на QR-код сопряжения</string>
-    <string name="pairing_scan_not_pairing_qr">Этот QR-код не является действительным HTTPS-кодом сопряжения HAPI. Отсканируйте один из двух QR-кодов, которые печатает хаб (Companion app или Web app).</string>
+    <string name="pairing_scan_not_pairing_qr">Этот QR-код не является действительным HTTPS-кодом сопряжения GotchAgent. Отсканируйте один из двух QR-кодов, которые печатает хаб (Companion app или Web app).</string>
     <string name="pairing_scan_again">Сканировать снова</string>
     <string name="pairing_scan_permission_rationale">Для сканирования QR-кода нужен доступ к камере. Можно также сопрячь вручную.</string>
     <string name="pairing_scan_grant_camera">Разрешить доступ к камере</string>
@@ -172,7 +172,6 @@
     <string name="settings_section_summaries">Сводки статуса сессий</string>
     <string name="settings_summary_contract">Формировать сводки статуса</string>
     <string name="settings_summary_contract_desc">По умолчанию выключено. При включении поддерживаемых агентов просят добавлять после каждого хода завершающую строку AGENT_NOTIFY_SUMMARY для уведомлений и записей о фоновой работе. Применяется к новым/возобновлённым сессиям. (Поддерживаются: Claude, Codex, OpenCode, удалённый Grok, Cursor ACP; пока не поддерживается: локальный Grok)</string>
-    <string name="settings_section_insights">Аналитика</string>
     <string name="settings_usage_summary">Использование токенов по агентам и моделям</string>
     <string name="settings_storage_summary">Размер базы данных хаба на диске</string>
 
@@ -239,7 +238,7 @@
     <string name="channel_ready">Агент готов</string>
     <string name="channel_ready_desc">Агент завершил работу и ждёт ввода</string>
     <string name="channel_other">Другие уведомления</string>
-    <string name="channel_other_desc">Прочие обновления от HAPI</string>
+    <string name="channel_other_desc">Прочие обновления от GotchAgent</string>
     <string name="notif_action_allow">Разрешить</string>
     <string name="notif_action_deny">Отклонить</string>
     <string name="notif_action_reply">Ответить</string>
@@ -299,7 +298,7 @@
     <string name="sessions_empty_title">Сессий пока нет</string>
     <string name="sessions_empty_loading_hint">Получение списка сессий с хаба.</string>
     <string name="sessions_empty_offline_hint">Потяните, чтобы повторить, когда вернётесь онлайн.</string>
-    <string name="sessions_empty_hint">Запустите агента через CLI hapi, и он появится здесь.</string>
+    <string name="sessions_empty_hint">Запустите агента через CLI gotchagent, и он появится здесь.</string>
     <string name="sessions_badge_needs_input">нужен ввод</string>
     <string name="sessions_badge_approve">одобрить %1$s</string>
     <string name="sessions_badge_pending">ожидает</string>
@@ -339,7 +338,6 @@
     <string name="chat_open_scratchlist_count">Заметки (%1$d)</string>
     <string name="chat_open_settings">Настройки сессии</string>
     <string name="chat_session_actions">Действия с сессией</string>
-    <string name="chat_scratchlist_badge">Заметки</string>
     <string name="chat_retry">Повторить</string>
     <string name="chat_loading_messages">Загрузка сообщений…</string>
     <string name="chat_loading_older">Загрузка старых сообщений…</string>
@@ -347,8 +345,6 @@
     <string name="chat_load_failed_hint">Проверьте подключение к хабу и попробуйте снова.</string>
     <string name="chat_empty_title">Сообщений пока нет</string>
     <string name="chat_empty_hint">Сообщения появятся здесь по мере работы агента.</string>
-    <string name="chat_new_messages_one">1 новое сообщение ↓</string>
-    <string name="chat_new_messages_many">Новых сообщений: %1$d ↓</string>
 
     <!-- Session status panel (live goal / todos / subagents / terminals) -->
     <string name="session_status_title">Статус сессии</string>
@@ -432,7 +428,7 @@
     <string name="chat_history_rewind_confirm_description">Откатить эту сессию к этому месту?\nИстория диалога после этого момента будет удалена безвозвратно. Файлы изменены не будут.</string>
     <string name="chat_history_rewind_pending">Откат…</string>
     <string name="chat_history_rewind_fallback_title">Откат недоступен</string>
-    <string name="chat_history_rewind_fallback_description">HAPI не изменил эту сессию, поскольку её нативная граница Codex неоднозначна.\nСоздать новую сессию до этого места? Текущая сессия не будет изменена.</string>
+    <string name="chat_history_rewind_fallback_description">GotchAgent не изменил эту сессию, поскольку её нативная граница Codex неоднозначна.\nСоздать новую сессию до этого места? Текущая сессия не будет изменена.</string>
     <string name="chat_history_rewind_fallback_fork">Форк здесь</string>
     <string name="chat_history_rewind_fallback_pending">Создание форка…</string>
 
@@ -555,8 +551,6 @@
         <item quantity="many">Сбойные инструменты: %1$d</item>
         <item quantity="other">Сбойные инструменты: %1$d</item>
     </plurals>
-    <string name="chat_agent_steps_one">1 шаг агента</string>
-    <string name="chat_agent_steps_many">Шаги агента: %1$d</string>
     <string name="chat_group_tools_one">1 инструмент</string>
     <string name="chat_group_tools_many">Инструменты: %1$d</string>
     <string name="chat_before">До</string>
@@ -794,7 +788,7 @@
     <string name="pairing_error_token_rejected">Хаб отклонил этот токен доступа. Токены меняются при ротации CLI_API_TOKEN на хабе — возьмите свежий QR-код или токен и попробуйте снова.</string>
     <string name="pairing_error_hub_gone">Этот хаб больше не сопряжён. Сопрягите его заново ниже.</string>
     <string name="pairing_error_unreachable">Не удалось связаться с %1$s. Проверьте адрес, сеть и то, что хаб запущен.</string>
-    <string name="pairing_error_not_a_hub">%1$s ответил, но это не похоже на хаб HAPI. Перепроверьте URL (это должен быть адрес самого хаба, а не веб-приложения).</string>
+    <string name="pairing_error_not_a_hub">%1$s ответил, но это не похоже на хаб GotchAgent. Перепроверьте URL (это должен быть адрес самого хаба, а не веб-приложения).</string>
     <string name="pairing_error_protocol_update_app">Этот хаб использует протокол v%1$d, а приложение поддерживает v%2$d. Обновите приложение и попробуйте снова.</string>
     <string name="pairing_error_protocol_update_hub">Этот хаб использует протокол v%1$d, а приложение поддерживает v%2$d. Обновите хаб и попробуйте снова.</string>
     <string name="pairing_error_auth_failed">Сопряжение не удалось (HTTP %1$d). Попробуйте снова через мгновение.</string>
@@ -818,7 +812,7 @@
     <string name="new_session_error_directory_outside_workspace_roots">Каталог должен находиться внутри одного из корней рабочего пространства этой машины.</string>
     <string name="directory_browser_error">Не удалось просмотреть каталоги</string>
     <string name="new_session_error_agent_availability">Не удалось проверить установленных агентов</string>
-    <string name="new_session_error_runner_upgrade_required">Обновите и перезапустите раннер HAPI этой машины перед созданием сессий.</string>
+    <string name="new_session_error_runner_upgrade_required">Обновите и перезапустите раннер GotchAgent этой машины перед созданием сессий.</string>
     <string name="new_session_error_no_available_agents">На этой машине не установлено ни одного поддерживаемого агента.</string>
     <string name="new_session_error_selected_agent_unavailable">Выбранный агент недоступен на этой машине.</string>
     <string name="chat_back_to_latest">К последним ↓</string>
@@ -841,10 +835,8 @@
     <string name="chat_share_turn_minutes_ago">%1$dm назад</string>
     <string name="chat_share_turn_hours_ago">%1$d ч назад</string>
     <string name="chat_share_turn_days_ago">%1$d д назад</string>
-    <string name="chat_share_turn_footer">Generated by HAPI</string>
+    <string name="chat_share_turn_footer">Generated by GotchAgent</string>
     <string name="chat_copy_full_content">Копировать всё содержимое</string>
-    <string name="chat_showing_parts">Показано %1$d из %2$d частей</string>
-    <string name="chat_load_more_content">Загрузить больше</string>
     <string name="tool_questions_answers">Вопросы и ответы</string>
     <string name="tool_question_answers">Ответы</string>
     <string name="tool_custom_answer">Свой ответ</string>
@@ -969,7 +961,7 @@
     <string name="connection_reason_closed">поток закрыт</string>
     <string name="connection_reason_http_code">HTTP %1$d</string>
     <string name="runner_skew_summary_title">Устаревших раннеров: %1$d</string>
-    <string name="runner_skew_summary_body">Обновите HAPI CLI на каждом хосте ниже, затем перезапустите соответствующий раннер. Сверните или отложите этот баннер, чтобы добраться до сессий под ним.</string>
+    <string name="runner_skew_summary_body">Обновите GotchAgent CLI на каждом хосте ниже, затем перезапустите соответствующий раннер. Сверните или отложите этот баннер, чтобы добраться до сессий под ним.</string>
     <string name="runner_skew_minimized">Устаревших раннеров: %1$d (%2$s) — нажмите, чтобы развернуть</string>
     <string name="runner_skew_minimize">Свернуть</string>
     <string name="runner_skew_dismiss_temp">Отложить на 1 ч</string>
@@ -981,7 +973,7 @@
     <string name="runner_skew_restart_failed">Не удалось перезапустить раннер</string>
 
     <!-- Passkeys: sign-in errors + Settings → Passkeys -->
-    <string name="passkey_error_no_credential">На этом устройстве нет ключа доступа HAPI.</string>
+    <string name="passkey_error_no_credential">На этом устройстве нет ключа доступа GotchAgent.</string>
     <string name="passkey_error_unavailable">Ключи доступа недоступны на этом устройстве. Убедитесь, что настроен менеджер паролей, например Google Password Manager.</string>
     <string name="passkey_error_rp_mismatch">Хаб запросил ключ доступа для %1$s, а приложение использует только %2$s. Обновите хаб и попробуйте снова.</string>
     <string name="passkey_error_revoked">Этот ключ доступа перестал работать, так как токен доступа хаба изменился. Выполните сопряжение с новым токеном и добавьте новый ключ.</string>
@@ -992,8 +984,8 @@
     <string name="passkey_error_failed">Запрос ключа доступа не удался.</string>
     <string name="passkey_error_failed_detail">Запрос ключа доступа не удался: %1$s</string>
     <string name="settings_passkeys">Ключи доступа</string>
-    <string name="settings_passkeys_summary">Вход в этот хаб без токена доступа</string>
-    <string name="settings_passkeys_description">Ключи доступа позволяют приложению входить в этот хаб без токена доступа. Они привязаны к текущему токену доступа хаба: после его смены ключи становятся неактивными.</string>
+    <string name="settings_passkeys_summary">Просмотр и отзыв ключей доступа к хабу</string>
+    <string name="settings_passkeys_description">Создать ключи доступа можно в настройках веб-приложения. После смены токена доступа к хабу существующие ключи становятся неактивными.</string>
     <string name="settings_passkeys_add">Добавить ключ доступа</string>
     <string name="settings_passkeys_add_message">Назовите ключ, чтобы потом его узнать.</string>
     <string name="settings_passkeys_name_label">Название</string>
@@ -1048,7 +1040,7 @@
     <string name="chat_cursor_migration_title">Обновление сессии Cursor</string>
     <string name="chat_cursor_migration_body">Переключение этого устаревшего чата на более безопасный протокол ACP. Для сессий с длинной историей это занимает 15–20 секунд; ваш диалог возобновится автоматически, а любой черновой текст сохранится.</string>
     <string name="chat_cursor_migration_ambiguous_title">Обновление сессии Cursor требует проверки вручную</string>
-    <string name="chat_cursor_migration_ambiguous_body">Этот чат существует на диске в нескольких папках рабочего пространства, либо размер на диске не совпадает с синхронизированной историей, поэтому HAPI отказался переносить его автоматически. Проверьте логи хаба на предмет списка кандидатов (поиск по «[migrator] ambiguous legacy store» или «[migrator] size sanity check refused»), удалите устаревшие папки в ~/.cursor/chats/ и откройте сессию заново.</string>
+    <string name="chat_cursor_migration_ambiguous_body">Этот чат существует на диске в нескольких папках рабочего пространства, либо размер на диске не совпадает с синхронизированной историей, поэтому GotchAgent отказался переносить его автоматически. Проверьте логи хаба на предмет списка кандидатов (поиск по «[migrator] ambiguous legacy store» или «[migrator] size sanity check refused»), удалите устаревшие папки в ~/.cursor/chats/ и откройте сессию заново.</string>
 
     <!-- Interactive remote terminal (#2187) -->
     <string name="chat_open_terminal">Терминал</string>

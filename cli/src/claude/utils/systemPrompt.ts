@@ -1,5 +1,5 @@
 import { trimIdent } from "@/utils/trimIdent";
-import { buildSessionCitationSteerInstruction, SESSION_CITATION_DISABLED_STEER } from "@hapi/protocol/sessionCitation";
+import { buildSessionCitationSteerInstruction, SESSION_CITATION_DISABLED_STEER } from "@gotchagent/protocol/sessionCitation";
 import { isPeerToolsDisabled } from "@/modules/common/peerTools";
 import { buildAgentTitleSteer, isNameOnceAgentTitlePolicy } from "@/modules/common/agentTitlePolicy";
 import { shouldIncludeCoAuthoredBy } from "./claudeSettings";
@@ -8,19 +8,19 @@ import { withSessionSummaryInstruction } from "@/modules/common/sessionSummaryIn
 import { buildTitleInstruction } from "@/modules/common/titleInstruction";
 
 const PEER_STEER = isPeerToolsDisabled() ? SESSION_CITATION_DISABLED_STEER : buildSessionCitationSteerInstruction({
-    inspectTool: 'mcp__hapi__inspect_peer',
+    inspectTool: 'mcp__gotchagent__inspect_peer',
 });
 
 /** Default allow_rename title + peer block (byte-stable when name_once is off). */
 const BASE_SYSTEM_PROMPT = (() => trimIdent(`
-    ${buildTitleInstruction('mcp__hapi__change_title')}
+    ${buildTitleInstruction('mcp__gotchagent__change_title')}
     ${PEER_STEER}
 `))();
 
 function buildBaseSystemPrompt(env: NodeJS.ProcessEnv = process.env): string {
     if (!isNameOnceAgentTitlePolicy(env)) return BASE_SYSTEM_PROMPT;
     return trimIdent(`
-        ${buildAgentTitleSteer('mcp__hapi__change_title', env)}
+        ${buildAgentTitleSteer('mcp__gotchagent__change_title', env)}
         ${PEER_STEER}
     `);
 }
@@ -29,13 +29,13 @@ function buildBaseSystemPrompt(env: NodeJS.ProcessEnv = process.env): string {
  * Co-authored-by credits to append when enabled
  */
 const CO_AUTHORED_CREDITS = (() => trimIdent(`
-    When making commit messages, you SHOULD also give credit to HAPI like so:
+    When making commit messages, you SHOULD also give credit to GotchAgent like so:
 
     <main commit message>
 
-    via [HAPI](https://hapi.run)
+    via [GotchAgent](https://github.com/wenlong1019/GotchAgent)
 
-    Co-Authored-By: HAPI <noreply@hapi.run>
+    Co-Authored-By: GotchAgent <gotchagent@users.noreply.github.com>
 `))();
 
 /**

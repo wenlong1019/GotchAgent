@@ -1,6 +1,6 @@
 /**
- * HAPI MCP server
- * Provides HAPI CLI specific tools including chat session title management
+ * GotchAgent MCP server
+ * Provides GotchAgent CLI specific tools including chat session title management
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -24,7 +24,7 @@ import { DISPLAY_IMAGE_TOOL_DESCRIPTION, DISPLAY_MEDIA_TOOL_DESCRIPTION, DISPLAY
 import { CHANGE_TITLE_TOOL_DESCRIPTION } from "@/modules/common/titleInstruction";
 import { isNameOnceTitleLockEnforced } from "@/modules/common/agentTitlePolicy";
 import { resolveSkill } from "@/modules/common/skills";
-import { SESSION_NAME_MAX_LENGTH, toSessionSummaryMetadata } from '@hapi/protocol'
+import { SESSION_NAME_MAX_LENGTH, toSessionSummaryMetadata } from '@gotchagent/protocol'
 import { isPeerToolsDisabled } from "@/modules/common/peerTools";
 import {
     INSPECT_PEER_TOOL_DESCRIPTION,
@@ -37,12 +37,12 @@ import {
     PING_PEER_TOOL_DESCRIPTION,
     SESSION_ID_PREFIX_PARAM_DESCRIPTION,
     SPAWN_PEER_TOOL_DESCRIPTION,
-} from '@hapi/protocol/sessionCitation'
-import { buildGithubPrExternalRef, isSameGithubPrIdentity, parseGithubPrInput } from "@hapi/protocol";
+} from '@gotchagent/protocol/sessionCitation'
+import { buildGithubPrExternalRef, isSameGithubPrIdentity, parseGithubPrInput } from "@gotchagent/protocol";
 import { fetchGithubPrAwarenessEnabled } from "@/api/fetchGithubPrAwareness";
 import { upsertSessionExternalRef } from "@/api/upsertSessionExternalRef";
-import { CREATABLE_AGENT_FLAVORS } from '@hapi/protocol/modes'
-import { PermissionModeSchema } from '@hapi/protocol/schemas'
+import { CREATABLE_AGENT_FLAVORS } from '@gotchagent/protocol/modes'
+import { PermissionModeSchema } from '@gotchagent/protocol/schemas'
 import { PingPeerError, formatInspectPeerReport, formatPeerSessionsList, forwardPeerReply, inspectPeer, listPeerSessions, peerListFetchLimit, pingPeer, supportsPeerReply } from "@/modules/pingPeer/pingPeer";
 import { resolveReplyVia, settlePeerReply, type PeerReplyVia } from "@/modules/pingPeer/replyVia";
 import { registerSessionReceipt } from "@/modules/pingPeer/sessionReceipt";
@@ -90,7 +90,7 @@ import {
 } from "@/modules/sessionWaiting/sessionWaitingMcp";
 import { SpawnPeerError, spawnPeer } from "@/modules/spawnPeer/spawnPeer";
 
-export type HapiMcpToolName =
+export type GotchAgentMcpToolName =
     | 'change_title'
     | 'link_pr'
     | 'display_image'
@@ -108,7 +108,7 @@ type StartHappyServerOptions = {
     /**
      * When true (default), change_title writes metadata.name (web rename
      * semantics). Set false for Codex collab so child agents do not rename
-     * the parent HAPI session; the parent launcher applies the title later.
+     * the parent GotchAgent session; the parent launcher applies the title later.
      */
     emitTitleSummary?: boolean;
     enableChangeTitle?: boolean;
@@ -136,17 +136,17 @@ type StartHappyServerOptions = {
         flavor: string;
     };
     /**
-     * Restrict the server to an explicit subset of HAPI tools. Omit to keep
+     * Restrict the server to an explicit subset of GotchAgent tools. Omit to keep
      * the historical behavior where launchers choose through the other flags.
      */
-    enabledTools?: readonly HapiMcpToolName[];
+    enabledTools?: readonly GotchAgentMcpToolName[];
 };
 
 /**
  * Resolve the base cwd for MCP spawn_peer relative directories.
  * Prefer launcher workingDirectory (Codex --cd), then skillLookup, then
  * session metadata.path so bridges without skillLookup still anchor to the
- * session tree instead of the long-lived HAPI process cwd.
+ * session tree instead of the long-lived GotchAgent process cwd.
  */
 export function resolveMcpSpawnPeerCwd(options: {
     workingDirectory?: string | null
@@ -162,7 +162,7 @@ export function resolveMcpSpawnPeerCwd(options: {
 }
 
 /** Registered on the MCP server, but never pre-approved via Claude --allowedTools. */
-const CLAUDE_MANUAL_APPROVAL_HAPI_TOOLS = new Set([
+const CLAUDE_MANUAL_APPROVAL_GOTCHAGENT_TOOLS = new Set([
     'display_media',
     'display_video',
     'ping_peer',
@@ -171,20 +171,20 @@ const CLAUDE_MANUAL_APPROVAL_HAPI_TOOLS = new Set([
 ]);
 
 /**
- * Map HAPI MCP tool names to Claude `--allowedTools` entries.
+ * Map GotchAgent MCP tool names to Claude `--allowedTools` entries.
  * Keeps `display_media` / `display_video` (arbitrary local-path readers), `ping_peer`,
  * `inspect_peer`, and `spawn_peer` off the auto-allow list so they still prompt.
  * `list_peers` stays allowed (discovery shortlist only).
  */
-export function toClaudeAllowedHapiMcpTools(toolNames: string[]): string[] {
+export function toClaudeAllowedGotchAgentMcpTools(toolNames: string[]): string[] {
     return toolNames
-        .filter((toolName) => !CLAUDE_MANUAL_APPROVAL_HAPI_TOOLS.has(toolName))
-        .map((toolName) => `mcp__hapi__${toolName}`);
+        .filter((toolName) => !CLAUDE_MANUAL_APPROVAL_GOTCHAGENT_TOOLS.has(toolName))
+        .map((toolName) => `mcp__gotchagent__${toolName}`);
 }
 
 type LinkPrMode = boolean | 'dynamic'
 
-function createHapiMcpServer(
+function createGotchAgentMcpServer(
     client: ApiSessionClient,
     emitTitleSummary: boolean,
     enableChangeTitle: boolean,
@@ -196,19 +196,19 @@ function createHapiMcpServer(
     enableLinkPr: LinkPrMode,
     skillLookup: StartHappyServerOptions['skillLookup'],
     workingDirectory: string | undefined,
-    enabledTools: ReadonlySet<HapiMcpToolName>,
+    enabledTools: ReadonlySet<GotchAgentMcpToolName>,
     onChangeTitle?: StartHappyServerOptions['onChangeTitle']
 ): {
     mcp: McpServer
     setLinkPrVisible?: (enabled: boolean) => void
 } {
-    const registerTool = (name: HapiMcpToolName, config: any, handler: any): void => {
+    const registerTool = (name: GotchAgentMcpToolName, config: any, handler: any): void => {
         if (enabledTools.has(name)) {
             mcp.registerTool<any, any>(name, config, handler);
         }
     };
     const handler = async (title: string) => {
-        logger.debug('[hapiMCP] Changing title to:', title);
+        logger.debug('[gotchagentMCP] Changing title to:', title);
         try {
             const normalized = normalizeSessionDisplayTitle(title);
             if (!normalized) return { success: false, error: 'Title must not be empty' };
@@ -262,7 +262,7 @@ function createHapiMcpServer(
     };
 
     const mcp = new McpServer({
-        name: "HAPI MCP",
+        name: "GotchAgent MCP",
         version: "1.0.0",
     });
 
@@ -276,7 +276,7 @@ function createHapiMcpServer(
     });
 
     const skillLookupInputSchema: z.ZodTypeAny = z.object({
-        name: z.string().trim().min(1).max(128).describe('Exact skill name shown by HAPI skill autocomplete'),
+        name: z.string().trim().min(1).max(128).describe('Exact skill name shown by GotchAgent skill autocomplete'),
     });
 
     const displayVideoInputSchema: z.ZodTypeAny = z.object({
@@ -312,7 +312,7 @@ function createHapiMcpServer(
             // The MCP server outlives the tool call, so the watch runs detached.
             forward: async ({ peerSessionId, taskLocalId, callerSessionId }) => {
                 forwardPeerReply({ peerSessionId, taskLocalId, callerSessionId })
-                    .catch((error) => logger.debug('[hapiMCP] peer reply forwarding failed:', error));
+                    .catch((error) => logger.debug('[gotchagentMCP] peer reply forwarding failed:', error));
             },
             registerReceipt: registerSessionReceipt
         });
@@ -357,7 +357,7 @@ function createHapiMcpServer(
 
     const maxInlineMediaBytes = 25 * 1024 * 1024;
 
-    // HAPI_DISABLE_PEER_TOOLS=1: peer tools are neither registered nor
+    // GOTCHAGENT_DISABLE_PEER_TOOLS=1: peer tools are neither registered nor
     // advertised, so wrapped agents cannot browse or message other sessions.
     const peerToolsDisabled = isPeerToolsDisabled();
 
@@ -421,7 +421,7 @@ function createHapiMcpServer(
             inputSchema: changeTitleInputSchema,
         }, async (args: { title: string }) => {
             const response = await handler(args.title);
-            logger.debug('[hapiMCP] Response:', response);
+            logger.debug('[gotchagentMCP] Response:', response);
             const displayTitle = normalizeSessionDisplayTitle(args.title) ?? args.title;
 
             if (response.success) {
@@ -458,7 +458,7 @@ function createHapiMcpServer(
         });
 
         const linkPrTool = mcp.registerTool<any, any>('link_pr', {
-            description: 'Attach the current HAPI session to a GitHub pull request. Call as soon as you open, adopt, or are handed a PR for this session\'s work. Requires hub githubPrAwareness. Self-session only.',
+            description: 'Attach the current GotchAgent session to a GitHub pull request. Call as soon as you open, adopt, or are handed a PR for this session\'s work. Requires hub githubPrAwareness. Self-session only.',
             title: 'Link Pull Request',
             inputSchema: linkPrInputSchema,
         }, async (args: { url?: string; repo?: string; number?: number; role?: 'primary' | 'secondary' }) => {
@@ -540,7 +540,7 @@ function createHapiMcpServer(
         title: 'Display Image',
         inputSchema: displayImageInputSchema,
     }, async (args: { path: string; title?: string }) => {
-        logger.debug('[hapiMCP] Display image:', args.path);
+        logger.debug('[gotchagentMCP] Display image:', args.path);
 
         try {
             const image = await displayInlineMedia(args, 'image', 'display_image');
@@ -556,7 +556,7 @@ function createHapiMcpServer(
             };
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            logger.debug('[hapiMCP] Failed to display image:', message);
+            logger.debug('[gotchagentMCP] Failed to display image:', message);
             return {
                 content: [
                     {
@@ -574,7 +574,7 @@ function createHapiMcpServer(
         title: 'Display Video',
         inputSchema: displayVideoInputSchema,
     }, async (args: { path: string; title?: string }) => {
-        logger.debug('[hapiMCP] Display video:', args.path);
+        logger.debug('[gotchagentMCP] Display video:', args.path);
 
         try {
             const video = await displayInlineMedia(args, 'video', 'display_video');
@@ -590,7 +590,7 @@ function createHapiMcpServer(
             };
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            logger.debug('[hapiMCP] Failed to display video:', message);
+            logger.debug('[gotchagentMCP] Failed to display video:', message);
             return {
                 content: [
                     {
@@ -608,7 +608,7 @@ function createHapiMcpServer(
         title: 'Display Media',
         inputSchema: displayMediaInputSchema,
     }, async (args: { path: string; title?: string }) => {
-        logger.debug('[hapiMCP] Display media:', args.path);
+        logger.debug('[gotchagentMCP] Display media:', args.path);
 
         try {
             const media = await displayInlineMedia(args, 'media', 'display_media');
@@ -618,7 +618,7 @@ function createHapiMcpServer(
             };
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            logger.debug('[hapiMCP] Failed to display media:', message);
+            logger.debug('[gotchagentMCP] Failed to display media:', message);
             return {
                 content: [{ type: 'text' as const, text: `Failed to display media: ${message}` }],
                 isError: true,
@@ -631,7 +631,7 @@ function createHapiMcpServer(
         title: 'Session-Attached Job',
         inputSchema: sessionJobInputSchema,
     }, async (args: SessionJobToolArgs) => {
-        logger.debug('[hapiMCP] session_job:', args.action, args.jobKey);
+        logger.debug('[gotchagentMCP] session_job:', args.action, args.jobKey);
         const result = await handleSessionJobTool(args, client.sessionId);
         return {
             content: [{ type: 'text' as const, text: result.text }],
@@ -644,7 +644,7 @@ function createHapiMcpServer(
         title: 'Session Waiting (External Block)',
         inputSchema: sessionWaitingInputSchema,
     }, async (args: SessionWaitingToolArgs) => {
-        logger.debug('[hapiMCP] session_waiting:', args.action, args.reason);
+        logger.debug('[gotchagentMCP] session_waiting:', args.action, args.reason);
         const result = await handleSessionWaitingTool(args, client);
         return {
             content: [{ type: 'text' as const, text: result.text }],
@@ -658,7 +658,7 @@ function createHapiMcpServer(
             title: 'Ping Peer Session',
             inputSchema: pingPeerInputSchema,
         }, async (args: { sessionIdPrefix: string; message: string; deliveryMode?: PeerDeliveryMode; wake?: boolean; waitForReply?: boolean; replyVia?: PeerReplyVia }) => {
-            logger.debug('[hapiMCP] ping_peer:', args.sessionIdPrefix);
+            logger.debug('[gotchagentMCP] ping_peer:', args.sessionIdPrefix);
             try {
                 const result = await pingPeer({
                     sessionIdPrefix: args.sessionIdPrefix,
@@ -684,7 +684,7 @@ function createHapiMcpServer(
                     : error instanceof Error
                         ? error.message
                         : String(error);
-                logger.debug('[hapiMCP] ping_peer failed:', message);
+                logger.debug('[gotchagentMCP] ping_peer failed:', message);
                 return {
                     content: [
                         {
@@ -714,7 +714,7 @@ function createHapiMcpServer(
             waitForReply?: boolean
             replyVia?: PeerReplyVia
         }) => {
-            logger.debug('[hapiMCP] spawn_peer:', args.directory, args.machine ? `machine=${args.machine}` : '');
+            logger.debug('[gotchagentMCP] spawn_peer:', args.directory, args.machine ? `machine=${args.machine}` : '');
             try {
                 const metadata = client.getMetadata()
                 const summaryMeta = toSessionSummaryMetadata(metadata)
@@ -755,7 +755,7 @@ function createHapiMcpServer(
                     : error instanceof Error
                         ? error.message
                         : String(error);
-                logger.debug('[hapiMCP] spawn_peer failed:', message);
+                logger.debug('[gotchagentMCP] spawn_peer failed:', message);
                 return {
                     content: [
                         {
@@ -773,7 +773,7 @@ function createHapiMcpServer(
             title: 'Inspect Peer Session',
             inputSchema: inspectPeerInputSchema,
         }, async (args: { sessionIdPrefix: string; messageLimit?: number }) => {
-            logger.debug('[hapiMCP] inspect_peer:', args.sessionIdPrefix);
+            logger.debug('[gotchagentMCP] inspect_peer:', args.sessionIdPrefix);
             try {
                 const result = await inspectPeer({
                     sessionIdPrefix: args.sessionIdPrefix,
@@ -794,7 +794,7 @@ function createHapiMcpServer(
                     : error instanceof Error
                         ? error.message
                         : String(error);
-                logger.debug('[hapiMCP] inspect_peer failed:', message);
+                logger.debug('[gotchagentMCP] inspect_peer failed:', message);
                 return {
                     content: [
                         {
@@ -812,7 +812,7 @@ function createHapiMcpServer(
             title: 'List Peer Sessions',
             inputSchema: listPeersInputSchema,
         }, async (args: { limit?: number; includeInactive?: boolean }) => {
-            logger.debug('[hapiMCP] list_peers');
+            logger.debug('[gotchagentMCP] list_peers');
             try {
                 const limit = args.limit ?? 30;
                 const includeInactive = args.includeInactive === true;
@@ -841,7 +841,7 @@ function createHapiMcpServer(
                     : error instanceof Error
                         ? error.message
                         : String(error);
-                logger.debug('[hapiMCP] list_peers failed:', message);
+                logger.debug('[gotchagentMCP] list_peers failed:', message);
                 return {
                     content: [
                         {
@@ -858,11 +858,11 @@ function createHapiMcpServer(
 
     if (skillLookup) {
         registerTool('skill_lookup', {
-            description: 'Load a HAPI skill by exact name. When a user message starts with $name, call this tool with that name before acting.',
+            description: 'Load a GotchAgent skill by exact name. When a user message starts with $name, call this tool with that name before acting.',
             title: 'Look Up Skill',
             inputSchema: skillLookupInputSchema,
         }, async (args: { name: string }) => {
-            logger.debug('[hapiMCP] Looking up skill:', args.name);
+            logger.debug('[gotchagentMCP] Looking up skill:', args.name);
             try {
                 const skill = await resolveSkill(args.name, skillLookup.workingDirectory, {
                     flavor: skillLookup.flavor
@@ -886,7 +886,7 @@ function createHapiMcpServer(
                 };
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
-                logger.debug('[hapiMCP] Failed to look up skill:', message);
+                logger.debug('[gotchagentMCP] Failed to look up skill:', message);
                 return {
                     content: [
                         {
@@ -923,10 +923,10 @@ export async function startHappyServer(client: ApiSessionClient, options: StartH
         ? 'dynamic'
         : options.enableLinkPr;
     const requestedTools = options.enabledTools ? new Set(options.enabledTools) : null;
-    const includeTool = (name: HapiMcpToolName): boolean =>
+    const includeTool = (name: GotchAgentMcpToolName): boolean =>
         requestedTools === null || requestedTools.has(name);
     const peerToolsDisabled = isPeerToolsDisabled();
-    const toolNames: HapiMcpToolName[] = [];
+    const toolNames: GotchAgentMcpToolName[] = [];
     if (enableChangeTitle && includeTool('change_title')) toolNames.push('change_title');
     if (linkPrMode !== false && includeTool('link_pr')) toolNames.push('link_pr');
     for (const name of ['display_image', 'display_video', 'display_media'] as const) {
@@ -957,7 +957,7 @@ export async function startHappyServer(client: ApiSessionClient, options: StartH
     };
 
     const createMcpTransport = () => {
-        const { mcp, setLinkPrVisible } = createHapiMcpServer(
+        const { mcp, setLinkPrVisible } = createGotchAgentMcpServer(
             client,
             emitTitleSummary,
             enableChangeTitle,
@@ -1028,10 +1028,10 @@ export async function startHappyServer(client: ApiSessionClient, options: StartH
     const mcpUrl = baseUrl.toString();
     client.updateMetadata((metadata) => ({
         ...metadata,
-        hapiMcpUrl: mcpUrl,
+        gotchagentMcpUrl: mcpUrl,
     }));
 
-    // Idle HTTP clients (Claude) may never send another HAPI request after the
+    // Idle HTTP clients (Claude) may never send another GotchAgent request after the
     // initial catalog. Poll hub awareness so enable/disable + list_changed still
     // fire when Settings flips while the session is quiet.
     const awarenessPollMs = options.awarenessPollMs ?? 15_000;
@@ -1046,7 +1046,7 @@ export async function startHappyServer(client: ApiSessionClient, options: StartH
         url: mcpUrl,
         toolNames,
         stop: () => {
-            logger.debug('[hapiMCP] Stopping server');
+            logger.debug('[gotchagentMCP] Stopping server');
             if (awarenessPollTimer) {
                 clearInterval(awarenessPollTimer);
                 awarenessPollTimer = undefined;

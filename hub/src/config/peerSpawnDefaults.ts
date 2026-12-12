@@ -2,8 +2,8 @@ import {
     mergePeerSpawnDefaults,
     type PeerSpawnDefaults,
     type ResolvedPeerSpawnDefaults
-} from '@hapi/protocol/peerSpawnDefaults'
-import { CREATABLE_AGENT_FLAVORS } from '@hapi/protocol/modes'
+} from '@gotchagent/protocol/peerSpawnDefaults'
+import { CREATABLE_AGENT_FLAVORS } from '@gotchagent/protocol/modes'
 import {
     getSettingsFile,
     readSettingsOrThrow,

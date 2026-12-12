@@ -265,8 +265,8 @@ describe('runHappyMcpStdioBridge tool forwarding', () => {
     })
 
 
-    it('hides peer tools under HAPI_DISABLE_PEER_TOOLS even when listed in --tools', async () => {
-        process.env.HAPI_DISABLE_PEER_TOOLS = '1'
+    it('hides peer tools under GOTCHAGENT_DISABLE_PEER_TOOLS even when listed in --tools', async () => {
+        process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = '1'
         try {
             await runHappyMcpStdioBridge([
                 '--url',
@@ -277,11 +277,11 @@ describe('runHappyMcpStdioBridge tool forwarding', () => {
 
             expect([...harness.tools.keys()]).toEqual(['change_title'])
         } finally {
-            delete process.env.HAPI_DISABLE_PEER_TOOLS
+            delete process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
         }
     })
 
-    it('drops peer tools from the default tool list under HAPI_DISABLE_PEER_TOOLS', async () => {
+    it('drops peer tools from the default tool list under GOTCHAGENT_DISABLE_PEER_TOOLS', async () => {
         // No --tools: the bridge seeds its default list, which includes the
         // peer tools. Positive control first so the disabled run below proves
         // filtering rather than an empty seed.
@@ -303,7 +303,7 @@ describe('runHappyMcpStdioBridge tool forwarding', () => {
         harness.tools.clear()
         harness.configs.clear()
 
-        process.env.HAPI_DISABLE_PEER_TOOLS = '1'
+        process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = '1'
         try {
             await runHappyMcpStdioBridge(['--url', 'http://127.0.0.1:43006'])
 
@@ -317,7 +317,7 @@ describe('runHappyMcpStdioBridge tool forwarding', () => {
                 'session_waiting',
             ])
         } finally {
-            delete process.env.HAPI_DISABLE_PEER_TOOLS
+            delete process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
         }
     })
 })

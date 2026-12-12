@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fleet_agents">Agents · %1$d</string>
+    <string name="fleet_nodes">Online · %1$d</string>
+    <string name="fleet_refresh">Refresh</string>
+    <string name="fleet_add">Add agent</string>
+    <string name="fleet_edit">Edit agent</string>
+    <string name="fleet_edit_named">Edit %1$s</string>
+    <string name="fleet_remove">Remove agent</string>
+    <string name="fleet_save">Save</string>
+    <string name="fleet_offline">Offline</string>
+    <string name="fleet_no_nodes">Start a Runner on the node with gotchagent start.</string>
+    <string name="fleet_empty">Tap + to add an agent.</string>
+    <string name="fleet_update">Hub update available · %1$s</string>
+    <string name="fleet_hint">Choose an existing directory authorized on this node. Use letters, digits, hyphens and underscores for IDs and tmux names.</string>
+    <string name="fleet_bound">Only the display name can change after an agent has opened a conversation.</string>
+    <string name="fleet_confirm">Remove this agent from the list? Its conversations and files will stay on the node.</string>
+    <string name="fleet_id">Agent ID</string>
+    <string name="fleet_name">Display name</string>
+    <string name="fleet_machine">Node</string>
+    <string name="fleet_profile">Codex profile</string>
+    <string name="fleet_cwd">Workspace path</string>
+    <string name="fleet_tmux">tmux name</string>
+    <string name="fleet_model">Model (optional)</string>
+    <string name="fleet_no_profiles">Run gotchagent login on this node to add a profile.</string>
+    <string name="fleet_conflict">The list has changed. Close this editor and open it again.</string>
+    <string name="fleet_connecting">Connecting to tmux…</string>
+    <string name="fleet_new">New chat</string>
+    <string name="fleet_history">History</string>
+    <string name="fleet_no_history">No other conversations yet.</string>
+    <string name="fleet_reconnect">Reconnect</string>
+    <string name="fleet_changed">The agent connection changed. Check the active conversation before sending again.</string>
+</resources>

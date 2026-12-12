@@ -3,7 +3,7 @@ import type { ApiSessionClient } from '@/api/apiSession';
 import type { AgentState } from '@/api/types';
 import type { AgentMessage, FormElicitationResponse, PermissionRequest } from '@/agent/types';
 import { OpencodePermissionHandler } from '@/opencode/utils/permissionHandler';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
 import { AcpSdkBackend } from './AcpSdkBackend';
 import { ACP_SESSION_UPDATE_TYPES } from './constants';
 import { createFileToolCallLifetimeStore, type ToolCallLifetimeStore } from './toolCallLifetimeStore';
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import type { StoredToolCallLifetime } from './toolCallLifetimes';
 
 // Some agents reuse tool call ids every turn (`question:0`,
-// `shell:0`). HAPI must give every call lifetime its own id, end to end.
+// `shell:0`). GotchAgent must give every call lifetime its own id, end to end.
 
 type BackendInternal = {
     transport: {
@@ -468,10 +468,10 @@ describe('AcpSdkBackend tool call lifetimes', () => {
             return 'end_turn';
         });
         await prompt(before.backend, first);
-        // The HAPI process dies without a clean exit.
+        // The GotchAgent process dies without a clean exit.
         const [running, finished] = toolIds(first, 'tool_call');
 
-        // A new HAPI process on the same ACP session (runner restart / resume).
+        // A new GotchAgent process on the same ACP session (runner restart / resume).
         const after = makeBackend({ toolCallLifetimeStore: store });
         const second: AgentMessage[] = [];
         after.scriptPrompts(() => {
@@ -515,9 +515,9 @@ describe('AcpSdkBackend tool call lifetimes', () => {
     });
 
     it('restores the in-flight call, not a finished one with the same id, after a crash before compaction', async () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-lifetimes-'));
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-lifetimes-'));
         try {
-            const store = createFileToolCallLifetimeStore(dir, 'hapi');
+            const store = createFileToolCallLifetimeStore(dir, 'gotchagent');
             const before = makeBackend({ toolCallLifetimeStore: store });
             const first: AgentMessage[] = [];
             before.scriptPrompts(() => {
@@ -530,7 +530,7 @@ describe('AcpSdkBackend tool call lifetimes', () => {
             // Crash inside the compaction delay: only the journal holds this.
             const [finished, running] = [...new Set(toolIds(first, 'tool_call'))];
 
-            const after = makeBackend({ toolCallLifetimeStore: createFileToolCallLifetimeStore(dir, 'hapi') });
+            const after = makeBackend({ toolCallLifetimeStore: createFileToolCallLifetimeStore(dir, 'gotchagent') });
             const second: AgentMessage[] = [];
             after.scriptPrompts(() => {
                 after.notify(toolUpdate('shell:0', 'completed'));
@@ -624,7 +624,7 @@ describe('AcpSdkBackend tool call lifetimes', () => {
             return 'end_turn';
         });
         await prompt(before.backend, first);
-        // The HAPI process dies without a clean exit.
+        // The GotchAgent process dies without a clean exit.
         const [card] = toolIds(first, 'tool_call');
         expect(Object.keys(stored.state().requests ?? {})).toEqual([card]);
 

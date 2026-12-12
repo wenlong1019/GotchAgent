@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import chalk from 'chalk'
 import { PeerDeliveryModeSchema, type PeerDeliveryMode } from '@/modules/pingPeer/deliveryMode'
-import { HAPI_SESSION_ID_ENV } from '@/agent/hapiSessionEnv'
+import { GOTCHAGENT_SESSION_ID_ENV } from '@/agent/gotchagentSessionEnv'
 import { initializeToken } from '@/ui/tokenInit'
 import {
     PingPeerError,
@@ -39,16 +39,16 @@ type ParsedPingPeerArgs = {
 
 function showHelp(): void {
     console.log(`
-${chalk.bold('hapi ping-peer')} - Send a message to another HAPI session
+${chalk.bold('gotchagent ping-peer')} - Send a message to another GotchAgent session
 
 ${chalk.bold('Usage:')}
-  hapi ping-peer <session-id-prefix> <message-text>
-  hapi ping-peer <session-id-prefix> <message-text> --delivery-mode auto|queue|steer
-  hapi ping-peer <session-id-prefix> <message-text> --wake   # resume if inactive
-  hapi ping-peer <session-id-prefix> <message-text> --receipt hub   # the hub posts the reply here
-  hapi ping-peer <session-id-prefix> --message-file <path>
-  hapi ping-peer <session-id-prefix> --message-file -   # read message from stdin
-  hapi ping-peer --list [--all]   # active sessions; --all includes inactive
+  gotchagent ping-peer <session-id-prefix> <message-text>
+  gotchagent ping-peer <session-id-prefix> <message-text> --delivery-mode auto|queue|steer
+  gotchagent ping-peer <session-id-prefix> <message-text> --wake   # resume if inactive
+  gotchagent ping-peer <session-id-prefix> <message-text> --receipt hub   # the hub posts the reply here
+  gotchagent ping-peer <session-id-prefix> --message-file <path>
+  gotchagent ping-peer <session-id-prefix> --message-file -   # read message from stdin
+  gotchagent ping-peer --list [--all]   # active sessions; --all includes inactive
 
 ${chalk.bold('Notes:')}
   Do not reinvent JWT + curl for peer handoffs. Prefer this command or MCP ping_peer / list_peers.
@@ -71,13 +71,13 @@ ${chalk.bold('Notes:')}
   target before retrying: the accepted message may still be queued or consumed.
   When a user cites [title](/sessions/<id>) or Copy-reference
   See session "…" (/sessions/<id>) for context, pass that <id> here.
-  On a remote runner, --list needs HAPI_API_URL set to the runner hub, plus
-  CLI_API_TOKEN or \`hapi auth login\` for the token. Inside a session prefer MCP list_peers.
+  On a remote runner, --list needs GOTCHAGENT_API_URL set to the runner hub, plus
+  CLI_API_TOKEN or \`gotchagent auth login\` for the token. Inside a session prefer MCP list_peers.
 
 ${chalk.bold('Env:')}
-  HAPI_API_URL / CLI_API_TOKEN (or ~/.hapi/settings.json via \`hapi auth login\`)
-  HAPI_WAIT_ACTIVE_SECS (default 60; overridable with --wait)
-  HAPI_SESSION_ID (the session a receipt posts the reply into; set inside a session)
+  GOTCHAGENT_API_URL / CLI_API_TOKEN (or ~/.gotchagent/settings.json via \`gotchagent auth login\`)
+  GOTCHAGENT_WAIT_ACTIVE_SECS (default 60; overridable with --wait)
+  GOTCHAGENT_SESSION_ID (the session a receipt posts the reply into; set inside a session)
 `)
 }
 
@@ -203,20 +203,20 @@ async function readMessage(parsed: ParsedPingPeerArgs): Promise<string> {
 }
 
 function envWaitActiveSecs(): number | undefined {
-    const raw = process.env.HAPI_WAIT_ACTIVE_SECS
+    const raw = process.env.GOTCHAGENT_WAIT_ACTIVE_SECS
     if (!raw) {
         return undefined
     }
     const value = Number(raw)
     if (!Number.isFinite(value) || value <= 0) {
-        throw new PingPeerError('bad_args', 'HAPI_WAIT_ACTIVE_SECS must be a positive number')
+        throw new PingPeerError('bad_args', 'GOTCHAGENT_WAIT_ACTIVE_SECS must be a positive number')
     }
     return value
 }
 
 async function handleList(includeInactive: boolean): Promise<void> {
     const maxRows = 30
-    const callerSessionId = process.env[HAPI_SESSION_ID_ENV]?.trim() || undefined
+    const callerSessionId = process.env[GOTCHAGENT_SESSION_ID_ENV]?.trim() || undefined
     const sessions = await listPeerSessions({
         limit: peerListFetchLimit(maxRows, { excludeCaller: Boolean(callerSessionId) }),
         includeInactive
@@ -246,7 +246,7 @@ export async function handlePingPeerCommand(args: string[]): Promise<void> {
 
     if (!parsed.sessionIdPrefix) {
         showHelp()
-        throw new PingPeerError('bad_args', 'missing session id; usage: hapi ping-peer <session-id> <message>')
+        throw new PingPeerError('bad_args', 'missing session id; usage: gotchagent ping-peer <session-id> <message>')
     }
 
     const message = await readMessage(parsed)
@@ -265,14 +265,14 @@ export async function handlePingPeerCommand(args: string[]): Promise<void> {
         deliveryMode: parsed.deliveryMode,
         wake: parsed.wake,
         waitActiveSecs: parsed.waitActiveSecs ?? envWaitActiveSecs(),
-        onProgress: (line) => console.log(`hapi ping-peer: ${line}`)
+        onProgress: (line) => console.log(`gotchagent ping-peer: ${line}`)
     })
 
     const receipt = result.delivery === 'accepted'
         ? `accepted for ${result.sessionId} localId=${result.localId} — delivery shows in the recipient chat when its runtime consumes it${result.steerNote ? ` (${result.steerNote})` : ''}`
         : `${result.delivery} to ${result.sessionId} localId=${result.localId}`
-    const replyNote = await settleReceipt({ explicit: parsed.receipt, task: result, command: 'hapi ping-peer' })
-    console.log(chalk.green(`hapi ping-peer: OK - ${receipt}${replyNote}`))
+    const replyNote = await settleReceipt({ explicit: parsed.receipt, task: result, command: 'gotchagent ping-peer' })
+    console.log(chalk.green(`gotchagent ping-peer: OK - ${receipt}${replyNote}`))
 }
 
 /**
@@ -280,10 +280,10 @@ export async function handlePingPeerCommand(args: string[]): Promise<void> {
  * session is known: the reply would have nowhere to go.
  */
 export function assertReceiptFeasible(explicit: PeerReplyVia | undefined): void {
-    if (explicit && !process.env[HAPI_SESSION_ID_ENV]?.trim()) {
+    if (explicit && !process.env[GOTCHAGENT_SESSION_ID_ENV]?.trim()) {
         throw new PingPeerError(
             'bad_args',
-            `--receipt ${explicit} needs the calling session (HAPI_SESSION_ID) to post the reply into; run inside a session`
+            `--receipt ${explicit} needs the calling session (GOTCHAGENT_SESSION_ID) to post the reply into; run inside a session`
         )
     }
 }
@@ -305,7 +305,7 @@ export async function settleReceipt(options: {
     const settled = await settlePeerReply({
         via,
         task: options.task,
-        callerSessionId: process.env[HAPI_SESSION_ID_ENV]?.trim(),
+        callerSessionId: process.env[GOTCHAGENT_SESSION_ID_ENV]?.trim(),
         onHubRefusal: 'report',
         flavorSupported: supportsPeerReply(options.task.flavor),
         forward: async ({ peerSessionId, taskLocalId, callerSessionId }) => {
@@ -325,11 +325,11 @@ export const pingPeerCommand: CommandDefinition = {
             await handlePingPeerCommand(commandArgs)
         } catch (error) {
             if (error instanceof PingPeerError) {
-                console.error(chalk.red('hapi ping-peer:'), error.message)
+                console.error(chalk.red('gotchagent ping-peer:'), error.message)
                 process.exit(exitCodeForPingPeerError(error))
             }
             console.error(
-                chalk.red('hapi ping-peer:'),
+                chalk.red('gotchagent ping-peer:'),
                 error instanceof Error ? error.message : 'Unknown error'
             )
             if (process.env.DEBUG) {

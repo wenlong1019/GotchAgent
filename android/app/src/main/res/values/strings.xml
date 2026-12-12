@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HAPI</string>
+    <string name="app_name">GotchAgent</string>
 
     <!-- Markdown / code / diff rendering (B-M2d1) -->
     <string name="code_copy">Copy</string>
@@ -15,8 +15,8 @@
 
     <!-- Pairing (B-M1d) -->
     <string name="pairing_title">Pair with your hub</string>
-    <string name="pairing_intro">HAPI is self-hosted: your coding agents run on your own machines behind a HAPI hub you operate. Pair this app with that hub to watch and steer them from your phone.</string>
-    <string name="pairing_hint">Scan the “Companion app” QR code your hub prints on startup (with --relay), or enter the hub URL and access token by hand.</string>
+    <string name="pairing_intro">GotchAgent is self-hosted: your coding agents run on your own machines behind a GotchAgent hub you operate. Pair this app with that hub to watch and steer them from your phone.</string>
+    <string name="pairing_hint">Scan the QR code in Web Settings → Companion pairing, or enter the HTTPS address and access token.</string>
     <string name="pairing_scan_qr">Scan QR code</string>
     <string name="pairing_manual_entry">Enter manually</string>
     <string name="pairing_notice_dismiss">Dismiss</string>
@@ -33,7 +33,7 @@
 
     <!-- Manual entry -->
     <string name="pairing_manual_title">Manual pairing</string>
-    <string name="pairing_manual_hint">Find both values in the hub terminal on startup, or in the web app under Settings → Companion pairing.</string>
+    <string name="pairing_manual_hint">Use your public HTTPS Hub address and the token shown by gotchagent token.</string>
     <string name="pairing_hub_url_label">Hub URL</string>
     <string name="pairing_hub_url_placeholder">https://hub.example.com</string>
     <string name="pairing_token_label">Access token</string>
@@ -43,7 +43,7 @@
     <!-- QR scan -->
     <string name="pairing_scan_title">Scan pairing QR</string>
     <string name="pairing_scan_prompt">Point the camera at the pairing QR code</string>
-    <string name="pairing_scan_not_pairing_qr">That QR code is not a valid HTTPS HAPI pairing code. Scan one of the two QR codes your hub prints (Companion app or Web app).</string>
+    <string name="pairing_scan_not_pairing_qr">That QR code is not a valid HTTPS GotchAgent pairing code. Scan one of the two QR codes your hub prints (Companion app or Web app).</string>
     <string name="pairing_scan_again">Scan again</string>
     <string name="pairing_scan_permission_rationale">Camera access is needed to scan the pairing QR code. You can also pair manually instead.</string>
     <string name="pairing_scan_grant_camera">Grant camera access</string>
@@ -172,7 +172,6 @@
     <string name="settings_section_summaries">Session status summaries</string>
     <string name="settings_summary_contract">Emit status summaries</string>
     <string name="settings_summary_contract_desc">Off by default. When enabled, supported agents are asked to add a trailing AGENT_NOTIFY_SUMMARY line after each turn for notifications and background work records. Applies to new/resumed sessions. (Supported: Claude, Codex, OpenCode, remote Grok, Cursor ACP; not yet supported: local Grok)</string>
-    <string name="settings_section_insights">Insights</string>
     <string name="settings_usage_summary">Token usage across agents and models</string>
     <string name="settings_storage_summary">Hub database size on disk</string>
 
@@ -239,7 +238,7 @@
     <string name="channel_ready">Agent ready</string>
     <string name="channel_ready_desc">An agent finished and is waiting for input</string>
     <string name="channel_other">Other notifications</string>
-    <string name="channel_other_desc">Other updates from HAPI</string>
+    <string name="channel_other_desc">Other updates from GotchAgent</string>
     <string name="notif_action_allow">Allow</string>
     <string name="notif_action_deny">Deny</string>
     <string name="notif_action_reply">Reply</string>
@@ -299,7 +298,7 @@
     <string name="sessions_empty_title">No sessions yet</string>
     <string name="sessions_empty_loading_hint">Fetching the session list from the hub.</string>
     <string name="sessions_empty_offline_hint">Pull to retry once you are back online.</string>
-    <string name="sessions_empty_hint">Start an agent with the hapi CLI and it will appear here.</string>
+    <string name="sessions_empty_hint">Start an agent with the gotchagent CLI and it will appear here.</string>
     <string name="sessions_badge_needs_input">needs input</string>
     <string name="sessions_badge_approve">approve %1$s</string>
     <string name="sessions_badge_pending">pending</string>
@@ -339,7 +338,6 @@
     <string name="chat_open_scratchlist_count">Scratchlist (%1$d)</string>
     <string name="chat_open_settings">Session settings</string>
     <string name="chat_session_actions">Session actions</string>
-    <string name="chat_scratchlist_badge">Scratchlist</string>
     <string name="chat_retry">Retry</string>
     <string name="chat_loading_messages">Loading messages…</string>
     <string name="chat_loading_older">Loading older messages…</string>
@@ -347,8 +345,6 @@
     <string name="chat_load_failed_hint">Check the connection to your hub and try again.</string>
     <string name="chat_empty_title">No messages yet</string>
     <string name="chat_empty_hint">Messages will appear here as the agent works.</string>
-    <string name="chat_new_messages_one">1 new message ↓</string>
-    <string name="chat_new_messages_many">%1$d new messages ↓</string>
 
     <!-- Session status panel (live goal / todos / subagents / terminals) -->
     <string name="session_status_title">Session status</string>
@@ -432,7 +428,7 @@
     <string name="chat_history_rewind_confirm_description">Rewind this session to this point?\nLater conversation history will be permanently removed. Files will not be changed.</string>
     <string name="chat_history_rewind_pending">Rewinding…</string>
     <string name="chat_history_rewind_fallback_title">Rewind unavailable</string>
-    <string name="chat_history_rewind_fallback_description">HAPI did not change this session because its native Codex boundary is ambiguous.\nCreate a new session before this point instead? The current session will not be changed.</string>
+    <string name="chat_history_rewind_fallback_description">GotchAgent did not change this session because its native Codex boundary is ambiguous.\nCreate a new session before this point instead? The current session will not be changed.</string>
     <string name="chat_history_rewind_fallback_fork">Fork here</string>
     <string name="chat_history_rewind_fallback_pending">Forking…</string>
 
@@ -541,8 +537,6 @@
         <item quantity="one">%1$d failed tool</item>
         <item quantity="other">%1$d failed tools</item>
     </plurals>
-    <string name="chat_agent_steps_one">1 agent step</string>
-    <string name="chat_agent_steps_many">%1$d agent steps</string>
     <string name="chat_group_tools_one">1 tool</string>
     <string name="chat_group_tools_many">%1$d tools</string>
     <string name="chat_before">Before</string>
@@ -780,7 +774,7 @@
     <string name="pairing_error_token_rejected">The hub rejected this access token. Tokens change when the hub rotates its CLI_API_TOKEN — grab a fresh QR code or token and try again.</string>
     <string name="pairing_error_hub_gone">That hub is no longer paired. Pair it again below.</string>
     <string name="pairing_error_unreachable">Could not reach %1$s. Check the address, your network, and that the hub is running.</string>
-    <string name="pairing_error_not_a_hub">%1$s answered, but not like a HAPI hub. Double-check the URL (it should be the hub’s own address, not the web app’s).</string>
+    <string name="pairing_error_not_a_hub">%1$s answered, but not like a GotchAgent hub. Double-check the URL (it should be the hub’s own address, not the web app’s).</string>
     <string name="pairing_error_protocol_update_app">This hub speaks protocol v%1$d but the app supports v%2$d. Update the app and try again.</string>
     <string name="pairing_error_protocol_update_hub">This hub speaks protocol v%1$d but the app supports v%2$d. Update the hub and try again.</string>
     <string name="pairing_error_auth_failed">Pairing failed (HTTP %1$d). Try again in a moment.</string>
@@ -804,7 +798,7 @@
     <string name="new_session_error_directory_outside_workspace_roots">Directory must be inside one of this machine’s workspace roots.</string>
     <string name="directory_browser_error">Failed to browse directories</string>
     <string name="new_session_error_agent_availability">Failed to check installed Agents</string>
-    <string name="new_session_error_runner_upgrade_required">Upgrade and restart this machine’s HAPI runner before creating sessions.</string>
+    <string name="new_session_error_runner_upgrade_required">Upgrade and restart this machine’s GotchAgent runner before creating sessions.</string>
     <string name="new_session_error_no_available_agents">No supported Agents are installed on this machine.</string>
     <string name="new_session_error_selected_agent_unavailable">The selected Agent is not available on this machine.</string>
     <string name="chat_back_to_latest">Back to latest ↓</string>
@@ -827,10 +821,8 @@
     <string name="chat_share_turn_minutes_ago">%1$dm ago</string>
     <string name="chat_share_turn_hours_ago">%1$dh ago</string>
     <string name="chat_share_turn_days_ago">%1$dd ago</string>
-    <string name="chat_share_turn_footer">Generated by HAPI</string>
+    <string name="chat_share_turn_footer">Generated by GotchAgent</string>
     <string name="chat_copy_full_content">Copy full content</string>
-    <string name="chat_showing_parts">Showing %1$d of %2$d parts</string>
-    <string name="chat_load_more_content">Load more content</string>
     <string name="tool_questions_answers">Questions &amp; Answers</string>
     <string name="tool_question_answers">Answers</string>
     <string name="tool_custom_answer">Custom answer</string>
@@ -955,7 +947,7 @@
     <string name="connection_reason_closed">stream closed</string>
     <string name="connection_reason_http_code">HTTP %1$d</string>
     <string name="runner_skew_summary_title">%1$d runner(s) out of date</string>
-    <string name="runner_skew_summary_body">Upgrade the HAPI CLI on each host below, then restart that runner. Minimize or snooze this banner to reach sessions underneath.</string>
+    <string name="runner_skew_summary_body">Upgrade the GotchAgent CLI on each host below, then restart that runner. Minimize or snooze this banner to reach sessions underneath.</string>
     <string name="runner_skew_minimized">%1$d outdated runner(s): %2$s — tap to expand</string>
     <string name="runner_skew_minimize">Minimize</string>
     <string name="runner_skew_dismiss_temp">Snooze 1h</string>
@@ -967,7 +959,7 @@
     <string name="runner_skew_restart_failed">Failed to restart runner</string>
 
     <!-- Passkeys: sign-in errors + Settings → Passkeys -->
-    <string name="passkey_error_no_credential">This device has no HAPI passkey.</string>
+    <string name="passkey_error_no_credential">This device has no GotchAgent passkey.</string>
     <string name="passkey_error_unavailable">Passkeys aren’t available on this device. Make sure a password manager such as Google Password Manager is set up.</string>
     <string name="passkey_error_rp_mismatch">The hub asked for a passkey for %1$s, but this app only uses %2$s. Update the hub and try again.</string>
     <string name="passkey_error_revoked">This passkey stopped working because the hub’s access token changed. Pair with the new access token and add a new passkey.</string>
@@ -978,8 +970,8 @@
     <string name="passkey_error_failed">The passkey request failed.</string>
     <string name="passkey_error_failed_detail">The passkey request failed: %1$s</string>
     <string name="settings_passkeys">Passkeys</string>
-    <string name="settings_passkeys_summary">Sign in to this hub without the access token</string>
-    <string name="settings_passkeys_description">Passkeys let this app sign in to this hub without the access token. They are tied to the hub’s current access token: rotating it makes them inactive.</string>
+    <string name="settings_passkeys_summary">View or revoke passkeys for this Hub</string>
+    <string name="settings_passkeys_description">Create passkeys in Web settings. Rotating the Hub access token deactivates existing passkeys.</string>
     <string name="settings_passkeys_add">Add passkey</string>
     <string name="settings_passkeys_add_message">Name this passkey so you can recognize it later.</string>
     <string name="settings_passkeys_name_label">Name</string>
@@ -1034,7 +1026,7 @@
     <string name="chat_cursor_migration_title">Upgrading Cursor session</string>
     <string name="chat_cursor_migration_body">Switching this legacy chat to the safer ACP protocol. This takes 15-20 seconds for sessions with long history; your conversation will resume automatically and any draft text will survive.</string>
     <string name="chat_cursor_migration_ambiguous_title">Cursor session upgrade needs manual review</string>
-    <string name="chat_cursor_migration_ambiguous_body">This chat exists on disk in multiple workspace folders or the on-disk size does not match the synced history, so HAPI refused to transplant it automatically. Check hub logs for the candidate list (search for "[migrator] ambiguous legacy store" or "[migrator] size sanity check refused"), delete the stale drawers under ~/.cursor/chats/, and reopen the session.</string>
+    <string name="chat_cursor_migration_ambiguous_body">This chat exists on disk in multiple workspace folders or the on-disk size does not match the synced history, so GotchAgent refused to transplant it automatically. Check hub logs for the candidate list (search for "[migrator] ambiguous legacy store" or "[migrator] size sanity check refused"), delete the stale drawers under ~/.cursor/chats/, and reopen the session.</string>
 
     <!-- Interactive remote terminal (#2187) -->
     <string name="chat_open_terminal">Terminal</string>

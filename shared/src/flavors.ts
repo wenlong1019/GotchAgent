@@ -486,7 +486,7 @@ export function getYoloToggleMigrationMode(flavor: string | null | undefined): P
     return traitsOf(flavor).yoloToggleMigrationMode
 }
 
-export function resolveHapiYoloPermissionMode(flavor: string | null | undefined): PermissionMode | null {
+export function resolveGotchAgentYoloPermissionMode(flavor: string | null | undefined): PermissionMode | null {
     return traitsOf(flavor).yoloPermissionMode
 }
 

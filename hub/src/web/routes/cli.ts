@@ -10,7 +10,7 @@ import {
     SetExternalRefsRequestSchema,
     UpsertExternalRefRequestSchema,
     upsertGithubPrIntoExternalRefs
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { getConfiguration, type ConfigSource } from '../../configuration'
 import { readAgentTitlePolicy } from '../../config/agentTitlePolicy'
 import { readAutoBridgeTransientModelErrorsEnabled } from '../../config/autoBridgeTransientModelErrors'
@@ -90,7 +90,7 @@ export function createCliRoutes(
     const app = new Hono<CliEnv>()
 
     app.use('*', async (c, next) => {
-        c.header('X-Hapi-Protocol-Version', String(PROTOCOL_VERSION))
+        c.header('X-GotchAgent-Protocol-Version', String(PROTOCOL_VERSION))
 
         const raw = c.req.header('authorization')
         if (!raw) {
@@ -288,7 +288,7 @@ app.post('/sessions/:id/prepare-local-resume', async (c) => {
     app.post('/sessions/:id/opencode-rewind', async (c) => {
         const engine = getSyncEngine()
         if (!engine) return c.json({ error: 'Not ready' }, 503)
-        const { OpenCodeRewindReportSchema } = await import('@hapi/protocol/apiTypes')
+        const { OpenCodeRewindReportSchema } = await import('@gotchagent/protocol/apiTypes')
         const parsed = z.object({ report: OpenCodeRewindReportSchema, expectedVersion: z.number().int().nonnegative() }).safeParse(await c.req.json().catch(() => null))
         if (!parsed.success) return c.json({ error: 'Invalid rewind report' }, 400)
         try {

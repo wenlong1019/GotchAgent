@@ -10,10 +10,10 @@ import { record } from './gateway';
 
 // Real CLI worker -> native externally owned server + real isolated Hub.
 // No desktop UI automation, account tokens, or real model requests.
-describe.skipIf(process.env.HAPI_RUN_SHARED_CODEX_TESTS !== '1' || process.platform !== 'darwin')('external attachment full stack', () => {
+describe.skipIf(process.env.GOTCHAGENT_RUN_SHARED_CODEX_TESTS !== '1' || process.platform !== 'darwin')('external attachment full stack', () => {
     it.each(['manual', 'automatic'] as const)('%s: exchanges mobile/native input, detaches without engine shutdown and reuses the Hub row', async mode => {
-        const home = await mkdtemp('/tmp/hapi-attached-e2e-'); await chmod(home, 0o700);
-        const cwd = join(home, 'work'); const ch = join(home, 'codex'); const hh = join(home, 'hapi');
+        const home = await mkdtemp('/tmp/gotchagent-attached-e2e-'); await chmod(home, 0o700);
+        const cwd = join(home, 'work'); const ch = join(home, 'codex'); const hh = join(home, 'gotchagent');
         await Promise.all([cwd, ch, hh].map(path => mkdir(path)));
         const endpoint = `unix://${join(home, 'engine.sock')}`;
         const requests: Record<string, unknown>[] = [];
@@ -53,8 +53,8 @@ enabled = false
 [projects."${cwd}"]
 trust_level = "trusted"
 `);
-        const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: home, CODEX_HOME: ch, HAPI_HOME: hh,
-            HAPI_API_URL: process.env.HAPI_API_URL, CLI_API_TOKEN: process.env.CLI_API_TOKEN, HAPI_INVOKED_CWD: cwd,
+        const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: home, CODEX_HOME: ch, GOTCHAGENT_HOME: hh,
+            GOTCHAGENT_API_URL: process.env.GOTCHAGENT_API_URL, CLI_API_TOKEN: process.env.CLI_API_TOKEN, GOTCHAGENT_INVOKED_CWD: cwd,
             LANG: 'en_US.UTF-8', NO_PROXY: 'localhost,127.0.0.1', no_proxy: 'localhost,127.0.0.1', DEBUG: '1' };
         let logs = '';
         const children: ChildProcess[] = [];
@@ -62,8 +62,8 @@ trust_level = "trusted"
             children.push(child); child.stdout?.on('data', data => { logs += data.toString(); }); child.stderr?.on('data', data => { logs += data.toString(); });
             return child;
         };
-        const engine = track(spawn(process.env.HAPI_CODEX_APP_SERVER_BIN ?? 'codex', ['app-server', '--listen', endpoint], { cwd, env }));
-        const cli = (args: string[]) => track(spawn(process.env.HAPI_BUN_EXEC!, ['--cwd', resolve('.'), resolve('src/index.ts'), ...args], { cwd, env }));
+        const engine = track(spawn(process.env.GOTCHAGENT_CODEX_APP_SERVER_BIN ?? 'codex', ['app-server', '--listen', endpoint], { cwd, env }));
+        const cli = (args: string[]) => track(spawn(process.env.GOTCHAGENT_BUN_EXEC!, ['--cwd', resolve('.'), resolve('src/index.ts'), ...args], { cwd, env }));
         const client = new CodexAppServerClient({ endpoint }); client.setServerRequestHandler(() => {});
         const eventually = async <T>(read: () => Promise<T>, accept: (value: T) => boolean): Promise<T> => {
             const deadline = Date.now() + 15_000;
@@ -73,7 +73,7 @@ trust_level = "trusted"
             }
             throw new Error(`External full-stack timeout\n${logs}`);
         };
-        const base = env.HAPI_API_URL!;
+        const base = env.GOTCHAGENT_API_URL!;
         const auth = await fetch(`${base}/api/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessToken: env.CLI_API_TOKEN }) });
         const jwt = String(record(await auth.json()).token);
         const api = async (path: string, body?: unknown): Promise<Record<string, unknown> & { status: number }> => {
@@ -128,7 +128,7 @@ trust_level = "trusted"
             await eventually(() => api(`/sessions/${sessionId}/messages`), value => JSON.stringify(value).includes('MOCK_RESPONSE_1'));
             expect(JSON.stringify(requests[0])).toContain('FROM_MOBILE');
             expect(JSON.stringify(requests[0])).toContain('EXTERNAL_OWNER_SENTINEL');
-            expect(JSON.stringify(requests[0])).not.toContain('mcp__hapi');
+            expect(JSON.stringify(requests[0])).not.toContain('mcp__gotchagent');
             await client.request('turn/start', { threadId, input: [{ type: 'text', text: 'FROM_DESKTOP_PROTOCOL' }] });
             await eventually(() => api(`/sessions/${sessionId}/messages`), value => JSON.stringify(value).includes('MOCK_RESPONSE_2'));
             const detach = cli(['detach', sessionId]);
@@ -148,7 +148,7 @@ trust_level = "trusted"
             const second = launch();
             await eventually(detail, value => record(value.session).active === true);
             if (sibling) await eventually(sibling, value => record(value.session).active === true);
-            else await eventually(async () => logs, value => value.split('Attached HAPI session:').length === 3);
+            else await eventually(async () => logs, value => value.split('Attached GotchAgent session:').length === 3);
             second.kill('SIGTERM');
             await eventually(async () => second.exitCode, code => code !== null); expect(second.exitCode).toBe(0);
             expect(engine.exitCode).toBeNull();

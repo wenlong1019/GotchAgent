@@ -1,6 +1,6 @@
-import type { LocalTranscript, LocalTranscriptSummary } from '@hapi/protocol/localTranscript'
-import { codexToTranscript, codexToTranscriptSummary } from '@hapi/protocol/localTranscript'
-import type { CodexLocalSessionSummary, CodexLocalSessionWithMessages } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript, LocalTranscriptSummary } from '@gotchagent/protocol/localTranscript'
+import { codexToTranscript, codexToTranscriptSummary } from '@gotchagent/protocol/localTranscript'
+import type { CodexLocalSessionSummary, CodexLocalSessionWithMessages } from '@gotchagent/protocol/localTranscript'
 import { listLocalCodexSessionSummaries, listLocalCodexSessionsWithMessagesByIds } from '../../codexSessions'
 import type { CliLocalSessionSource, LocalSessionSourceListItem } from '../types'
 

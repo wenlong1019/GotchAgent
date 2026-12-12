@@ -1,4 +1,0 @@
-{
-    "chat": { "home": "/srv/codex/chat" },
-    "api": { "home": "/srv/codex/api", "apiKeyEnv": "PANEFLEET_API_KEY" }
-}

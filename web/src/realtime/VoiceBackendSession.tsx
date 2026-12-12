@@ -4,7 +4,7 @@ import type { RealtimeVoiceSessionProps } from './RealtimeVoiceSession'
 import { fetchVoiceBackend } from '@/api/voice'
 import { resolveSelectedVoiceBackend } from '@/lib/voicePickerPreferences'
 import type { ApiClient } from '@/api/client'
-import type { VoiceBackendType } from '@hapi/protocol/voice'
+import type { VoiceBackendType } from '@gotchagent/protocol/voice'
 
 // Lazy-load alternative backends to avoid bundling when using ElevenLabs
 const GeminiLiveVoiceSession = lazy(() =>
@@ -22,7 +22,7 @@ export type VoiceBackendSessionProps = RealtimeVoiceSessionProps & {
 /**
  * Selects voice session from user preference (when multiple backends configured) or hub default.
  * Re-resolves on mount and whenever Settings changes the backend preference
- * (`hapi-voice-backends-refresh`), so preview selection cannot disagree with the registered
+ * (`gotchagent-voice-backends-refresh`), so preview selection cannot disagree with the registered
  * realtime session.
  * Only signals readiness after the selected backend has mounted and registered its session.
  */
@@ -32,8 +32,8 @@ export function VoiceBackendSession(props: VoiceBackendSessionProps) {
 
     useEffect(() => {
         const onRefresh = () => setResolveEpoch((n) => n + 1)
-        window.addEventListener('hapi-voice-backends-refresh', onRefresh)
-        return () => window.removeEventListener('hapi-voice-backends-refresh', onRefresh)
+        window.addEventListener('gotchagent-voice-backends-refresh', onRefresh)
+        return () => window.removeEventListener('gotchagent-voice-backends-refresh', onRefresh)
     }, [])
 
     useEffect(() => {

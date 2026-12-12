@@ -4,13 +4,13 @@ import { join } from 'node:path'
 
 test.use({ serviceWorkers: 'block' })
 async function screenshot(page: Page, name: string) {
-    if (!process.env.HAPI_TASK_RUNTIME) return
-    const directory = join(process.env.HAPI_TASK_RUNTIME, 'screenshots')
+    if (!process.env.GOTCHAGENT_TASK_RUNTIME) return
+    const directory = join(process.env.GOTCHAGENT_TASK_RUNTIME, 'screenshots')
     await mkdir(directory, { recursive: true })
     await page.screenshot({ path: join(directory, name + '.png') })
 }
 async function open(page: Page, width: number, lang = 'en') {
-    await page.addInitScript(() => localStorage.setItem('hapi.fue.v1.session-list-view-menu', '1'))
+    await page.addInitScript(() => localStorage.setItem('gotchagent.fue.v1.session-list-view-menu', '1'))
     await page.setViewportSize({ width, height: width === 320 ? 568 : 844 })
     await page.goto('/e2e-fixtures/session-list-filter-fixture.html?lang=' + lang)
 }
@@ -36,7 +36,7 @@ for (const width of [1280, 393, 320]) {
         await dialog.getByRole('button').filter({ hasText: /^9$/ }).click()
         await dialog.getByRole('button').filter({ hasText: /^9$/ }).click()
         await expect(dialog).toHaveCount(0)
-        await expect(page.getByRole('button', { name: /HAPI filter integration/ })).toBeVisible()
+        await expect(page.getByRole('button', { name: /GotchAgent filter integration/ })).toBeVisible()
         for (const name of ['Reviewed draft', 'Unread without draft', 'Archived draft', 'Server draft', 'Older draft']) {
             await expect(page.getByRole('button', { name: new RegExp(name) })).toHaveCount(0)
         }
@@ -62,9 +62,9 @@ test('Chinese mobile menu and keyboard calendar return focus to the date row', a
     const chevron = (await dateRow.locator('svg[aria-hidden="true"]').boundingBox())!
     expect(chevron.x - dateText.x - dateText.width).toBeCloseTo(4, 0)
     expect(Math.abs(chevron.y + chevron.height / 2 - dateText.y - dateText.height / 2)).toBeLessThanOrEqual(0.5)
-    if (process.env.HAPI_TASK_RUNTIME) {
-        await mkdir(join(process.env.HAPI_TASK_RUNTIME, 'screenshots'), { recursive: true })
-        await dateRow.screenshot({ path: join(process.env.HAPI_TASK_RUNTIME, 'screenshots', 'date-row-inline-chevron.png') })
+    if (process.env.GOTCHAGENT_TASK_RUNTIME) {
+        await mkdir(join(process.env.GOTCHAGENT_TASK_RUNTIME, 'screenshots'), { recursive: true })
+        await dateRow.screenshot({ path: join(process.env.GOTCHAGENT_TASK_RUNTIME, 'screenshots', 'date-row-inline-chevron.png') })
     }
     await screenshot(page, 'filter-mobile-zh-menu')
     await page.getByRole('menuitem', { name: '日期', exact: true }).click()
@@ -89,7 +89,7 @@ test('preserves the selected session outside the date range and shows Chinese co
     await calendar.getByRole('button').filter({ hasText: /^9$/ }).click()
     await calendar.getByRole('button').filter({ hasText: /^9$/ }).click()
     await expect(page.getByRole('button', { name: /Older draft/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /HAPI filter integration/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /GotchAgent filter integration/ })).toBeVisible()
     await expect(page.getByRole('button', { name: /Server draft/ })).toHaveCount(0)
     await screenshot(page, 'filter-mobile-zh-combined')
     await page.getByRole('menuitem', { name: /^日期:/ }).click()

@@ -1,10 +1,10 @@
 ---
-description: "HAPI hub REST endpoints for native clients, grouped by feature."
+description: "GotchAgent hub REST endpoints for native clients, grouped by feature."
 ---
 
 # REST endpoints
 
-Endpoint tables for native clients, grouped by feature. Request/response shapes reference the Zod schemas in `shared/src/schemas.ts` and `shared/src/apiTypes.ts` (package `@hapi/protocol`) — those schemas, not the prose here, are the field-level source of truth. Route behavior is grounded in `hub/src/web/routes/*.ts`; `web/src/api/client.ts` is the reference consumer.
+Endpoint tables for native clients, grouped by feature. Request/response shapes reference the Zod schemas in `shared/src/schemas.ts` and `shared/src/apiTypes.ts` (package `@gotchagent/protocol`) — those schemas, not the prose here, are the field-level source of truth. Route behavior is grounded in `hub/src/web/routes/*.ts`; `web/src/api/client.ts` is the reference consumer.
 
 These tables describe the hub interface. The [native app guide](../../guide/native-apps.md#sessions-and-everyday-use)
 records current iOS/Android UI support; an API wrapper or wire field alone
@@ -98,13 +98,13 @@ Conversation history APIs (iOS has UI for them; Android does not): `POST /api/se
 
 ### Sessions — receipts
 
-Source: `hub/src/web/routes/sessionReceipts.ts`; schemas `RegisterSessionReceiptRequestSchema`, `SessionReceiptSchema` (`@hapi/protocol`). What `ping_peer` / `spawn_peer` with `replyVia: 'hub'` call.
+Source: `hub/src/web/routes/sessionReceipts.ts`; schemas `RegisterSessionReceiptRequestSchema`, `SessionReceiptSchema` (`@gotchagent/protocol`). What `ping_peer` / `spawn_peer` with `replyVia: 'hub'` call.
 
 | Method & path | Request | Response |
 |---|---|---|
 | `POST /api/sessions/:id/receipts` | `{parentSessionId, taskLocalId, kind: 'turn_end'}` — `:id` is the session that was messaged, `parentSessionId` the one its reply is posted into, `taskLocalId` the message the receipt answers | `201 {receipt}` (`{id, childSessionId, parentSessionId, taskLocalId, kind, state, createdAt, deliveredAt}`); 404 `task_not_found` when the message is not in the session's transcript; 404 `parent_not_found` when the parent is not a session of the caller's namespace; 429 `too_many_pending_receipts` |
 
-Idempotent per (session, parent, message): a second registration returns the first receipt. Both sessions have to belong to the caller's namespace. When the session's turn ends, the hub posts its latest reply into the parent as a message whose `localId` is `hapi-receipt:<receipt id>`.
+Idempotent per (session, parent, message): a second registration returns the first receipt. Both sessions have to belong to the caller's namespace. When the session's turn ends, the hub posts its latest reply into the parent as a message whose `localId` is `gotchagent-receipt:<receipt id>`.
 
 ### Portable conversation branches
 
@@ -297,7 +297,7 @@ Source: `hub/src/web/routes/sessions.ts` (`UploadFileRequestSchema`, `InitChunke
 | `POST /api/sessions/:id/uploads/:uploadId/abort` | — | `{success, error?, code?}` (idempotent when already aborted/missing) |
 | `POST /api/sessions/:id/upload/delete` | `{path}` | `{success, error?}` |
 
-All upload endpoints require an active session. Small files (`≤ 8 MB` in the web client) use single-request `POST /api/sessions/:id/upload`, while larger files stream sequentially via `/uploads` to avoid whole-file base64 memory amplification and Socket.IO's 48 MB RPC frame limit. Set `HAPI_MAX_UPLOAD_BYTES` on both Hub and CLI runner to configure the chunked upload ceiling (default `536870912` = 512 MiB, clamped to 10 GiB).
+All upload endpoints require an active session. Small files (`≤ 8 MB` in the web client) use single-request `POST /api/sessions/:id/upload`, while larger files stream sequentially via `/uploads` to avoid whole-file base64 memory amplification and Socket.IO's 48 MB RPC frame limit. Set `GOTCHAGENT_MAX_UPLOAD_BYTES` on both Hub and CLI runner to configure the chunked upload ceiling (default `536870912` = 512 MiB, clamped to 10 GiB).
 
 ### Scratchlist
 

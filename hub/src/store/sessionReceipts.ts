@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Database } from 'bun:sqlite'
-import type { SessionReceipt, SessionReceiptKind, SessionReceiptOutcome, SessionReceiptState } from '@hapi/protocol'
+import type { SessionReceipt, SessionReceiptKind, SessionReceiptOutcome, SessionReceiptState } from '@gotchagent/protocol'
 import { prepareCached } from './statementCache'
 
 /**

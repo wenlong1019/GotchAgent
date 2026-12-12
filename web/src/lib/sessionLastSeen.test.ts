@@ -4,7 +4,7 @@ import {
     getSessionManualUnreadAt, getUnreadSessionCount, markAllSessionsSeen,
     markListedSessionSeen, markRenderedSessionSeen, markSessionSeen, markSessionUnread, observeSessionReadStates,
 } from './sessionLastSeen'
-import type { SessionReadState, SessionReadStateRequest } from '@hapi/protocol'
+import type { SessionReadState, SessionReadStateRequest } from '@gotchagent/protocol'
 
 const server = (readRevision = 0, version = 0, manualUnread = false): SessionReadState => ({ readRevision, version, manualUnread })
 const dormant = () => Promise.reject(new Error('offline'))
@@ -31,7 +31,7 @@ describe('durable session read state', () => {
         const request: SessionReadStateRequest = action === 'unread'
             ? { type: 'unread', expectedVersion: 0 }
             : { type: 'read', readRevision: 3, expectedVersion: 0 }
-        const persisted = () => JSON.parse(localStorage.getItem('hapi.sessionReadState.v1:hub-a:alice')!).s
+        const persisted = () => JSON.parse(localStorage.getItem('gotchagent.sessionReadState.v1:hub-a:alice')!).s
         expect(persisted().pending).toEqual({ id: expect.any(String), request })
         expect(getUnreadSessionCount([session])).toBe(action === 'unread' ? 1 : 0)
 
@@ -59,7 +59,7 @@ describe('durable session read state', () => {
 
     it('observes writes from other tabs or code after the next microtask checkpoint', async () => {
         markSessionSeen('s', 2)
-        localStorage.setItem('hapi.sessionReadState.v1:hub-a:alice', JSON.stringify({ s: { server: server(7) } }))
+        localStorage.setItem('gotchagent.sessionReadState.v1:hub-a:alice', JSON.stringify({ s: { server: server(7) } }))
         await Promise.resolve()
         expect(getSessionLastSeenAt('s')).toBe(7)
         localStorage.clear()
@@ -75,7 +75,7 @@ describe('durable session read state', () => {
     })
 
     it('ignores legacy timestamps and metadata-only changes', () => {
-        localStorage.setItem('hapi.sessionLastSeen.v1', JSON.stringify({ s: Date.now() }))
+        localStorage.setItem('gotchagent.sessionLastSeen.v1', JSON.stringify({ s: Date.now() }))
         expect(getSessionLastSeenAt('s')).toBe(0)
         expect(getUnreadSessionCount([{ id: 's', contentRevision: 0 }])).toBe(0)
         expect(getUnreadSessionCount([{ id: 's', contentRevision: 1 }])).toBe(1)
@@ -142,7 +142,7 @@ describe('durable session read state', () => {
         await flushSessionReadState()
         expect(sent.map(r => r.type === 'read' ? r.readRevision : null)).toEqual([3, 4])
         expect(getSessionLastSeenAt('s')).toBe(4)
-        expect(JSON.parse(localStorage.getItem('hapi.sessionReadState.v1:hub-a:alice')!).s.pending).toBeUndefined()
+        expect(JSON.parse(localStorage.getItem('gotchagent.sessionReadState.v1:hub-a:alice')!).s.pending).toBeUndefined()
     })
 
     it.each([[2, 6], [2, 7], [4, 7]])('keeps an explicit read only across a single watermark advance (v%s, revision %s)', async (returnedVersion, watermark) => {
@@ -198,7 +198,7 @@ describe('durable session read state', () => {
         cleanup = configureSessionReadState('hub-a:alice', send)
         await vi.advanceTimersByTimeAsync(0)
         expect(send.mock.calls.map(([id]) => id)).toEqual(['broken', 'healthy'])
-        const store = JSON.parse(localStorage.getItem('hapi.sessionReadState.v1:hub-a:alice')!)
+        const store = JSON.parse(localStorage.getItem('gotchagent.sessionReadState.v1:hub-a:alice')!)
         expect(store.broken.pending).toBeDefined()
         expect(store.healthy.pending).toBeUndefined()
     })

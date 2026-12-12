@@ -31,7 +31,7 @@ import {
     resolveSessionIdForJobCli
 } from '@/modules/sessionJob/sessionJob'
 
-describe('hapi job --help', () => {
+describe('gotchagent job --help', () => {
     it('states when a job may be attached', async () => {
         const log = vi.spyOn(console, 'log').mockImplementation(() => {})
         try {
@@ -671,7 +671,7 @@ describe('detach supervisor launch', () => {
             jobKey: 'k',
             cliArgs: ['job', 'run', 'sid', 'k', '--label=x', '--', 'true'],
             spawnImpl: ((_cmd: string, _args: readonly string[], opts: { env?: NodeJS.ProcessEnv }) => {
-                readyPath = String(opts.env?.HAPI_JOB_READY_FILE ?? '')
+                readyPath = String(opts.env?.GOTCHAGENT_JOB_READY_FILE ?? '')
                 writeFileSync(readyPath, 'registered key=k runId=r session=s\n', { mode: 0o600 })
                 child.exitCode = 1
                 return child
@@ -682,7 +682,7 @@ describe('detach supervisor launch', () => {
     })
 
     it('keeps the cleanup-failed marker when the supervisor writes its ready error', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-job-ready-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-job-ready-'))
         const ready = join(dir, 'ready')
         try {
             writeFileSync(ready, 'cleanup-failed cancelled: hub down\n', { mode: 0o600 })
@@ -701,7 +701,7 @@ describe('detach supervisor launch', () => {
             jobKey: 'k',
             cliArgs: ['job', 'run', 'sid', 'k', '--label=x', '--', 'true'],
             spawnImpl: ((_cmd: string, _args: readonly string[], opts: { env?: NodeJS.ProcessEnv }) => {
-                const readyPath = String(opts.env?.HAPI_JOB_READY_FILE ?? '')
+                const readyPath = String(opts.env?.GOTCHAGENT_JOB_READY_FILE ?? '')
                 writeFileSync(readyPath, 'cleanup-failed cancelled: hub down\n', { mode: 0o600 })
                 writeJobReadyError(readyPath, 'cancelled before start')
                 child.exitCode = 1
@@ -714,7 +714,7 @@ describe('detach supervisor launch', () => {
 
     it('refuses a symlink detach-log path on POSIX', async () => {
         if (process.platform === 'win32') return
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-job-log-symlink-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-job-log-symlink-'))
         const target = join(dir, 'real.log')
         const link = join(dir, 'link.log')
         writeFileSync(target, '', { mode: 0o600 })
@@ -738,7 +738,7 @@ describe('detach supervisor launch', () => {
     it('refuses a FIFO detach-log path without blocking on POSIX', async () => {
         if (process.platform === 'win32') return
         const { spawnSync } = await import('node:child_process')
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-job-log-fifo-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-job-log-fifo-'))
         const fifo = join(dir, 'pipe.log')
         const mkfifo = spawnSync('mkfifo', [fifo], { encoding: 'utf8' })
         if (mkfifo.status !== 0) {
@@ -773,7 +773,7 @@ describe('detach supervisor launch', () => {
                 _args: readonly string[],
                 opts: { env?: NodeJS.ProcessEnv }
             ) => {
-                cancelPath = String(opts.env?.HAPI_JOB_CANCEL_FILE ?? '')
+                cancelPath = String(opts.env?.GOTCHAGENT_JOB_CANCEL_FILE ?? '')
                 return child
             }) as never,
             nowImpl: () => clock,
@@ -807,7 +807,7 @@ describe('detach supervisor launch', () => {
                 _args: readonly string[],
                 opts: { env?: NodeJS.ProcessEnv }
             ) => {
-                cancelPath = String(opts.env?.HAPI_JOB_CANCEL_FILE ?? '')
+                cancelPath = String(opts.env?.GOTCHAGENT_JOB_CANCEL_FILE ?? '')
                 return child
             }) as never,
             nowImpl: () => clock,

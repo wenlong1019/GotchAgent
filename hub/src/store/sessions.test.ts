@@ -1969,13 +1969,13 @@ describe('setSessionBlockedAck (#1717 manual unblock)', () => {
 
         expect(store.sessions.setSessionBlockedAck(
             session.id,
-            { at: 5000, reason: 'handled outside HAPI' },
+            { at: 5000, reason: 'handled outside GotchAgent' },
             'default'
         )).toBe(true)
 
         const row = store.sessions.getSession(session.id)
         expect(row?.blockedAckAt).toBe(5000)
-        expect(row?.blockedAckReason).toBe('handled outside HAPI')
+        expect(row?.blockedAckReason).toBe('handled outside GotchAgent')
     })
 
     it('does not let a replayed older ack un-dismiss a newer one', () => {

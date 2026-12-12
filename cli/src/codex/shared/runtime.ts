@@ -14,7 +14,7 @@ import { codexHome, saveRuntime, runtimeDirectory, runtimeAuthHash, findColdBind
 import { startCodexGateway, record, string, type Envelope } from './gateway';
 import { resolveSharedCodex, sharedLaunchConfig, initializeSharedClient, checkSharedCapabilities, takeReservedSessionId, type SharedLaunchOptions } from './launch';
 import { SharedCodexRoot } from './root';
-import { buildForkSessionSummary } from '@hapi/protocol';
+import { buildForkSessionSummary } from '@gotchagent/protocol';
 
 export type RuntimeReady = { sessionId: string; runtime: CodexRuntimeRecord };
 type Reservation = { root: SharedCodexRoot; resumeId?: string };
@@ -49,15 +49,15 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
     const home = await realpath(codexHome());
     await mkdir(runtimeDirectory(), { recursive: true, mode: 0o700 });
     // Unix sockaddr_un has a small path limit; don't nest sockets under CODEX_HOME.
-    const sockets = await mkdtemp(join(process.platform === 'win32' ? tmpdir() : '/tmp', 'hapi-cx-')); await chmod(sockets, 0o700);
+    const sockets = await mkdtemp(join(process.platform === 'win32' ? tmpdir() : '/tmp', 'gotchagent-cx-')); await chmod(sockets, 0o700);
     const token = randomBytes(32).toString('hex');
     const upstream = process.platform === 'win32' ? `ws://127.0.0.1:${await freePort()}` : `unix://${join(sockets, 'engine.sock')}`;
     const upstreamToken = process.platform === 'win32' ? randomBytes(32).toString('hex') : undefined;
     const env: NodeJS.ProcessEnv = { ...process.env, CODEX_HOME: home };
     // Every thread injects its own identity. A launch from another agent must not inherit that root's identity.
-    delete env.HAPI_SESSION_ID;
-    delete env.PANEFLEET_INITIAL_ID;
-    delete env.PANEFLEET_PROFILE;
+    delete env.GOTCHAGENT_SESSION_ID;
+    delete env.GOTCHAGENT_INITIAL_ID;
+    delete env.GOTCHAGENT_PROFILE;
     let server: ChildProcess | undefined;
     let gateway: Awaited<ReturnType<typeof startCodexGateway>> | undefined;
     let paneGateway: typeof gateway;
@@ -279,11 +279,11 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             return { id: request.id, result: await queueRoot.nativeQueueMutation(request.method!, params) };
         }
         if (['thread/revert', 'thread/rollback'].includes(request.method ?? '')) {
-            throw new Error('In-place rewind is unavailable with concurrent HAPI clients. Use /fork or Fork at message instead.');
+            throw new Error('In-place rewind is unavailable with concurrent GotchAgent clients. Use /fork or Fork at message instead.');
         }
         if (!['thread/start', 'thread/resume', 'thread/fork'].includes(request.method ?? '') || params.ephemeral === true) return request;
         if (request.id === undefined) throw new Error('Lifecycle operations require a JSON-RPC request ID');
-        if (params.history || params.path) throw new Error('Use a native thread ID to resume through HAPI');
+        if (params.history || params.path) throw new Error('Use a native thread ID to resume through GotchAgent');
         const threadId = string(params.threadId);
         let existing = threadId ? roots.get(threadId) : undefined;
         if (threadId && !existing) {
@@ -298,7 +298,7 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
                 if (existing) break;
                 candidate = parent;
             }
-            if (candidate !== threadId && !existing) throw new Error('Resume the parent HAPI session before attaching a child agent');
+            if (candidate !== threadId && !existing) throw new Error('Resume the parent GotchAgent session before attaching a child agent');
         }
         if (request.method === 'thread/resume' && existing) return { ...request, params: existing.config(params) };
         if (threadId) await withThreadOwnership(home, threadId, id, async () => {});
@@ -376,7 +376,7 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
                     if (navigation && !response.error && admissions.get(connection) === fleet.version) {
                         const threadId = string(record(record(response.result).thread).id);
                         const root = roots.get(threadId ?? '');
-                        if (!root) throw new Error('Native thread has no HAPI binding');
+                        if (!root) throw new Error('Native thread has no GotchAgent binding');
                         const next = root.session.sessionId;
                         if (fleet.current !== next) fleet.version++;
                         fleet.current = next; fleet.ready = true; paneConnection = connection;
@@ -389,7 +389,7 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
                 admissions.delete(connection);
                 if (paneConnection === connection) {
                     paneConnection = undefined; fleet.ready = false;
-                    void persist().catch(error => logger.debug('[PaneFleet] pane disconnected', error));
+                    void persist().catch(error => logger.debug('[GotchAgent] pane disconnected', error));
                 }
             },
             control: async () => { throw new Error('Unsupported pane control'); }
@@ -448,9 +448,9 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             }, control: (method, params) => operation(async () => {
                 const sid = string(record(params).sessionId); const root = [...roots.values()].find(root => root.session.sessionId === sid);
                 if (!root) throw new Error('Shared session not found');
-                if (method === 'hapi/stopSession') { await end(root); return { stopped: true }; }
-                if (method === 'hapi/fleetSwitch') return switchPane(root.session.sessionId, record(params));
-                if (method === 'hapi/attach') return { threadId: root.threadId };
+                if (method === 'gotchagent/stopSession') { await end(root); return { stopped: true }; }
+                if (method === 'gotchagent/fleetSwitch') return switchPane(root.session.sessionId, record(params));
+                if (method === 'gotchagent/attach') return { threadId: root.threadId };
                 throw new Error('Unknown runtime control');
             }) } });
         if (stopping) { await gateway.close(); assertRunning(); }
@@ -466,9 +466,9 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             const threadId = options.resumeSessionId;
             const thread = record(record(await control.request('thread/read', { threadId, includeTurns: false })).thread);
             if (string(thread.parentThreadId)) {
-                throw new Error('Cannot cold-resume a child agent independently. Resume its parent HAPI session instead.');
+                throw new Error('Cannot cold-resume a child agent independently. Resume its parent GotchAgent session instead.');
             }
-            // Prove ownership before bootstrap can alter an existing HAPI
+            // Prove ownership before bootstrap can alter an existing GotchAgent
             // row's hostPid/metadata. Hold the lock until the reservation is durable.
             root = await withThreadOwnership(home, threadId, id, async () => {
                 const existing = options.existingSessionId ?? await findColdBinding(home, threadId);
@@ -480,7 +480,7 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             try {
                 response = record(await root.client.request('thread/resume', params));
             } catch (error) {
-                // Reopening a HAPI binding also restores its native archive.
+                // Reopening a GotchAgent binding also restores its native archive.
                 // Only retry an explicit archived rejection, never a transport
                 // failure whose resume outcome may be unknown.
                 if (!options.existingSessionId || !(error instanceof Error)
@@ -491,8 +491,8 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             await bind(root, response, false, options);
         } else root = await create('thread/start', { ...launch.threadParams, cwd: launch.cwd }, undefined, options);
         assertRunning();
-        if (options.startedBy === 'runner' && process.env.PANEFLEET_INITIAL_ID && process.env.PANEFLEET_PROFILE) {
-            runtime.fleet = { initialId: process.env.PANEFLEET_INITIAL_ID, profileId: process.env.PANEFLEET_PROFILE,
+        if (options.startedBy === 'runner' && process.env.GOTCHAGENT_INITIAL_ID && process.env.GOTCHAGENT_PROFILE) {
+            runtime.fleet = { initialId: process.env.GOTCHAGENT_INITIAL_ID, profileId: process.env.GOTCHAGENT_PROFILE,
                 cwd: launch.cwd, current: root.session.sessionId, version: 1, ready: false, endpoint: '' };
             paneGateway = await startPaneGateway();
             runtime.fleet.endpoint = paneGateway.endpoint;

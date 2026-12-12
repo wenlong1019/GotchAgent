@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const fixtureUrl = '/e2e-fixtures/generated-media-tiny-fixture.html'
-const card = '[data-hapi-generated-media-id="tiny-16x32"]'
+const card = '[data-gotchagent-generated-media-id="tiny-16x32"]'
 const image = `${card} img`
 
 // The card commits the enlarged inline size from a separate image probe
@@ -76,12 +76,12 @@ test.describe('generated media tiny preview geometry', () => {
 test.describe('generated media unavailable state', () => {
     test('keeps the error panel inside a narrow card', async ({ page }) => {
         await page.goto(`${fixtureUrl}?fail=1&width=200`)
-        const retry = page.locator('[data-hapi-share-action="true"]')
+        const retry = page.locator('[data-gotchagent-share-action="true"]')
         await expect(retry).toBeVisible()
 
         const geometry = await page.evaluate((cardSelector) => {
             const cardElement = document.querySelector(cardSelector)!
-            const panel = cardElement.querySelector('[data-hapi-share-action="true"]')!.parentElement!
+            const panel = cardElement.querySelector('[data-gotchagent-share-action="true"]')!.parentElement!
             const cardRect = cardElement.getBoundingClientRect()
             const panelRect = panel.getBoundingClientRect()
             return {

@@ -1,14 +1,14 @@
 /**
- * WebSocket client for machine/runner communication with hapi-hub
+ * WebSocket client for machine/runner communication with gotchagent-hub
  */
 
 import { io, type Socket } from 'socket.io-client'
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { logger } from '@/ui/logger'
-import { ForkArchivedCodexRequestSchema } from '@hapi/protocol/apiTypes'
+import { ForkArchivedCodexRequestSchema } from '@gotchagent/protocol/apiTypes'
 import { configuration } from '@/configuration'
-import type { ClientToServerEvents, ServerToClientEvents, Update, UpdateMachineBody } from '@hapi/protocol'
+import type { ClientToServerEvents, ServerToClientEvents, Update, UpdateMachineBody } from '@gotchagent/protocol'
 import {
     ArchiveCodexSessionRpcRequestSchema,
     ListCodexSessionsRpcRequestSchema,
@@ -26,9 +26,9 @@ import {
     type MachineListDirectoryResponse,
     type PathExistsResponse,
     type PrepareCursorImportRpcResponse
-} from '@hapi/protocol/apiTypes'
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods'
-import { RUNNER_CAPABILITIES } from '@hapi/protocol'
+} from '@gotchagent/protocol/apiTypes'
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods'
+import { RUNNER_CAPABILITIES } from '@gotchagent/protocol'
 import type { RunnerState, Machine, MachineMetadata } from './types'
 import { RunnerStateSchema, MachineMetadataSchema } from './types'
 import { getInstalledCliMtimeMs } from '@/runner/controlClient'
@@ -86,7 +86,7 @@ import { buildSocketIoExtraHeaderOptions } from './hubExtraHeaders'
 import { collectMachineHealth } from '@/utils/machineHealth'
 import { inspectCursorChatStore } from '@/cursor/cursorChatStoreStatus'
 import { homedir } from 'node:os'
-import type { CursorChatStoreStatus } from '@hapi/protocol/apiTypes'
+import type { CursorChatStoreStatus } from '@gotchagent/protocol/apiTypes'
 import { MachinePathPolicy } from './machinePathPolicy'
 import { getAgentAvailabilityResponse } from '@/agent/agentAvailability'
 import {
@@ -94,7 +94,7 @@ import {
     SaveUsageQuerySettingsRequestSchema,
     TestUsageQueryRequestSchema,
     UsageQueryAgentRequestSchema
-} from '@hapi/protocol/usageQuery'
+} from '@gotchagent/protocol/usageQuery'
 import { UsageQueryService } from '@/usageQuery/service'
 import { getAgentQuotasResponse } from '@/agent/agentQuotas'
 
@@ -145,8 +145,8 @@ export const DEFAULT_FAILOVER_AFTER = 5
 export const PRIMARY_ENTRY_RETRY_DELAY_MS = 30 * 60 * 1000
 
 /**
- * Builds the hub entry rotation ring: the primary entry (HAPI_API_URL) first,
- * then the comma-separated HAPI_API_FALLBACK_URLS entries. Trailing slashes are
+ * Builds the hub entry rotation ring: the primary entry (GOTCHAGENT_API_URL) first,
+ * then the comma-separated GOTCHAGENT_API_FALLBACK_URLS entries. Trailing slashes are
  * stripped from fallback entries so they compose cleanly into the `<origin>/cli`
  * socket URL; the primary entry is kept verbatim. Duplicates (against the
  * primary or within the list) are dropped. When the env is unset or every entry
@@ -165,7 +165,7 @@ export function buildHubEntryRotation(primaryUrl: string, fallbackUrlsEnv: strin
 }
 
 /**
- * Parses HAPI_API_FAILOVER_AFTER (minimum 1). Unset, non-numeric or
+ * Parses GOTCHAGENT_API_FAILOVER_AFTER (minimum 1). Unset, non-numeric or
  * non-positive values fall back to the default.
  */
 export function resolveFailoverThreshold(envValue: string | undefined): number {
@@ -180,8 +180,8 @@ export class ApiMachineClient {
     private socket!: Socket<ServerToClientEvents, ClientToServerEvents>
     private keepAliveInterval: NodeJS.Timeout | null = null
     private keepAliveStartTimeout: ReturnType<typeof setTimeout> | null = null
-    // Hub entry rotation ring: primary (HAPI_API_URL) first, fallbacks from
-    // HAPI_API_FALLBACK_URLS after. A single-entry ring disables rotation and
+    // Hub entry rotation ring: primary (GOTCHAGENT_API_URL) first, fallbacks from
+    // GOTCHAGENT_API_FALLBACK_URLS after. A single-entry ring disables rotation and
     // keeps the client identical to the old single-URL implementation.
     private hubEntries: string[] = [configuration.apiUrl]
     private activeEntryIndex = 0
@@ -634,8 +634,8 @@ export class ApiMachineClient {
     }
 
     setRPCHandlers({ spawnSession, stopSession, requestShutdown }: MachineRpcHandlers): void {
-        this.rpcHandlerManager.registerHandler(RPC_METHODS.PaneFleet, async raw => {
-            const { runFleetAction } = await import('@/panefleet/runner')
+        this.rpcHandlerManager.registerHandler(RPC_METHODS.GotchAgent, async raw => {
+            const { runFleetAction } = await import('@/fleet/runner')
             return runFleetAction(raw, this.machine.id, path => this.pathPolicy.allowsSpawn(path), spawnSession)
         })
         this.rpcHandlerManager.registerHandler(RPC_METHODS.ForkArchivedCodex, async (raw: unknown) => {
@@ -812,8 +812,8 @@ export class ApiMachineClient {
         // Snapshot the rotation ring on connect: primary entry first, fallback
         // entries from env after. Unset/blank env yields a single-entry ring,
         // which keeps the client exactly on the primary URL (zero regression).
-        this.hubEntries = buildHubEntryRotation(configuration.apiUrl, process.env.HAPI_API_FALLBACK_URLS)
-        this.failoverAfter = resolveFailoverThreshold(process.env.HAPI_API_FAILOVER_AFTER)
+        this.hubEntries = buildHubEntryRotation(configuration.apiUrl, process.env.GOTCHAGENT_API_FALLBACK_URLS)
+        this.failoverAfter = resolveFailoverThreshold(process.env.GOTCHAGENT_API_FAILOVER_AFTER)
         this.activeEntryIndex = 0
         this.connectFailureStreak = 0
         this.createSocket()
@@ -863,9 +863,9 @@ export class ApiMachineClient {
             const desiredWorkspaceRoots = this.workspaceRoots
             if (!workspaceRootsEqual(desiredWorkspaceRoots, hubWorkspaceRoots)) {
                 if (desiredWorkspaceRoots?.length) {
-                    console.log(`[HAPI] Syncing workspace roots to hub: ${formatWorkspaceRoots(desiredWorkspaceRoots)} (current hub value: ${formatWorkspaceRoots(hubWorkspaceRoots)})`)
+                    console.log(`[GotchAgent] Syncing workspace roots to hub: ${formatWorkspaceRoots(desiredWorkspaceRoots)} (current hub value: ${formatWorkspaceRoots(hubWorkspaceRoots)})`)
                 } else {
-                    console.log(`[HAPI] Clearing workspace roots on hub (was: ${formatWorkspaceRoots(hubWorkspaceRoots)})`)
+                    console.log(`[GotchAgent] Clearing workspace roots on hub (was: ${formatWorkspaceRoots(hubWorkspaceRoots)})`)
                 }
                 this.updateMachineMetadata((current) => {
                     const base = current ?? this.machine.metadata
@@ -878,12 +878,12 @@ export class ApiMachineClient {
                     const { workspaceRoots: _workspaceRoots, ...rest } = base
                     return rest as MachineMetadata
                 }).then(() => {
-                    console.log(`[HAPI] Workspace roots synced: ${formatWorkspaceRoots(this.machine.metadata?.workspaceRoots)}`)
+                    console.log(`[GotchAgent] Workspace roots synced: ${formatWorkspaceRoots(this.machine.metadata?.workspaceRoots)}`)
                 }).catch((error) => {
-                    console.error('[HAPI] Failed to sync workspace roots:', error instanceof Error ? error.message : error)
+                    console.error('[GotchAgent] Failed to sync workspace roots:', error instanceof Error ? error.message : error)
                 })
             } else if (desiredWorkspaceRoots?.length) {
-                console.log(`[HAPI] Workspace roots already up to date on hub: ${formatWorkspaceRoots(desiredWorkspaceRoots)}`)
+                console.log(`[GotchAgent] Workspace roots already up to date on hub: ${formatWorkspaceRoots(desiredWorkspaceRoots)}`)
             }
 
             this.startKeepAlive()

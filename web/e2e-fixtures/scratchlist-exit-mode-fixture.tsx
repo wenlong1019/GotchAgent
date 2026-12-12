@@ -7,9 +7,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import '../src/index.css'
+import { ApiClient } from '../src/api/client'
 import { I18nProvider } from '../src/lib/i18n-context'
+import type { ScratchlistEntry } from '../src/lib/scratchlist'
 import { useScratchlist } from '../src/lib/use-scratchlist'
 import { ScratchlistDrawer } from '../src/components/AssistantChat/ScratchlistPanel'
+
+const api = new ApiClient('fixture')
 
 declare global {
     interface Window {
@@ -65,8 +69,8 @@ function App() {
     }, [])
 
     // Mirror ScratchlistDrawerHost.handlePromoteToQueue (SessionChat.tsx).
-    const handlePromoteToQueue = React.useCallback(async (text: string) => {
-        const accepted = await handleSend(text)
+    const handlePromoteToQueue = React.useCallback(async (entry: ScratchlistEntry) => {
+        const accepted = await handleSend(entry.text)
         if (accepted) {
             setScratchlistMode(false)
         }
@@ -117,6 +121,8 @@ function App() {
                 {scratchlistMode ? (
                     <ScratchlistDrawer
                         entries={scratchlist.entries}
+                        sessionId={sessionId}
+                        api={api}
                         onMove={scratchlist.move}
                         onDelete={scratchlist.remove}
                         onPromoteToComposer={() => setScratchlistMode(false)}

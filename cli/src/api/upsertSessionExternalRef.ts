@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { ExternalRef, GithubPrExternalRef } from '@hapi/protocol'
+import type { ExternalRef, GithubPrExternalRef } from '@gotchagent/protocol'
 import { configuration } from '@/configuration'
 import { getAuthToken } from '@/api/auth'
 import { buildHubRequestHeaders } from '@/api/hubExtraHeaders'

@@ -33,7 +33,7 @@ interface ThemeColorKey {
     derive?: (hex: string, scheme: ThemeScheme) => Record<string, string>
 }
 
-const STORAGE_KEY = 'hapi-theme-colors'
+const STORAGE_KEY = 'gotchagent-theme-colors'
 
 export const THEME_COLOR_KEYS: readonly ThemeColorKey[] = [
     {
@@ -89,21 +89,21 @@ export const THEME_COLOR_KEYS: readonly ThemeColorKey[] = [
 const DEFAULT_HEX: Record<ThemeScheme, Record<ThemeColorKeyId, string>> = {
     light: {
         background: '#ffffff',
-        surface: '#f2f4f6',
-        text: '#111827',
-        hint: '#6b7280',
-        accent: '#111827',
-        border: '#e2e8f0',
-        userBubble: '#f2f4f6',
+        surface: '#f1f6f5',
+        text: '#162927',
+        hint: '#5f706e',
+        accent: '#09695e',
+        border: '#dae2e1',
+        userBubble: '#e6f5f0',
     },
     dark: {
-        background: '#1c1c1e',
-        surface: '#2b2f34',
-        text: '#ffffff',
-        hint: '#8e8e93',
-        accent: '#ffffff',
-        border: '#2a2a2c',
-        userBubble: '#2b2f34',
+        background: '#111918',
+        surface: '#1b2624',
+        text: '#e7f1ee',
+        hint: '#9dafab',
+        accent: '#78dfc5',
+        border: '#253230',
+        userBubble: '#1c3b34',
     },
     oled: {
         background: '#000000',
@@ -283,7 +283,7 @@ export function initializeThemeColors(): void {
     window.addEventListener('storage', (event: StorageEvent) => {
         if (event.key === STORAGE_KEY || event.key === getColorThemeStorageKey()) applyThemeColors()
     })
-    window.addEventListener('hapi-color-theme-change', applyThemeColors)
+    window.addEventListener('gotchagent-color-theme-change', applyThemeColors)
 
     const themeObserver = new MutationObserver(() => {
         applyThemeColors()
@@ -329,12 +329,12 @@ export function useThemeColors(): {
         }
         const onColorThemeChange = () => refresh()
         window.addEventListener('storage', onStorage)
-        window.addEventListener('hapi-color-theme-change', onColorThemeChange)
+        window.addEventListener('gotchagent-color-theme-change', onColorThemeChange)
 
         return () => {
             themeObserver.disconnect()
             window.removeEventListener('storage', onStorage)
-            window.removeEventListener('hapi-color-theme-change', onColorThemeChange)
+            window.removeEventListener('gotchagent-color-theme-change', onColorThemeChange)
         }
     }, [])
 

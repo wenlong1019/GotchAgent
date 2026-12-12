@@ -112,7 +112,7 @@ const multiMachineSessions = [
     makeSession({
         id: 'session-m1',
         updatedAt: 100,
-        metadata: { path: '/work/hapi', machineId: 'machine-1', agentSessionId: 'thread-1' }
+        metadata: { path: '/work/gotchagent', machineId: 'machine-1', agentSessionId: 'thread-1' }
     }),
     makeSession({
         id: 'session-m2',
@@ -131,7 +131,7 @@ describe('SessionList machine filter', () => {
             makeSession({
                 id: 'session-1',
                 updatedAt: 100,
-                metadata: { path: '/work/hapi', machineId: 'machine-1', agentSessionId: 'thread-1' }
+                metadata: { path: '/work/gotchagent', machineId: 'machine-1', agentSessionId: 'thread-1' }
             })
         ])
 
@@ -141,7 +141,7 @@ describe('SessionList machine filter', () => {
         // The machine label and session count stay visible.
         const summary = screen.getByText('Mint').parentElement!
         expect(within(summary).getByText('(1)')).toBeTruthy()
-        expect(screen.getByTitle('/work/hapi')).toBeTruthy()
+        expect(screen.getByTitle('/work/gotchagent')).toBeTruthy()
     })
 
     it('shows machine health inline on the single-machine summary row', () => {
@@ -150,7 +150,7 @@ describe('SessionList machine filter', () => {
                 makeSession({
                     id: 'session-1',
                     updatedAt: 100,
-                    metadata: { path: '/work/hapi', machineId: 'machine-1', agentSessionId: 'thread-1' }
+                    metadata: { path: '/work/gotchagent', machineId: 'machine-1', agentSessionId: 'thread-1' }
                 })
             ],
             {
@@ -191,9 +191,9 @@ describe('SessionList machine filter', () => {
         const filterButtons = screen.getAllByRole('button', { name: 'Sort and filter' })
         expect(filterButtons).toHaveLength(1)
         expect(screen.getByRole('button', { name: /All \(2\)/ })).toBeTruthy()
-        const hapiHeader = screen.getByTitle('/work/hapi')
-        expect(within(hapiHeader).getByText('hapi')).toBeTruthy()
-        expect(within(hapiHeader).getByText('Mint')).toBeTruthy()
+        const gotchagentHeader = screen.getByTitle('/work/gotchagent')
+        expect(within(gotchagentHeader).getByText('gotchagent')).toBeTruthy()
+        expect(within(gotchagentHeader).getByText('Mint')).toBeTruthy()
         const docsHeader = screen.getByTitle('/work/docs')
         expect(within(docsHeader).getByText('docs')).toBeTruthy()
         expect(within(docsHeader).getByText('Teemo')).toBeTruthy()
@@ -202,30 +202,30 @@ describe('SessionList machine filter', () => {
     it('disambiguates colliding basenames on the same machine while keeping cross-machine basenames compact', () => {
         renderSessionList([
             makeSession({
-                id: 'session-work-hapi',
+                id: 'session-work-gotchagent',
                 updatedAt: 100,
-                metadata: { path: '/Users/dev/work/hapi', machineId: 'machine-1', agentSessionId: 'thread-1' }
+                metadata: { path: '/Users/dev/work/gotchagent', machineId: 'machine-1', agentSessionId: 'thread-1' }
             }),
             makeSession({
-                id: 'session-oss-hapi',
+                id: 'session-oss-gotchagent',
                 updatedAt: 95,
-                metadata: { path: '/Users/dev/oss/hapi', machineId: 'machine-1', agentSessionId: 'thread-2' }
+                metadata: { path: '/Users/dev/oss/gotchagent', machineId: 'machine-1', agentSessionId: 'thread-2' }
             }),
             makeSession({
-                id: 'session-teemo-hapi',
+                id: 'session-teemo-gotchagent',
                 updatedAt: 90,
-                metadata: { path: '/Users/dev/work/hapi', machineId: 'machine-2', agentSessionId: 'thread-3' }
+                metadata: { path: '/Users/dev/work/gotchagent', machineId: 'machine-2', agentSessionId: 'thread-3' }
             })
         ])
 
-        const workHeader = screen.getAllByTitle('/Users/dev/work/hapi')
+        const workHeader = screen.getAllByTitle('/Users/dev/work/gotchagent')
         expect(workHeader).toHaveLength(2)
-        expect(within(workHeader[0]).getByText('work/hapi')).toBeTruthy()
+        expect(within(workHeader[0]).getByText('work/gotchagent')).toBeTruthy()
         expect(within(workHeader[0]).getByText('Mint')).toBeTruthy()
-        const ossHeader = screen.getByTitle('/Users/dev/oss/hapi')
-        expect(within(ossHeader).getByText('oss/hapi')).toBeTruthy()
+        const ossHeader = screen.getByTitle('/Users/dev/oss/gotchagent')
+        expect(within(ossHeader).getByText('oss/gotchagent')).toBeTruthy()
         expect(within(ossHeader).getByText('Mint')).toBeTruthy()
-        expect(within(workHeader[1]).getByText('hapi')).toBeTruthy()
+        expect(within(workHeader[1]).getByText('gotchagent')).toBeTruthy()
         expect(within(workHeader[1]).getByText('Teemo')).toBeTruthy()
     })
 
@@ -234,16 +234,16 @@ describe('SessionList machine filter', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /^Teemo \(1\)/ }))
 
-        expect(screen.queryByTitle('/work/hapi')).toBeNull()
+        expect(screen.queryByTitle('/work/gotchagent')).toBeNull()
         const docsHeader = screen.getByTitle('/work/docs')
         expect(within(docsHeader).getByText('docs')).toBeTruthy()
         // Machine suffix disappears once a single machine is selected
         expect(within(docsHeader).queryByText('Teemo')).toBeNull()
-        expect(window.localStorage.getItem('hapi-session-list-machine-filter')).toBe('machine-2')
+        expect(window.localStorage.getItem('gotchagent-session-list-machine-filter')).toBe('machine-2')
     })
 
     it('uses the persisted unread view as the unified filter state through patches and reset', () => {
-        window.localStorage.setItem('hapi-session-list-unread-only', 'true')
+        window.localStorage.setItem('gotchagent-session-list-unread-only', 'true')
         const readState = (readRevision: number) => ({ readRevision, manualUnread: false, version: 0 })
         renderSessionList([
             makeSession({ id: 'unread-only', updatedAt: 500, contentRevision: 1, readState: readState(0), metadata: { path: '/work/unread', name: 'Unread row' } }),
@@ -296,10 +296,10 @@ describe('SessionList machine filter', () => {
     })
 
     it('falls back to All when the persisted machine no longer has sessions', () => {
-        window.localStorage.setItem('hapi-session-list-machine-filter', 'gone-machine')
+        window.localStorage.setItem('gotchagent-session-list-machine-filter', 'gone-machine')
         renderSessionList(multiMachineSessions)
 
-        expect(screen.getByTitle('/work/hapi')).toBeTruthy()
+        expect(screen.getByTitle('/work/gotchagent')).toBeTruthy()
         expect(screen.getByTitle('/work/docs')).toBeTruthy()
         expect(screen.getByRole('button', { name: /All \(2\)/ }).getAttribute('aria-pressed')).toBe('true')
     })
@@ -309,7 +309,7 @@ describe('SessionList machine filter', () => {
             makeSession({
                 id: 'session-alpha',
                 updatedAt: 100,
-                metadata: { path: '/work/hapi', machineId: 'machine-1', agentSessionId: 'thread-1', name: 'Alpha task' }
+                metadata: { path: '/work/gotchagent', machineId: 'machine-1', agentSessionId: 'thread-1', name: 'Alpha task' }
             }),
             makeSession({
                 id: 'session-beta',
@@ -323,7 +323,7 @@ describe('SessionList machine filter', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Teemo \(1\)/ }))
 
         expect(screen.getByText('No sessions match your filters.')).toBeTruthy()
-        expect(screen.queryByTitle('/work/hapi')).toBeNull()
+        expect(screen.queryByTitle('/work/gotchagent')).toBeNull()
         expect(screen.queryByTitle('/work/docs')).toBeNull()
     })
 
@@ -393,7 +393,7 @@ describe('SessionList machine filter', () => {
 describe('SessionList session filter menu', () => {
     it('lists unread, date, active, working, and scratchlist and closes when clicking outside', () => {
         renderSessionList([
-            makeSession({ id: 'session-1', metadata: { path: '/work/hapi', name: 'Session one' } })
+            makeSession({ id: 'session-1', metadata: { path: '/work/gotchagent', name: 'Session one' } })
         ])
 
         fireEvent.click(screen.getByRole('button', { name: 'Sort and filter' }))
@@ -419,7 +419,7 @@ describe('SessionList session filter menu', () => {
 
     it('opens the existing date picker from the unified filter menu with high stacking context and navigates months', () => {
         renderSessionList([
-            makeSession({ id: 'session-1', metadata: { path: '/work/hapi', name: 'Session one' } })
+            makeSession({ id: 'session-1', metadata: { path: '/work/gotchagent', name: 'Session one' } })
         ])
 
         expect(screen.queryByRole('button', { name: 'Filter sessions by update date' })).toBeNull()
@@ -591,7 +591,7 @@ describe('SessionList session filter menu', () => {
             makeSession({
                 id: 'session-keep',
                 updatedAt: 90,
-                metadata: { path: '/work/hapi', machineId: 'machine-1', name: 'Current task' }
+                metadata: { path: '/work/gotchagent', machineId: 'machine-1', name: 'Current task' }
             })
         ])
 
@@ -604,12 +604,12 @@ describe('SessionList session filter menu', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Exclude' }))
         expect(scopeButton).toHaveAttribute('aria-expanded', 'false')
         expect(screen.getByTitle('/work/archive')).toBeTruthy()
-        expect(screen.getByTitle('/work/hapi')).toBeTruthy()
+        expect(screen.getByTitle('/work/gotchagent')).toBeTruthy()
 
         fireEvent.change(screen.getByPlaceholderText(SEARCH_PLACEHOLDER), { target: { value: 'archive' } })
 
         expect(screen.queryByTitle('/work/archive')).toBeNull()
-        expect(screen.getByTitle('/work/hapi')).toBeTruthy()
+        expect(screen.getByTitle('/work/gotchagent')).toBeTruthy()
     })
 
     it('keeps the reusable search component inclusion-only without the mode callback', () => {

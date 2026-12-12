@@ -3,12 +3,12 @@ import { createServer } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { getHapiBaseUrl, installHapiAuth } from './helpers/hapi-live'
+import { getGotchAgentBaseUrl, installGotchAgentAuth } from './helpers/gotchagent-live'
 
 // Uses a real isolated Hub/Runner/machine and official Codex binary. The model
 // provider is a deterministic local Responses server, so no paid calls occur.
-const enabled = process.env.HAPI_LIVE === '1' && process.env.HAPI_LIST_FORK_LIVE === '1'
-    && Boolean(process.env.HAPI_FORK_TEST_DIR) && Boolean(process.env.HAPI_ACCESS_TOKEN)
+const enabled = process.env.GOTCHAGENT_LIVE === '1' && process.env.GOTCHAGENT_LIST_FORK_LIVE === '1'
+    && Boolean(process.env.GOTCHAGENT_FORK_TEST_DIR) && Boolean(process.env.GOTCHAGENT_ACCESS_TOKEN)
 
 async function dismissOverlays(page: Page) {
     for (const locator of [page.getByRole('button', { name: 'Got it' }), page.getByRole('button', { name: 'Dismiss' })]) {
@@ -19,11 +19,11 @@ async function dismissOverlays(page: Page) {
 }
 
 test('forks an active Codex session from the session-list menu', async ({ page, request }, testInfo) => {
-    test.skip(!enabled, 'Requires an isolated Full environment and HAPI_LIST_FORK_LIVE opt-in')
+    test.skip(!enabled, 'Requires an isolated Full environment and GOTCHAGENT_LIST_FORK_LIVE opt-in')
     test.setTimeout(420_000)
-    const base = process.env.HAPI_FORK_LOCAL_URL ?? getHapiBaseUrl()
-    const runtime = process.env.HAPI_FORK_TEST_DIR!
-    const accessToken = process.env.HAPI_ACCESS_TOKEN!
+    const base = process.env.GOTCHAGENT_FORK_LOCAL_URL ?? getGotchAgentBaseUrl()
+    const runtime = process.env.GOTCHAGENT_FORK_TEST_DIR!
+    const accessToken = process.env.GOTCHAGENT_ACCESS_TOKEN!
     const auth = await request.post(`${base}/api/auth`, { data: { accessToken } })
     expect(auth.ok()).toBe(true)
     const headers = { Authorization: `Bearer ${(await auth.json()).token}` }
@@ -94,7 +94,7 @@ test('forks an active Codex session from the session-list menu', async ({ page, 
         await expect.poll(() => messages(source!), { timeout: 40_000 }).toContain('SOURCE_READY')
         await expect.poll(async () => (await detail(source!)).thinking).toBe(false)
 
-        await installHapiAuth(page, base, accessToken)
+        await installGotchAgentAuth(page, base, accessToken)
         await page.setViewportSize({ width: 1440, height: 1000 })
         await page.goto(`${base}/sessions/${source}`)
         await dismissOverlays(page)

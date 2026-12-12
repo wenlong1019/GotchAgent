@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { configuration } from '@/configuration';
 import { getProcessStartMarker, isProcessAlive } from '@/utils/process';
 import { windowsGenerationMayBeAlive, type WindowsProcessTable } from '@/utils/windowsProcessStop';
-import { withSettingsFileLock } from '@hapi/protocol/settingsFileLock';
+import { withSettingsFileLock } from '@gotchagent/protocol/settingsFileLock';
 
 export const RuntimeSchema = z.object({
     id: z.string(), pid: z.number().int().positive(), marker: z.string(),
@@ -77,8 +77,8 @@ async function readRecords(directory: string, strict = false): Promise<CodexRunt
 
 export async function saveRuntime(record: CodexRuntimeRecord): Promise<void> {
     // Ownership follows the native store, even when two launches use different
-    // HAPI_HOME / hub namespaces. These are files, not a global agent daemon.
-    for (const directory of [join(record.codexHome, 'hapi-runtime-owners'), runtimeDirectory()]) {
+    // GOTCHAGENT_HOME / hub namespaces. These are files, not a global agent daemon.
+    for (const directory of [join(record.codexHome, 'gotchagent-runtime-owners'), runtimeDirectory()]) {
         await mkdir(directory, { recursive: true, mode: 0o700 });
         const target = join(directory, `${record.id}.json`);
         const temporary = `${target}.${randomUUID()}.tmp`;
@@ -90,7 +90,7 @@ export async function saveRuntime(record: CodexRuntimeRecord): Promise<void> {
 /** The store-wide lock spans cold resume, not merely registry writes. */
 export async function withThreadOwnership<T>(home: string, threadId: string, ownId: string, work: () => Promise<T>,
     onPreflightRejected?: (error: unknown) => Promise<T>, intent: 'owned' | 'attached' = 'owned'): Promise<T> {
-    const directory = join(home, 'hapi-runtime-owners');
+    const directory = join(home, 'gotchagent-runtime-owners');
     await mkdir(directory, { recursive: true, mode: 0o700 });
     return withSettingsFileLock(join(directory, 'ownership'), async () => {
         try {
@@ -103,15 +103,15 @@ export async function withThreadOwnership<T>(home: string, threadId: string, own
                     && (session.active || owner.kind === 'attached' || intent === 'attached'));
                 if (!match) continue;
                 if (owner.kind === 'attached' && intent === 'owned') {
-                    throw new Error('Externally attached thread: use hapi attach, never cold-resume it into an owned runtime');
+                    throw new Error('Externally attached thread: use gotchagent attach, never cold-resume it into an owned runtime');
                 }
                 if (owner.kind !== 'attached' && intent === 'attached') {
-                    throw new Error('Thread has an owned HAPI binding. Fork it in the external desktop before attaching; no automatic migration.');
+                    throw new Error('Thread has an owned GotchAgent binding. Fork it in the external desktop before attaching; no automatic migration.');
                 }
                 if (!match[1].active) continue;
                 const orphanAlive = owner.serverPid && generationMayBeAlive(owner.serverPid, owner.serverMarker);
                 if (generationMayBeAlive(owner.pid, owner.marker) || orphanAlive) {
-                    throw new Error(`Thread belongs to another Codex runtime. Use hapi resume ${match[0]}.${orphanAlive && !runtimeAlive(owner) ? ' Its wrapper exited; stop the orphaned runtime before recovery.' : ''}`);
+                    throw new Error(`Thread belongs to another Codex runtime. Use gotchagent resume ${match[0]}.${orphanAlive && !runtimeAlive(owner) ? ' Its wrapper exited; stop the orphaned runtime before recovery.' : ''}`);
                 }
             }
         } catch (error) {

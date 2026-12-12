@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { parseDshCommandOptions } from './dsh'
 
 describe('parseDshCommandOptions', () => {
-    it('forces remote mode and accepts an existing HAPI row', () => {
+    it('forces remote mode and accepts an existing GotchAgent row', () => {
         expect(parseDshCommandOptions([
-            '--hapi-starting-mode', 'remote',
-            '--existing-session-id', 'hapi-session'
+            '--gotchagent-starting-mode', 'remote',
+            '--existing-session-id', 'gotchagent-session'
         ])).toEqual({
             startingMode: 'remote',
-            existingSessionId: 'hapi-session'
+            existingSessionId: 'gotchagent-session'
         })
     })
 

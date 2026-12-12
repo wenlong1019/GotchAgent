@@ -10,9 +10,9 @@ import { apiValidationError } from '@/utils/errorUtils'
 import { AsyncLock } from '@/utils/lock'
 import type { RawJSONLines } from '@/claude/types'
 import { configuration } from '@/configuration'
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from "@hapi/protocol"
-import type { SessionEndReason } from '@hapi/protocol'
-import type { ClientToServerEvents, ServerToClientEvents, TerminalOutputPayload, Update } from '@hapi/protocol'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from "@gotchagent/protocol"
+import type { SessionEndReason } from '@gotchagent/protocol'
+import type { ClientToServerEvents, ServerToClientEvents, TerminalOutputPayload, Update } from '@gotchagent/protocol'
 import {
     AgentTerminalInputPayloadSchema,
     AgentTerminalRefreshPayloadSchema,
@@ -21,7 +21,7 @@ import {
     TerminalOpenPayloadSchema,
     TerminalResizePayloadSchema,
     TerminalWritePayloadSchema
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import type {
     AgentState,
     MessageContent,
@@ -58,7 +58,7 @@ const AGENT_TERMINAL_LOCAL_BUFFER_BYTES = 256 * 1024
  * Why id-first: scheduled messages keep the seq assigned at insertion time, so
  * a row scheduled for T+1h (seq=10) can be released after a later immediate
  * message (seq=11) has already advanced the cursor.  A pure seq <= cursor
- * filter would silently drop the mature emit.  See HAPI Bot R3 finding #1.
+ * filter would silently drop the mature emit.  See GotchAgent Bot R3 finding #1.
  */
 export class IncomingMessageFilter {
     private readonly seenIds = new Set<string>()
@@ -936,12 +936,12 @@ if (isReconnect) {
     }
 
     /** Refresh Hub-owned metadata before an explicit tool action or after reconnect. */
-    async reportOpenCodeRewind(report: import('@hapi/protocol/apiTypes').OpenCodeRewindReport): Promise<import('@hapi/protocol/schemas').OpenCodeRewindOperation> {
+    async reportOpenCodeRewind(report: import('@gotchagent/protocol/apiTypes').OpenCodeRewindReport): Promise<import('@gotchagent/protocol/schemas').OpenCodeRewindOperation> {
         const before = await this.readRewindMetadata()
         if (!before) throw new Error('Cannot reconcile Hub rewind reservation')
         const response = await axios.post(`${configuration.apiUrl}/cli/sessions/${encodeURIComponent(this.sessionId)}/opencode-rewind`,
             { report, expectedVersion: before.version }, { headers: buildHubRequestHeaders({ Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' }), timeout: 15_000 })
-        const { OpenCodeRewindSchema } = await import('@hapi/protocol/schemas')
+        const { OpenCodeRewindSchema } = await import('@gotchagent/protocol/schemas')
         const operation = OpenCodeRewindSchema.parse(response.data?.operation)
         if (!await this.readRewindMetadata()) throw new Error('Cannot confirm authoritative rewind state')
         return operation
@@ -1378,7 +1378,7 @@ if (isReconnect) {
             effort?: string | null
             serviceTier?: string | null
             collaborationMode?: SessionCollaborationMode
-            copilotAgentMode?: import('@hapi/protocol').CopilotAgentMode
+            copilotAgentMode?: import('@gotchagent/protocol').CopilotAgentMode
         }
     ): void {
         this.latestKeepAlive = { thinking, mode, ...(runtime ?? {}) }

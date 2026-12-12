@@ -5,7 +5,6 @@ import { join, relative } from 'node:path'
 
 import { APNS_PRODUCTION_HOST, APNS_SANDBOX_HOST } from './apnsClient'
 import { resolveIosPushConfig, type IosPushSettings } from './iosPushConfig'
-import { DEFAULT_PUSH_RELAY_URL } from '../push-native/relayClient'
 
 const tempDirs: string[] = []
 afterEach(() => {
@@ -15,7 +14,7 @@ afterEach(() => {
 })
 
 function makeP8File(baseDir: string = tmpdir()): string {
-    const dir = mkdtempSync(join(baseDir, 'hapi-apns-key-'))
+    const dir = mkdtempSync(join(baseDir, 'gotchagent-apns-key-'))
     tempDirs.push(dir)
     const path = join(dir, 'AuthKey_TEST.p8')
     writeFileSync(path, '-----BEGIN PRIVATE KEY-----\nMIG\n-----END PRIVATE KEY-----\n')
@@ -37,10 +36,9 @@ function settings(overrides: Partial<IosPushSettings> = {}): IosPushSettings {
 }
 
 describe('resolveIosPushConfig', () => {
-    it('defaults to relay mode with the official relay URL', () => {
-        const config = resolveIosPushConfig(settings())
-        expect(config).toEqual({ mode: 'relay', relayUrl: DEFAULT_PUSH_RELAY_URL, source: 'default' })
-        expect(DEFAULT_PUSH_RELAY_URL).toBe('https://push.hapi.run')
+    it('never contacts a relay without the operator configuring its URL', () => {
+        expect(resolveIosPushConfig(settings({})).mode).toBe('off')
+        expect(resolveIosPushConfig(settings({ iosPushMode: 'relay' })).mode).toBe('off')
     })
 
     it('honors an explicit relay URL', () => {
@@ -56,9 +54,9 @@ describe('resolveIosPushConfig', () => {
         expect(config.mode).toBe('off')
     })
 
-    it('falls back to the relay default on an unknown iosPushMode value', () => {
+    it('disables push on an unknown iosPushMode value', () => {
         const config = resolveIosPushConfig(settings({ iosPushMode: 'bogus' }))
-        expect(config.mode).toBe('relay')
+        expect(config.mode).toBe('off')
     })
 
     it('resolves apns mode with all credentials, defaulting to the production host', () => {
@@ -68,13 +66,13 @@ describe('resolveIosPushConfig', () => {
             apnsKeyP8Path: p8Path,
             apnsKeyId: 'KEY123',
             apnsTeamId: 'TEAM456',
-            apnsBundleId: 'run.hapi.ios'
+            apnsBundleId: 'run.gotchagent.ios'
         }))
         expect(config.mode).toBe('apns')
         if (config.mode !== 'apns') throw new Error('unreachable')
         expect(config.keyId).toBe('KEY123')
         expect(config.teamId).toBe('TEAM456')
-        expect(config.bundleId).toBe('run.hapi.ios')
+        expect(config.bundleId).toBe('run.gotchagent.ios')
         expect(config.env).toBe('production')
         expect(config.host).toBe(APNS_PRODUCTION_HOST)
         expect(config.keyP8).toContain('BEGIN PRIVATE KEY')

@@ -8,7 +8,7 @@ import type { StoredSession, VersionedUpdateResult } from './types'
 import { safeJsonParse } from './json'
 import { updateVersionedField } from './versionedUpdates'
 import { removeMessageContentSearchForSession } from './messageContentSearch'
-import { SUPPORTED_LIVE_DISMISSAL_CAP } from '@hapi/protocol'
+import { SUPPORTED_LIVE_DISMISSAL_CAP } from '@gotchagent/protocol'
 
 function runInTransaction<T>(db: Database, operation: () => T): T {
     return db.inTransaction ? operation() : db.transaction(operation)()
@@ -957,7 +957,7 @@ export function setSessionTodos(
  * todos patches on `todosUpdatedAt`, and dual EventSources can deliver a
  * buffered pre-rewind patch after the post-rewind Session. Writing the
  * remaining message's older `createdAt` here would let that stale patch win
- * and resurrect deleted todos (PR #897 HAPI Bot 2026-08-03 Major).
+ * and resurrect deleted todos (PR #897 GotchAgent Bot 2026-08-03 Major).
  *
  * Ratchet: `null → now`, else `previous + 1`. Always strictly greater than any
  * prior write on this row, so lagged pre-rewind versions are rejected.

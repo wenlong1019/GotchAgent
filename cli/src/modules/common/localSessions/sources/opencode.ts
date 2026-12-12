@@ -1,6 +1,6 @@
-import type { LocalTranscript, LocalTranscriptSummary } from '@hapi/protocol/localTranscript'
-import { opencodeToTranscript, opencodeToTranscriptSummary } from '@hapi/protocol/localTranscript'
-import type { OpencodeLocalSessionSummary, OpencodeLocalSessionWithMessages } from '@hapi/protocol/apiTypes'
+import type { LocalTranscript, LocalTranscriptSummary } from '@gotchagent/protocol/localTranscript'
+import { opencodeToTranscript, opencodeToTranscriptSummary } from '@gotchagent/protocol/localTranscript'
+import type { OpencodeLocalSessionSummary, OpencodeLocalSessionWithMessages } from '@gotchagent/protocol/apiTypes'
 import { listLocalOpencodeSessionSummaries, listLocalOpencodeSessionsWithMessagesByIds } from '../../opencodeSessions'
 import type { CliLocalSessionSource, LocalSessionSourceListItem } from '../types'
 

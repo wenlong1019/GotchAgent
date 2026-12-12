@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Hono } from 'hono'
-import { AGENT_MESSAGE_PAYLOAD_TYPE, notifyBlockerKey, type SyncEvent } from '@hapi/protocol'
+import { AGENT_MESSAGE_PAYLOAD_TYPE, notifyBlockerKey, type SyncEvent } from '@gotchagent/protocol'
 import { Store } from '../../store'
 import { SyncEngine, type Machine } from '../../sync/syncEngine'
 import { RpcRegistry } from '../../socket/rpcRegistry'
@@ -213,7 +213,7 @@ describe('Codex Desktop import routes', () => {
 
             expect(result.success).toBe(false)
             if (result.success) throw new Error('Expected active-session transcript import to fail')
-            expect(result.error).toContain('matching HAPI session is active')
+            expect(result.error).toContain('matching GotchAgent session is active')
             expect(store.sessions.getSessionsByNamespace('default')).toHaveLength(1)
             expect(store.messages.getAllMessages(liveSession.id)).toHaveLength(1)
         } finally {
@@ -593,7 +593,7 @@ describe('Codex Desktop import routes', () => {
             })
 
             expect(result.success).toBe(true)
-            const importedSessionId = result.success ? result.hapiSessionIds?.[0] : undefined
+            const importedSessionId = result.success ? result.gotchagentSessionIds?.[0] : undefined
             expect(importedSessionId).toBeDefined()
             if (!importedSessionId) {
                 throw new Error('Imported session id missing')
@@ -787,7 +787,7 @@ describe('Codex Desktop import routes', () => {
     })
 
     it('allows Codex transcript endpoints in the default namespace', async () => {
-        const codexHome = mkdtempSync(join(tmpdir(), 'hapi-codex-home-route-test-'))
+        const codexHome = mkdtempSync(join(tmpdir(), 'gotchagent-codex-home-route-test-'))
         process.env.CODEX_HOME = codexHome
 
         try {
@@ -853,9 +853,9 @@ describe('Codex Desktop import routes', () => {
             expect(result.success).toBe(true)
             const sessions = store.sessions.getSessionsByNamespace('default')
             expect(sessions).toHaveLength(2)
-            expect(result.hapiSessionIds?.[0]).not.toBe(archived.id)
+            expect(result.gotchagentSessionIds?.[0]).not.toBe(archived.id)
             expect(store.messages.getAllMessages(archived.id)).toHaveLength(1)
-            expect(store.messages.getAllMessages(result.hapiSessionIds![0]!)).toHaveLength(2)
+            expect(store.messages.getAllMessages(result.gotchagentSessionIds![0]!)).toHaveLength(2)
         } finally {
             store.close()
         }
@@ -1031,10 +1031,10 @@ describe('Codex Desktop import routes', () => {
             })
 
             expect(response.status).toBe(200)
-            const body = await response.json() as { success: true; duplicates: Array<{ codexSessionId: string; hapiSessionIds: string[] }> }
+            const body = await response.json() as { success: true; duplicates: Array<{ codexSessionId: string; gotchagentSessionIds: string[] }> }
             expect(body.success).toBe(true)
             expect(body.duplicates).toHaveLength(1)
-            expect(body.duplicates[0]?.hapiSessionIds.sort()).toEqual([storedSession.id, engineSession.id].sort())
+            expect(body.duplicates[0]?.gotchagentSessionIds.sort()).toEqual([storedSession.id, engineSession.id].sort())
         } finally {
             store.close()
         }
@@ -1128,13 +1128,13 @@ describe('Codex Desktop import routes', () => {
         // assumption round 31 retired. Two sessions reporting identical
         // footer text at different timestamps are not provably the same
         // real occurrence without a stable cross-copy identity, which
-        // #1717 (hapi#2577) found does not exist for this pairing. The
+        // #1717 (gotchagent#2577) found does not exist for this pairing. The
         // canonical row's OWN footer — nobody ever dismissed THAT specific
         // occurrence — now correctly stays blocked rather than silently
         // inheriting a sibling's unrelated-by-proof dismissal.
         const { SyncEngine } = await import('../../sync/syncEngine')
         const { RpcRegistry } = await import('../../socket/rpcRegistry')
-        const { notifyBlockerKey } = await import('@hapi/protocol')
+        const { notifyBlockerKey } = await import('@gotchagent/protocol')
         const app = new Hono<WebAppEnv>()
         app.use('*', async (c, next) => {
             c.set('namespace', 'default')
@@ -1251,7 +1251,7 @@ describe('Codex Desktop import routes', () => {
             role: 'agent',
             content: { type: 'output', data: { type: 'assistant', message: { content: [{ type: 'text', text: footerText }] } } }
         }, 'ack-carries-footer', base + 1_000)
-        const { notifyBlockerKey: notifyBlockerKeyFn } = await import('@hapi/protocol')
+        const { notifyBlockerKey: notifyBlockerKeyFn } = await import('@gotchagent/protocol')
         store.sessions.setSessionBlockedAck(duplicate.id, {
             at: base + 1_000,
             reason: 'already handled',
@@ -1324,7 +1324,7 @@ describe('Codex Desktop import routes', () => {
             role: 'agent',
             content: { type: 'output', data: { type: 'assistant', message: { content: [{ type: 'text', text: footerText }] } } }
         }, 'recurring-old-footer', base + 1_000)
-        const { notifyBlockerKey: notifyBlockerKeyFn } = await import('@hapi/protocol')
+        const { notifyBlockerKey: notifyBlockerKeyFn } = await import('@gotchagent/protocol')
         store.sessions.setSessionBlockedAck(duplicate.id, {
             at: base + 1_000,
             reason: 'handled the first time',
@@ -1365,7 +1365,7 @@ describe('Codex Desktop import routes', () => {
         // cross-session "is this content already answered elsewhere" scan
         // (round 29) — that scan no longer exists at all (round 31: no
         // cross-session content match of ANY kind is sound without a
-        // stable cross-copy identity, which #1717/hapi#2577 found doesn't
+        // stable cross-copy identity, which #1717/gotchagent#2577 found doesn't
         // exist). This test still holds trivially: a session's own
         // single-session derivation already excludes a superseded episode
         // by message IDENTITY when picking its current signal, and that
@@ -2507,7 +2507,7 @@ describe('Codex Desktop import routes', () => {
         // matches) is the cross-session content-match round 31 retired:
         // two sessions' copies of "the same" footer are not provably the
         // same real occurrence without a stable cross-copy identity, which
-        // #1717 (hapi#2577) found does not exist for a live-vs-imported
+        // #1717 (gotchagent#2577) found does not exist for a live-vs-imported
         // pairing specifically. The live session's own transcript genuinely
         // answers ITS OWN footer — that derivation is untouched, still
         // correct, and still produces no signal from the live session's
@@ -2662,7 +2662,7 @@ describe('Codex Desktop import routes', () => {
             role: 'agent',
             content: { type: 'output', data: { type: 'assistant', message: { content: [{ type: 'text', text: footerText }] } } }
         }, 'tri-copy-second-footer', base + 2_000)
-        const { notifyBlockerKey } = await import('@hapi/protocol')
+        const { notifyBlockerKey } = await import('@gotchagent/protocol')
         store.sessions.setSessionBlockedAck(secondDup.id, {
             at: base + 2_000,
             reason: 'handled',
@@ -3079,11 +3079,11 @@ describe('Codex Desktop import routes', () => {
         })
 
         expect(response.status).toBe(200)
-        const body = await response.json() as { success: true; duplicates: Array<{ codexSessionId: string; hapiSessionIds: string[] }> }
+        const body = await response.json() as { success: true; duplicates: Array<{ codexSessionId: string; gotchagentSessionIds: string[] }> }
         expect(body.success).toBe(true)
         expect(body.duplicates).toHaveLength(1)
         expect(body.duplicates[0]?.codexSessionId).toBe('original-session-id')
-        expect(body.duplicates[0]?.hapiSessionIds.sort()).toEqual([dupSession.id, forkSession.id].sort())
+        expect(body.duplicates[0]?.gotchagentSessionIds.sort()).toEqual([dupSession.id, forkSession.id].sort())
     })
 })
 

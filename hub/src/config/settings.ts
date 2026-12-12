@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { chmod, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
-import { withSettingsFileLock } from '@hapi/protocol/settingsFileLock'
+import { withSettingsFileLock } from '@gotchagent/protocol/settingsFileLock'
 
 export interface Settings {
     machineId?: string
@@ -51,7 +51,7 @@ export interface Settings {
      */
     agentTitlePolicy?: 'allow_rename' | 'name_once'
     /** Hub-wide defaults for MCP/CLI spawn_peer (Layer 0 A2A). */
-    peerSpawnDefaults?: import('@hapi/protocol/peerSpawnDefaults').PeerSpawnDefaults
+    peerSpawnDefaults?: import('@gotchagent/protocol/peerSpawnDefaults').PeerSpawnDefaults
     /**
      * When true, web chat shows a compact AGENT_NOTIFY_SUMMARY row.
      * Default off: render/copy strip the footer; store stays raw.

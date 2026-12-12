@@ -3,8 +3,8 @@ import { logger } from '@/ui/logger';
 import type { AgentMessage, PlanItem } from '@/agent/types';
 import { registerGeneratedImageFromAcpBlock } from '@/modules/common/generatedImages';
 import type { InlineMediaSource } from '@/modules/common/inlineMediaSource';
-import { asString, isObject } from '@hapi/protocol';
-import { extractNotifySummary } from '@hapi/protocol/messages';
+import { asString, isObject } from '@gotchagent/protocol';
+import { extractNotifySummary } from '@gotchagent/protocol/messages';
 import { canonicalizeDiffToolInput, deriveToolNameWithSource, isPlaceholderToolName } from '@/agent/utils';
 import { parseRateLimitText } from '@/agent/rateLimitParser';
 import { isInternalEventJson } from '@/agent/internalEventFilter';
@@ -44,7 +44,7 @@ type DerivedToolName = ReturnType<typeof deriveToolNameWithSource>;
 
 const REASONING_SNAPSHOT_INTERVAL_MS = 250;
 
-// ACP gives no "message finished" signal for a turn's last text segment. HAPI
+// ACP gives no "message finished" signal for a turn's last text segment. GotchAgent
 // buffers assistant text and only emits it at explicit boundaries (tool_call /
 // plan / image / rate-limit) or at turn-boundary drains; when neither arrives
 // the segment would sit in the buffer until the next user prompt. This idle

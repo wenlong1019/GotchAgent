@@ -1,6 +1,6 @@
-import { isObject } from '@hapi/protocol'
-import { unwrapRoleWrappedRecordEnvelope } from '@hapi/protocol/messages'
-import type { BackgroundTask } from '@hapi/protocol/types'
+import { isObject } from '@gotchagent/protocol'
+import { unwrapRoleWrappedRecordEnvelope } from '@gotchagent/protocol/messages'
+import type { BackgroundTask } from '@gotchagent/protocol/types'
 
 /**
  * Read the running background tasks from Claude's

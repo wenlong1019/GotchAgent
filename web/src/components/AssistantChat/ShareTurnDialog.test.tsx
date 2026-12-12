@@ -15,9 +15,9 @@ vi.mock('html2canvas-pro', () => ({
 
 const snapshots = [{
     html: `
-        <div data-hapi-message-role="assistant">
-            <div data-hapi-generated-media-id="generated-1" data-hapi-generated-media-file-name="fixture.zip">
-                <button type="button" data-hapi-generated-media-download="true">Prepare download</button>
+        <div data-gotchagent-message-role="assistant">
+            <div data-gotchagent-generated-media-id="generated-1" data-gotchagent-generated-media-file-name="fixture.zip">
+                <button type="button" data-gotchagent-generated-media-download="true">Prepare download</button>
             </div>
         </div>
     `,

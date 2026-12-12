@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { MACHINE_DISPLAY_NAME_MAX_LENGTH } from '@hapi/protocol'
+import { MACHINE_DISPLAY_NAME_MAX_LENGTH } from '@gotchagent/protocol'
 import type { ApiClient } from '@/api/client'
 import type { Machine } from '@/types/api'
 import { useAppContext } from '@/lib/app-context'

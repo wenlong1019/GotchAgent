@@ -98,9 +98,9 @@ describe('VoiceBackendSession', () => {
             expect(view.getByTestId('qwen-session')).toBeTruthy()
         })
 
-        localStorage.setItem('hapi-voice-backend', 'elevenlabs')
+        localStorage.setItem('gotchagent-voice-backend', 'elevenlabs')
         act(() => {
-            window.dispatchEvent(new Event('hapi-voice-backends-refresh'))
+            window.dispatchEvent(new Event('gotchagent-voice-backends-refresh'))
         })
 
         await waitFor(() => {

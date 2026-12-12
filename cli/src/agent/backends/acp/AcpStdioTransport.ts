@@ -2,11 +2,11 @@ import { spawn, type ChildProcessWithoutNullStreams, type SpawnOptions } from 'n
 import {
     acquireAgentCliSpawnLease,
     releaseAgentCliSpawnLeaseFromAcpRegisterSync
-} from '@hapi/protocol/agentCliSpawnLease';
-import { resolveHapiHomeDir } from '@/configuration';
+} from '@gotchagent/protocol/agentCliSpawnLease';
+import { resolveGotchAgentHomeDir } from '@/configuration';
 import { logger } from '@/ui/logger';
 import { killProcessByChildProcess } from '@/utils/process';
-import { GEMINI_MODEL_PRESETS } from '@hapi/protocol';
+import { GEMINI_MODEL_PRESETS } from '@gotchagent/protocol';
 import {
     describeAgentAcpGuardState,
     getAgentAcpLockDir,
@@ -117,7 +117,7 @@ export class AcpStdioTransport {
     }): Promise<AcpStdioTransport> {
         const shouldGuardAgentCli = options.command === 'agent';
         if (shouldGuardAgentCli) {
-            await acquireAgentCliSpawnLease(resolveHapiHomeDir());
+            await acquireAgentCliSpawnLease(resolveGotchAgentHomeDir());
             try {
                 registerActiveAcpTransport();
                 try {

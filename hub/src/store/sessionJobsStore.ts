@@ -1,5 +1,5 @@
 import type { Database } from 'bun:sqlite'
-import type { AttachedJob, AttachedJobPatch, AttachedJobUpsert } from '@hapi/protocol'
+import type { AttachedJob, AttachedJobPatch, AttachedJobUpsert } from '@gotchagent/protocol'
 
 import type { StoredSessionJob } from './types'
 import {

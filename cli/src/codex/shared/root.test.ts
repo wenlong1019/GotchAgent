@@ -7,10 +7,10 @@ import type { AgentState, Metadata } from '@/api/types';
 import type { SessionBootstrapResult } from '@/agent/sessionFactory';
 import { SharedCodexRoot, latestCompletedForkCutoff, type RootHost } from './root';
 import { codexPlanProposalId } from './plan';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
 import { asyncQuestionsForItem } from './asyncQuestions';
 import { CodexAppServerClient } from '../codexAppServerClient';
-import { buildHapiMcpBridge } from '../utils/buildHapiMcpBridge';
+import { buildGotchAgentMcpBridge } from '../utils/buildGotchAgentMcpBridge';
 
 type NativeTurn = { id: string; status: string; items: unknown[] };
 type NativeRequest = { id: string | number; method: string; params: unknown };
@@ -58,7 +58,7 @@ vi.mock('../codexAppServerClient', () => ({
     },
     isIndeterminateError: () => false
 }));
-vi.mock('../utils/buildHapiMcpBridge', () => ({ buildHapiMcpBridge: vi.fn(async () => ({
+vi.mock('../utils/buildGotchAgentMcpBridge', () => ({ buildGotchAgentMcpBridge: vi.fn(async () => ({
     mcpServers: {}, server: { stop() {} }
 })) }));
 
@@ -71,7 +71,7 @@ afterEach(async () => {
 async function fixture(opts?: { hubArchived?: boolean; end?: RootHost['end']; create?: RootHost['create'];
     attached?: boolean; beforeSubscribe?: RootHost['beforeSubscribe']; validateHistory?: RootHost['validateHistory']; initialState?: AgentState;
     resumeSettings?: Record<string, unknown>; metadata?: Partial<Metadata>; turns?: NativeTurn[]; metadataFlushed?: boolean }) {
-    const directory = await mkdtemp(join(tmpdir(), 'hapi-shared-root-'));
+    const directory = await mkdtemp(join(tmpdir(), 'gotchagent-shared-root-'));
     let state: AgentState = opts?.initialState ?? { steeringActive: true };
     let metadata: Metadata = { path: directory, host: 'test', flavor: 'codex', ...opts?.metadata };
     if (opts?.attached) metadata.codexRuntime = { kind: 'attached', bindingId: '11111111-1111-4111-8111-111111111111', state: 'attached' };
@@ -183,14 +183,14 @@ describe('shared root startup collaboration mode', () => {
 
 describe('externally attached root', () => {
     it('skips MCP, instructions and initial settings injection, and disables lifecycle actions', async () => {
-        const builds = vi.mocked(buildHapiMcpBridge).mock.calls.length;
+        const builds = vi.mocked(buildGotchAgentMcpBridge).mock.calls.length;
         const calls = vi.spyOn(CodexAppServerClient.prototype, 'request');
         const beforeSubscribe = vi.fn(async () => {});
         const end = vi.fn(async () => {});
         try {
             const f = await fixture({ attached: true, end, beforeSubscribe });
             await f.root.activate({ permissionMode: 'yolo', model: 'must-not-inject' });
-            expect(vi.mocked(buildHapiMcpBridge).mock.calls).toHaveLength(builds);
+            expect(vi.mocked(buildGotchAgentMcpBridge).mock.calls).toHaveLength(builds);
             expect(beforeSubscribe).toHaveBeenCalledWith('thread');
             expect(calls).toHaveBeenCalledWith('thread/resume', { threadId: 'thread' });
             expect(calls.mock.calls.some(([method]) => ['thread/start', 'thread/settings/update', 'thread/metadata/update'].includes(method))).toBe(false);
@@ -408,7 +408,7 @@ describe('optional bounded history replay', () => {
         { configured: '', fullHistory: false, bounded: false },
     ])('reads the expected history window: %j', async ({ configured, fullHistory, bounded }) => {
         const f = await fixture();
-        vi.stubEnv('HAPI_CODEX_LAZY_HISTORY_IDS', configured);
+        vi.stubEnv('GOTCHAGENT_CODEX_LAZY_HISTORY_IDS', configured);
         const request = vi.spyOn(f.root.client, 'request');
         request.mockResolvedValueOnce({ thread: { id: 'thread', historyMode: 'paginated' } });
         if (bounded) request.mockResolvedValueOnce({ data: [{ id: 'new', items: [] }], nextCursor: 'older' });
@@ -427,7 +427,7 @@ describe('optional bounded history replay', () => {
 
     it('retains legacy history reads when the native thread does not support pagination', async () => {
         const f = await fixture();
-        vi.stubEnv('HAPI_CODEX_LAZY_HISTORY_IDS', '*');
+        vi.stubEnv('GOTCHAGENT_CODEX_LAZY_HISTORY_IDS', '*');
         const request = vi.spyOn(f.root.client, 'request');
         request.mockResolvedValueOnce({ thread: { id: 'thread' } })
             .mockResolvedValueOnce({ thread: { id: 'thread', turns: [{ id: 'old', items: [] }] } });
@@ -439,7 +439,7 @@ describe('optional bounded history replay', () => {
 
     it.each([true, false])('preserves initial subscription and child discovery; selected root: %s', async selected => {
         const f = await fixture();
-        vi.stubEnv('HAPI_CODEX_LAZY_HISTORY_IDS', selected ? 'thread' : 'other');
+        vi.stubEnv('GOTCHAGENT_CODEX_LAZY_HISTORY_IDS', selected ? 'thread' : 'other');
         const request = vi.spyOn(f.root.client, 'request');
         try {
             await f.root.bind('thread', {}, true);
@@ -450,7 +450,7 @@ describe('optional bounded history replay', () => {
 
     it('restores loaded child subscriptions, pending questions and live events after a lazy-root reconnect', async () => {
         const f = await fixture();
-        vi.stubEnv('HAPI_CODEX_LAZY_HISTORY_IDS', 'thread');
+        vi.stubEnv('GOTCHAGENT_CODEX_LAZY_HISTORY_IDS', 'thread');
         const question: NativeRequest = { id: 'native-question', method: 'item/tool/requestUserInput', params: {
             threadId: 'child', turnId: 'child-turn', itemId: 'question',
             questions: [{ id: 'choice', header: 'Choose', question: 'Which?', options: [{ label: 'A', description: 'A' }] }]
@@ -779,7 +779,7 @@ describe('shared plan actions', () => {
 
     it('applies remote change_title as metadata.name then lets native terminal rename win', async () => {
         const f = await fixture();
-        const item = { id: 'title', type: 'mcpToolCall', server: 'hapi', tool: 'change_title',
+        const item = { id: 'title', type: 'mcpToolCall', server: 'gotchagent', tool: 'change_title',
             arguments: { title: 'Remote title' }, status: 'completed', result: { content: [], isError: false } };
         f.native.notify('item/completed', { threadId: 'thread', turnId: 'turn', item });
         await vi.waitFor(() => expect(f.metadata().name).toBe('Remote title'));
@@ -1307,7 +1307,7 @@ describe('fork preview boundary answers', () => {
             clientUserMessageId: f.native.queue[0].clientUserMessageId, content: f.native.queue[0].input };
         // The native client id of a queued batch is synthetic; the hub rows are
         // keyed by the original member ids.
-        expect(f.native.queue[0].clientUserMessageId).toMatch(/^hapi-batch-/);
+        expect(f.native.queue[0].clientUserMessageId).toMatch(/^gotchagent-batch-/);
         f.native.thread.turns = [
             { id: 'one', status: 'completed', items: [{ id: 'u1', type: 'userMessage', clientId: 'first', content: [{ type: 'text', text: 'first prompt' }] }] },
             { id: 'two', status: 'inProgress', items: [batchItem] }

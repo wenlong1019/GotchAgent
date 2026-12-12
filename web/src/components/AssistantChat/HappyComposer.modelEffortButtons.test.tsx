@@ -145,7 +145,7 @@ describe('HappyComposer generic model/effort value buttons', () => {
         runtime.toolbarLayout = null
         runtime.snapshot.thread.isRunning = false
         runtime.cancelRun.mockClear()
-        localStorage.removeItem('hapi.fue.v1.rich-composer-mentions')
+        localStorage.removeItem('gotchagent.fue.v1.rich-composer-mentions')
         runtime.snapshot.thread.isDisabled = false
         runtime.sentIntents = []
     })
@@ -587,7 +587,7 @@ describe('HappyComposer generic model/effort value buttons', () => {
         expect(screen.queryByText('Effort')).toBeNull()
     })
     it('first-use Escape dismisses FUE before settings and never aborts the running turn', () => {
-        localStorage.removeItem('hapi.fue.v1.rich-composer-mentions')
+        localStorage.removeItem('gotchagent.fue.v1.rich-composer-mentions')
         runtime.snapshot.thread.isRunning = true
         runtime.cancelRun.mockClear()
         renderComposer('claude')
@@ -604,7 +604,7 @@ describe('HappyComposer generic model/effort value buttons', () => {
     })
 
     it('leaves another modal its Escape while settings are open', () => {
-        localStorage.setItem('hapi.fue.v1.rich-composer-mentions', '1')
+        localStorage.setItem('gotchagent.fue.v1.rich-composer-mentions', '1')
         renderComposer('claude')
         fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
         const modal = document.createElement('div')
@@ -619,7 +619,7 @@ describe('HappyComposer generic model/effort value buttons', () => {
     })
 
     it.each(['trigger', 'menu', 'input'])('Escape closes settings from %s without aborting a running turn', origin => {
-        localStorage.setItem('hapi.fue.v1.rich-composer-mentions', '1')
+        localStorage.setItem('gotchagent.fue.v1.rich-composer-mentions', '1')
         runtime.snapshot.thread.isRunning = true
         runtime.cancelRun.mockClear()
         renderComposer('claude')
@@ -637,7 +637,7 @@ describe('HappyComposer generic model/effort value buttons', () => {
         runtime.snapshot.thread.isRunning = false
     })
     it.each(['Sonnet 4', 'High'])('returns focus to the %s settings trigger', label => {
-        localStorage.setItem('hapi.fue.v1.rich-composer-mentions', '1')
+        localStorage.setItem('gotchagent.fue.v1.rich-composer-mentions', '1')
         renderComposer('claude')
         const trigger = screen.getByRole('button', { name: label })
         fireEvent.click(trigger)
@@ -648,7 +648,7 @@ describe('HappyComposer generic model/effort value buttons', () => {
     })
 
     it('keeps settings and input focus during IME Escape', () => {
-        localStorage.setItem('hapi.fue.v1.rich-composer-mentions', '1')
+        localStorage.setItem('gotchagent.fue.v1.rich-composer-mentions', '1')
         runtime.snapshot.thread.isRunning = true
         renderComposer('claude')
         fireEvent.click(screen.getByRole('button', { name: 'Settings' }))

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import {
     createPasskeyNativeLoginChallenge, encodePasskeyChallenge, PASSKEY_NATIVE_LOGIN_MAX_AGE_MS, PASSKEY_NATIVE_LOGIN_MAX_SKEW_MS,
     PASSKEY_ORIGIN, PASSKEY_RP_ID, passkeyBase64url, passkeyUserHandleHub, validatePasskeyUserHandle
-} from '@hapi/protocol/passkey'
+} from '@gotchagent/protocol/passkey'
 import { Hono } from 'hono'
 import { SoftAuthenticator } from '../testHelpers/passkeyAuthenticator'
 import { createConfiguration, getConfiguration, resetConfigurationForTests } from '../../configuration'
@@ -72,7 +72,7 @@ async function registerNative(app: Hono<WebAppEnv>, authenticator: SoftAuthentic
     const options = await res.json() as Options
     expect(options.rp.id).toBe(PASSKEY_RP_ID)
     expect(passkeyUserHandleHub(Buffer.from(options.user.id, 'base64url'))).toBe(ORIGIN)
-    expect(options.user.name).toBe(`${namespace === 'default' ? 'hapi' : `hapi:${namespace}`}@${HOST}`)
+    expect(options.user.name).toBe(`${namespace === 'default' ? 'gotchagent' : `gotchagent:${namespace}`}@${HOST}`)
     const verify = await post(app, '/api/passkey/register/verify', { response: authenticator.create(options), name: 'Laptop' }, await bearer(namespace))
     expect([verify.status, await verify.clone().text()]).toEqual([200, expect.any(String)])
     return options
@@ -112,18 +112,18 @@ async function exchange(app: Hono<WebAppEnv>, redirect: Response, proof = verifi
 }
 
 let homeDir = ''
-let previousHapiHome: string | undefined
+let previousGotchAgentHome: string | undefined
 
 beforeAll(async () => {
-    previousHapiHome = process.env.HAPI_HOME
-    homeDir = mkdtempSync(join(tmpdir(), 'hapi-passkey-test-'))
-    process.env.HAPI_HOME = homeDir
+    previousGotchAgentHome = process.env.GOTCHAGENT_HOME
+    homeDir = mkdtempSync(join(tmpdir(), 'gotchagent-passkey-test-'))
+    process.env.GOTCHAGENT_HOME = homeDir
     resetConfigurationForTests()
     await createConfiguration()
 })
 afterAll(() => {
-    if (previousHapiHome === undefined) delete process.env.HAPI_HOME
-    else process.env.HAPI_HOME = previousHapiHome
+    if (previousGotchAgentHome === undefined) delete process.env.GOTCHAGENT_HOME
+    else process.env.GOTCHAGENT_HOME = previousGotchAgentHome
     if (homeDir) {
         resetConfigurationForTests(homeDir)
         rmSync(homeDir, { recursive: true, force: true })
@@ -289,7 +289,7 @@ describe('unified passkeys', () => {
         const store = newStore()
         const { app } = createApp(store)
         const res = await post(app, '/api/passkey/register/options', { client: 'native' }, { ...await bearer(), host: '127.0.0.1:3006' })
-        expect((await res.json() as Options).user.name).toBe(`hapi@${HOST}`)
+        expect((await res.json() as Options).user.name).toBe(`gotchagent@${HOST}`)
         const invalid = createApp(store, { hub: 'http://localhost:3006' }).app
         expect((await nativeOptions(invalid, 'register')).status).toBe(400)
     })
@@ -386,7 +386,7 @@ describe('bounded one-time state', () => {
 describe('native origins', () => {
     it('pins the shared RP and accepts only explicitly trusted Android extras', () => {
         expect(nativePasskeyConfigFromEnv({})).toEqual({ rpId: PASSKEY_RP_ID, origins: [PASSKEY_ORIGIN, ...OFFICIAL_ANDROID_PASSKEY_ORIGINS] })
-        expect(nativePasskeyConfigFromEnv({ HAPI_PASSKEY_NATIVE_ORIGINS: 'android:apk-key-hash:debug' }).origins).toContain('android:apk-key-hash:debug')
-        expect(() => nativePasskeyConfigFromEnv({ HAPI_PASSKEY_NATIVE_ORIGINS: 'https://evil.example' })).toThrow()
+        expect(nativePasskeyConfigFromEnv({ GOTCHAGENT_PASSKEY_NATIVE_ORIGINS: 'android:apk-key-hash:debug' }).origins).toContain('android:apk-key-hash:debug')
+        expect(() => nativePasskeyConfigFromEnv({ GOTCHAGENT_PASSKEY_NATIVE_ORIGINS: 'https://evil.example' })).toThrow()
     })
 })

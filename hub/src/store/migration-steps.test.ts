@@ -23,9 +23,9 @@ afterEach(() => {
 
 /** A database at the current schema, put back to `version` without the tables later steps add. */
 function databaseAt(version: number): string {
-    const dir = mkdtempSync(join(tmpdir(), `hapi-migration-steps-v${version}-`))
+    const dir = mkdtempSync(join(tmpdir(), `gotchagent-migration-steps-v${version}-`))
     tempDirs.push(dir)
-    const dbPath = join(dir, 'hapi.db')
+    const dbPath = join(dir, 'gotchagent.db')
     new Store(dbPath).close()
     const old = new Database(dbPath)
     old.exec(`

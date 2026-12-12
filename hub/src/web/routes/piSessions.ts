@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import type { PiLocalSessionSummary, PiLocalSessionWithMessages } from '@hapi/protocol/apiTypes'
-import { piToTranscript } from '@hapi/protocol/localTranscript'
+import type { PiLocalSessionSummary, PiLocalSessionWithMessages } from '@gotchagent/protocol/apiTypes'
+import { piToTranscript } from '@gotchagent/protocol/localTranscript'
 import type { Store, StoredSession } from '../../store'
 import type { Machine, SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'
@@ -8,13 +8,13 @@ import { runLocalImportSync } from './localSessions/importLocalTranscript'
 import { PI_LOCAL_SESSION_SOURCE } from './localSessions/sources'
 
 export type PiSessionListItem = PiLocalSessionSummary & {
-    hapiSessionId?: string
+    gotchagentSessionId?: string
     importState?: 'importing' | 'complete' | 'failed' | 'diverged'
 }
 
 export type PiImportResult = {
     piSessionId: string
-    hapiSessionId?: string
+    gotchagentSessionId?: string
     action?: 'created' | 'updated' | 'unchanged'
     appended?: number
     error?: { code: string; message: string }
@@ -82,7 +82,7 @@ export function importPiSession(options: {
     })
     return {
         piSessionId: outcome.sessionId,
-        ...(outcome.hapiSessionId !== undefined ? { hapiSessionId: outcome.hapiSessionId } : {}),
+        ...(outcome.gotchagentSessionId !== undefined ? { gotchagentSessionId: outcome.gotchagentSessionId } : {}),
         ...(outcome.action !== undefined ? { action: outcome.action } : {}),
         ...(outcome.appended !== undefined ? { appended: outcome.appended } : {}),
         ...(outcome.error !== undefined ? { error: outcome.error } : {})
@@ -108,7 +108,7 @@ export function createPiSessionRoutes(options: {
             const importState = asRecord(metadata?.piImportState)?.state
             return {
                 ...summary,
-                ...(imported ? { hapiSessionId: imported.id } : {}),
+                ...(imported ? { gotchagentSessionId: imported.id } : {}),
                 ...(importState === 'importing' || importState === 'complete' || importState === 'failed' || importState === 'diverged'
                     ? { importState }
                     : {})

@@ -1,6 +1,5 @@
-import { isLiveLifecycleState } from '@hapi/protocol/sessionLifecycle'
+import { isLiveLifecycleState } from '@gotchagent/protocol/sessionLifecycle'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { NativeAppPromoButton } from '@/components/NativeAppPromo'
 import { useIsMutating, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@/types/api'
 import type { ApiClient } from '@/api/client'
@@ -32,7 +31,7 @@ import {
     DEFAULT_PR_CHIP_DISPLAY,
     getPrimaryGithubPrRef,
     resolveGithubPrChipDisplay
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { formatGithubPrChipDetailParts } from '@/components/SessionPrChip'
 import { useMachines } from '@/hooks/queries/useMachines'
 import { useMachineLabels } from '@/hooks/useMachineLabels'
@@ -442,7 +441,7 @@ export function SessionHeader(props: {
 
     return (
         <>
-            <div className="bg-[var(--app-bg)] pt-[var(--route-safe-area-top,env(safe-area-inset-top))]">
+            <div className="session-topbar bg-[var(--app-bg)] pt-[var(--route-safe-area-top,env(safe-area-inset-top))]">
                 <div className="mx-auto w-full max-w-content flex items-center gap-2 p-3">
                     {/* Back button */}
                     <button
@@ -587,7 +586,6 @@ export function SessionHeader(props: {
                         </button>
                     ) : null}
 
-                    <NativeAppPromoButton className="hidden split:block" />
 
                     <button
                         type="button"

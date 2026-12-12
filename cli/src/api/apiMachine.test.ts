@@ -81,9 +81,9 @@ function callListLocalSessions(client: ApiMachineClient, machineId: string, para
 
 describe('ApiMachineClient ListLocalSessions wiring', () => {
     it('routes every flavor through the registry handler', async () => {
-        const codexHome = mkdtempSync(join(tmpdir(), 'hapi-lls-codex-'))
-        const piSessions = mkdtempSync(join(tmpdir(), 'hapi-lls-pi-'))
-        const claudeHome = mkdtempSync(join(tmpdir(), 'hapi-lls-claude-'))
+        const codexHome = mkdtempSync(join(tmpdir(), 'gotchagent-lls-codex-'))
+        const piSessions = mkdtempSync(join(tmpdir(), 'gotchagent-lls-pi-'))
+        const claudeHome = mkdtempSync(join(tmpdir(), 'gotchagent-lls-claude-'))
         const original = {
             CODEX_HOME: process.env.CODEX_HOME,
             PI_CODING_AGENT_SESSION_DIR: process.env.PI_CODING_AGENT_SESSION_DIR,
@@ -335,7 +335,7 @@ describe('ApiMachineClient listOpencodeModelsForCwd handler', () => {
         ioMock.mockReset()
         listOpencodeModelsForCwdMock.mockReset()
         listGrokModelsForCwdMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-machine-ws-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-machine-ws-'))
     })
 
     afterEach(() => {
@@ -346,7 +346,7 @@ describe('ApiMachineClient listOpencodeModelsForCwd handler', () => {
         const machine = makeMachine('machine-1')
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot])
 
-        const outsideCwd = mkdtempSync(join(tmpdir(), 'hapi-outside-'))
+        const outsideCwd = mkdtempSync(join(tmpdir(), 'gotchagent-outside-'))
         try {
             const result = await callListOpencodeModels(client, machine.id, outsideCwd)
             expect(result).toEqual({ success: false, error: 'Path is outside workspace roots' })
@@ -400,7 +400,7 @@ describe('ApiMachineClient listOpencodeModelsForCwd handler', () => {
 
     it('accepts cwd inside any configured workspace root', async () => {
         const machine = makeMachine('machine-4')
-        const secondWorkspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-machine-ws-2-'))
+        const secondWorkspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-machine-ws-2-'))
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot, secondWorkspaceRoot])
 
         listOpencodeModelsForCwdMock.mockResolvedValueOnce({
@@ -432,7 +432,7 @@ describe('ApiMachineClient listOpencodeModelVariants handler', () => {
     beforeEach(() => {
         ioMock.mockReset()
         listOpencodeModelVariantsMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-opencode-variants-ws-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-opencode-variants-ws-'))
     })
 
     afterEach(() => {
@@ -442,7 +442,7 @@ describe('ApiMachineClient listOpencodeModelVariants handler', () => {
     it('rejects cwd outside workspace roots before running the variant probe', async () => {
         const machine = makeMachine('opencode-variants-machine-1')
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot])
-        const outsideCwd = mkdtempSync(join(tmpdir(), 'hapi-opencode-variants-outside-'))
+        const outsideCwd = mkdtempSync(join(tmpdir(), 'gotchagent-opencode-variants-outside-'))
 
         try {
             expect(await callListOpencodeModelVariants(client, machine.id, outsideCwd)).toEqual({
@@ -459,7 +459,7 @@ describe('ApiMachineClient listOpencodeModelVariants handler', () => {
     it('rejects a workspace symlink that escapes the configured roots', async () => {
         const machine = makeMachine('opencode-variants-machine-2')
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot])
-        const outsideCwd = mkdtempSync(join(tmpdir(), 'hapi-opencode-variants-symlink-outside-'))
+        const outsideCwd = mkdtempSync(join(tmpdir(), 'gotchagent-opencode-variants-symlink-outside-'))
         const escape = join(workspaceRoot, 'escape')
         symlinkSync(outsideCwd, escape, 'dir')
 
@@ -482,7 +482,7 @@ describe('ApiMachineClient listCopilotModelsForCwd handler', () => {
     beforeEach(() => {
         ioMock.mockReset()
         listCopilotModelsForCwdMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-copilot-machine-ws-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-copilot-machine-ws-'))
     })
 
     afterEach(() => {
@@ -492,7 +492,7 @@ describe('ApiMachineClient listCopilotModelsForCwd handler', () => {
     it('rejects cwd outside workspace roots before running the Copilot model probe', async () => {
         const machine = makeMachine('copilot-machine-1')
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot])
-        const outsideCwd = mkdtempSync(join(tmpdir(), 'hapi-copilot-outside-'))
+        const outsideCwd = mkdtempSync(join(tmpdir(), 'gotchagent-copilot-outside-'))
 
         try {
             expect(await callListCopilotModels(client, machine.id, outsideCwd)).toEqual({
@@ -534,7 +534,7 @@ describe('ApiMachineClient listGrokModelsForCwd handler', () => {
     beforeEach(() => {
         ioMock.mockReset()
         listGrokModelsForCwdMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-grok-machine-ws-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-grok-machine-ws-'))
     })
 
     afterEach(() => {
@@ -544,7 +544,7 @@ describe('ApiMachineClient listGrokModelsForCwd handler', () => {
     it('rejects cwd outside workspace roots before running grok models', async () => {
         const machine = makeMachine('grok-machine-1')
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot])
-        const outsideCwd = mkdtempSync(join(tmpdir(), 'hapi-grok-outside-'))
+        const outsideCwd = mkdtempSync(join(tmpdir(), 'gotchagent-grok-outside-'))
 
         try {
             expect(await callListGrokModels(client, machine.id, outsideCwd)).toEqual({
@@ -586,7 +586,7 @@ describe('ApiMachineClient listKimiModelsForCwd handler', () => {
     beforeEach(() => {
         ioMock.mockReset()
         listKimiModelsForCwdMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-kimi-machine-ws-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-kimi-machine-ws-'))
     })
 
     afterEach(() => {
@@ -596,7 +596,7 @@ describe('ApiMachineClient listKimiModelsForCwd handler', () => {
     it('rejects cwd outside workspace roots before running the Kimi model probe', async () => {
         const machine = makeMachine('kimi-machine-1')
         const client = new ApiMachineClient('cli-token', machine, [workspaceRoot])
-        const outsideCwd = mkdtempSync(join(tmpdir(), 'hapi-kimi-outside-'))
+        const outsideCwd = mkdtempSync(join(tmpdir(), 'gotchagent-kimi-outside-'))
 
         try {
             expect(await callListKimiModels(client, machine.id, outsideCwd)).toEqual({
@@ -647,9 +647,9 @@ describe('ApiMachineClient Codex transcript handlers', () => {
     beforeEach(() => {
         ioMock.mockReset()
         listOpencodeModelsForCwdMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-codex-allowed-'))
-        outsideRoot = mkdtempSync(join(tmpdir(), 'hapi-codex-outside-'))
-        codexHome = mkdtempSync(join(tmpdir(), 'hapi-codex-home-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-codex-allowed-'))
+        outsideRoot = mkdtempSync(join(tmpdir(), 'gotchagent-codex-outside-'))
+        codexHome = mkdtempSync(join(tmpdir(), 'gotchagent-codex-home-'))
         process.env.CODEX_HOME = codexHome
     })
 
@@ -741,9 +741,9 @@ describe('ApiMachineClient Pi transcript handlers', () => {
 
     beforeEach(() => {
         ioMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-pi-allowed-'))
-        outsideRoot = mkdtempSync(join(tmpdir(), 'hapi-pi-outside-'))
-        piSessions = mkdtempSync(join(tmpdir(), 'hapi-pi-sessions-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-pi-allowed-'))
+        outsideRoot = mkdtempSync(join(tmpdir(), 'gotchagent-pi-outside-'))
+        piSessions = mkdtempSync(join(tmpdir(), 'gotchagent-pi-sessions-'))
         process.env.PI_CODING_AGENT_SESSION_DIR = piSessions
     })
 
@@ -781,7 +781,7 @@ describe('ApiMachineClient SpawnHappySession handler', () => {
 
     beforeEach(() => {
         ioMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-machine-spawn-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-machine-spawn-'))
     })
 
     afterEach(() => {
@@ -928,7 +928,7 @@ describe('ApiMachineClient list-directory handler', () => {
 
     beforeEach(() => {
         ioMock.mockReset()
-        workspaceRoot = mkdtempSync(join(tmpdir(), 'hapi-machine-ls-'))
+        workspaceRoot = mkdtempSync(join(tmpdir(), 'gotchagent-machine-ls-'))
         mkdirSync(join(workspaceRoot, 'visible-dir'))
         mkdirSync(join(workspaceRoot, '.hidden-dir'))
         writeFileSync(join(workspaceRoot, 'plain.txt'), 'x')
@@ -966,7 +966,7 @@ describe('ApiMachineClient list-directory handler', () => {
     })
 
     it('lists in-root directory links and rejects links escaping explicit workspace roots', async () => {
-        const outside = mkdtempSync(join(tmpdir(), 'hapi-machine-ls-outside-'))
+        const outside = mkdtempSync(join(tmpdir(), 'gotchagent-machine-ls-outside-'))
         mkdirSync(join(workspaceRoot, 'visible-dir', '.git'))
         symlinkSync(join(workspaceRoot, 'visible-dir'), join(workspaceRoot, 'linked-repo'), 'dir')
         symlinkSync(outside, join(workspaceRoot, 'escape'), 'dir')

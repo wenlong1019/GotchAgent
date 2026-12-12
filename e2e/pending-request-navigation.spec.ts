@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 test('session and composer pending indicators locate distinct requests', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('hapi-lang', 'en'))
+    await page.addInitScript(() => localStorage.setItem('gotchagent-lang', 'en'))
     await page.goto('/e2e-fixtures/pending-request-navigation-fixture.html')
 
     const status = page.getByRole('button', { name: '2 pending requests' })
@@ -17,7 +17,7 @@ test('session and composer pending indicators locate distinct requests', async (
 
     await page.reload()
     await status.click()
-    const screenshotDir = process.env.HAPI_SCREENSHOT_DIR
+    const screenshotDir = process.env.GOTCHAGENT_SCREENSHOT_DIR
     if (screenshotDir) {
         await mkdir(screenshotDir, { recursive: true })
         await page.screenshot({ path: resolve(screenshotDir, 'pending-request-menu.png') })
@@ -36,7 +36,7 @@ test('session and composer pending indicators locate distinct requests', async (
 })
 
 test('mobile composer pending menu remains usable without overflow', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('hapi-lang', 'en'))
+    await page.addInitScript(() => localStorage.setItem('gotchagent-lang', 'en'))
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/e2e-fixtures/pending-request-navigation-fixture.html')
 
@@ -52,7 +52,7 @@ test('mobile composer pending menu remains usable without overflow', async ({ pa
     await expect(card).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
-    const screenshotDir = process.env.HAPI_SCREENSHOT_DIR
+    const screenshotDir = process.env.GOTCHAGENT_SCREENSHOT_DIR
     if (screenshotDir) {
         await page.screenshot({ path: resolve(screenshotDir, 'pending-request-mobile.png') })
     }

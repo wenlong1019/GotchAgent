@@ -1,8 +1,8 @@
 import type { AgentEvent, CodexReview, CodexReviewFinding, NormalizedAgentContent, NormalizedMessage, RoundModelUsage, RoundSummary, ToolResultPermission, UsageData } from '@/chat/types'
 import { inlineMediaSourceFromWire } from '@/chat/inlineMediaSource'
-import { AGENT_MESSAGE_PAYLOAD_TYPE, asNumber, asString, isObject } from '@hapi/protocol'
-import { getAgyTaskLogId, isClaudeChatVisibleMessage, stripAgyEchoedTaskResult } from '@hapi/protocol/messages'
-export { stripAgyEchoedTaskResult } from '@hapi/protocol/messages'
+import { AGENT_MESSAGE_PAYLOAD_TYPE, asNumber, asString, isObject } from '@gotchagent/protocol'
+import { getAgyTaskLogId, isClaudeChatVisibleMessage, stripAgyEchoedTaskResult } from '@gotchagent/protocol/messages'
+export { stripAgyEchoedTaskResult } from '@gotchagent/protocol/messages'
 import { parseAgentTimestampMs } from '@/chat/agentTimestamp'
 
 function normalizeToolResultPermissions(value: unknown): ToolResultPermission | undefined {
@@ -804,7 +804,7 @@ export function normalizeAgentRecord(
         const data = isObject(content.data) ? content.data : null
         if (!data || typeof data.type !== 'string') return null
 
-        // Skip meta/compact-summary messages (parity with hapi-app)
+        // Skip meta/compact-summary messages (parity with gotchagent-app)
         if (data.isMeta) return null
         if (data.isCompactSummary) return null
         if (!isClaudeChatVisibleMessage({ type: data.type, subtype: data.subtype })) return null
@@ -1264,7 +1264,7 @@ export function normalizeAgentRecord(
             const durationMs = nonNegativeNumber(data.durationMs)
             const scope = isObject(data.scope) ? data.scope : null
             const scopeRole = asString(data.scope_role ?? data.scopeRole ?? scope?.role)
-            if (data.flavor !== 'codex' || data.hapiUsageScope === 'imported-history'
+            if (data.flavor !== 'codex' || data.gotchagentUsageScope === 'imported-history'
                 || scopeRole === 'child' || !turnId || durationMs === undefined) return null
             const generationMs = nonNegativeSafeInteger(data.generationMs)
             const generationOutputTokens = nonNegativeSafeInteger(data.generationOutputTokens)

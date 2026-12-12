@@ -333,7 +333,7 @@ describe('AcpSdkBackend', () => {
             sessionId: 'session-1',
             toolCall: {
                 toolCallId: 'tool-approve',
-                title: 'hapi_change_title',
+                title: 'gotchagent_change_title',
                 rawInput: { title: 'Rename chat' }
             },
             options: [
@@ -1059,7 +1059,7 @@ describe('AcpSdkBackend', () => {
         backendStatics.LATE_FLUSH_WINDOW_MS = 50;
 
         const doneFooter =
-            'AGENT_NOTIFY_SUMMARY {"version":1,"agent":"a","project":"hapi","status":"done","summary":"Topic closed"}';
+            'AGENT_NOTIFY_SUMMARY {"version":1,"agent":"a","project":"gotchagent","status":"done","summary":"Topic closed"}';
         const backend = new AcpSdkBackend({ command: 'agent', flavor: 'cursor' });
         const backendInternal = backend as unknown as {
             transport: {
@@ -2618,7 +2618,7 @@ describe('AcpSdkBackend', () => {
         vi.useRealTimers();
     });
 
-    it('ignores idle clears while a HAPI prompt turn is still draining', () => {
+    it('ignores idle clears while a GotchAgent prompt turn is still draining', () => {
         const backend = new AcpSdkBackend({ command: 'agent' });
         const activity: boolean[] = [];
         backend.setAgentActivityListener((thinking) => {
@@ -3202,7 +3202,7 @@ describe('AcpSdkBackend _meta and Antigravity systemPrompt.append capability', (
             close: async () => {}
         };
 
-        const meta = { antigravity: { systemPrompt: { append: 'Use HAPI tools.' } } };
+        const meta = { antigravity: { systemPrompt: { append: 'Use GotchAgent tools.' } } };
         await backend.newSession({ cwd: '/tmp/p', mcpServers: [], meta });
         await backend.loadSession({ sessionId: 'ses-1', cwd: '/tmp/p', mcpServers: [], meta });
         await backend.resumeSession({ sessionId: 'ses-1', cwd: '/tmp/p', mcpServers: [], meta });

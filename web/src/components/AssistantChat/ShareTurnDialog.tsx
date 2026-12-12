@@ -26,7 +26,7 @@ const SHARE_EXPORT_WIDTH = 960
 const SHARE_EXPORT_HORIZONTAL_PADDING = 40
 const SHARE_EXPORT_SCALE = 2
 const MAX_EXPORT_PIXELS = 24_000_000
-const SHARE_HIDDEN_CONTENT_SELECTOR = '[data-hapi-share-exclude="true"], .aui-reasoning-group'
+const SHARE_HIDDEN_CONTENT_SELECTOR = '[data-gotchagent-share-exclude="true"], .aui-reasoning-group'
 
 function nextFrame(): Promise<void> {
     return new Promise((resolve) => {
@@ -45,24 +45,24 @@ function stripCaptureOnlyControls(root: HTMLElement): void {
 
         const separatesVisibleContent = previous != null
             && next != null
-            && !previous.matches('.hapi-share-hidden-content-spacer')
+            && !previous.matches('.gotchagent-share-hidden-content-spacer')
         if (separatesVisibleContent) {
             const spacer = document.createElement('div')
-            spacer.className = 'hapi-share-hidden-content-spacer'
+            spacer.className = 'gotchagent-share-hidden-content-spacer'
             spacer.setAttribute('aria-hidden', 'true')
             element.replaceWith(spacer)
         } else {
             element.remove()
         }
     }
-    for (const element of Array.from(root.querySelectorAll('.happy-message-actions, .happy-message-actions-first-line, [data-hapi-share-action="true"], button[aria-expanded], input, textarea, select'))) {
+    for (const element of Array.from(root.querySelectorAll('.happy-message-actions, .happy-message-actions-first-line, [data-gotchagent-share-action="true"], button[aria-expanded], input, textarea, select'))) {
         element.remove()
     }
     for (const anchor of Array.from(root.querySelectorAll('a'))) {
         anchor.removeAttribute('href')
         anchor.removeAttribute('target')
         anchor.removeAttribute('rel')
-        if (anchor.matches('[data-hapi-generated-media-download="true"]')) {
+        if (anchor.matches('[data-gotchagent-generated-media-download="true"]')) {
             anchor.classList.add('cursor-pointer')
             anchor.setAttribute('role', 'button')
             anchor.setAttribute('tabindex', '0')
@@ -70,7 +70,7 @@ function stripCaptureOnlyControls(root: HTMLElement): void {
     }
     for (const element of Array.from(root.querySelectorAll('[role="button"], [contenteditable="true"]'))) {
         const isGeneratedMediaAction = element.tagName.toLowerCase() === 'a'
-            && element.matches('[data-hapi-generated-media-download="true"]')
+            && element.matches('[data-gotchagent-generated-media-download="true"]')
         if (element.tagName.toLowerCase() !== 'a') {
             element.removeAttribute('role')
         }
@@ -80,7 +80,7 @@ function stripCaptureOnlyControls(root: HTMLElement): void {
 }
 
 function stripExportControls(root: HTMLElement): void {
-    for (const element of Array.from(root.querySelectorAll('[data-hapi-share-export-exclude="true"]'))) {
+    for (const element of Array.from(root.querySelectorAll('[data-gotchagent-share-export-exclude="true"]'))) {
         element.remove()
     }
     for (const imageButton of Array.from(root.querySelectorAll('button:has(img)'))) {
@@ -91,16 +91,16 @@ function stripExportControls(root: HTMLElement): void {
 }
 
 function getPreviewCodeBody(control: HTMLElement): HTMLElement | null {
-    const block = control.closest<HTMLElement>('[data-hapi-code-block="true"]')
-    if (block) return block.querySelector<HTMLElement>('[data-hapi-code-body="true"]')
-    const header = control.closest<HTMLElement>('[data-hapi-code-header="true"]')
+    const block = control.closest<HTMLElement>('[data-gotchagent-code-block="true"]')
+    if (block) return block.querySelector<HTMLElement>('[data-gotchagent-code-body="true"]')
+    const header = control.closest<HTMLElement>('[data-gotchagent-code-header="true"]')
     const body = header?.nextElementSibling
-    return body instanceof HTMLElement && body.matches('[data-hapi-code-body="true"]') ? body : null
+    return body instanceof HTMLElement && body.matches('[data-gotchagent-code-body="true"]') ? body : null
 }
 
 function getGeneratedMediaFileName(media: HTMLElement): string {
-    return media.dataset.hapiGeneratedMediaFileName
-        || media.querySelector<HTMLElement>('[data-hapi-generated-media-download="true"]')?.getAttribute('download')
+    return media.dataset.gotchagentGeneratedMediaFileName
+        || media.querySelector<HTMLElement>('[data-gotchagent-generated-media-download="true"]')?.getAttribute('download')
         || 'generated-file'
 }
 
@@ -117,8 +117,8 @@ function replaceGeneratedMediaPrepareAction(action: HTMLElement, media: HTMLElem
     }
     link.href = url
     link.download = getGeneratedMediaFileName(media)
-    link.dataset.hapiGeneratedMediaDownload = 'true'
-    link.dataset.hapiGeneratedMediaLoaded = 'true'
+    link.dataset.gotchagentGeneratedMediaDownload = 'true'
+    link.dataset.gotchagentGeneratedMediaLoaded = 'true'
     link.innerHTML = action.innerHTML
     const label = link.querySelector<HTMLElement>('span')
     if (label) {
@@ -131,7 +131,7 @@ function replaceGeneratedMediaPrepareAction(action: HTMLElement, media: HTMLElem
 
 function setPreviewCodeWrap(control: HTMLElement, enabled: boolean): void {
     const body = getPreviewCodeBody(control)
-    const grid = body?.querySelector<HTMLElement>('[data-hapi-code-grid="true"]')
+    const grid = body?.querySelector<HTMLElement>('[data-gotchagent-code-grid="true"]')
     if (!body || !grid) return
 
     body.classList.toggle('overflow-x-auto', !enabled)
@@ -178,7 +178,7 @@ function sanitizeShareFileNamePart(title: string): string {
 }
 
 function getShareFileName(title: string): string {
-    return `HAPI-${sanitizeShareFileNamePart(title)}-${formatShareTimestamp()}.png`
+    return `GOTCHAGENT-${sanitizeShareFileNamePart(title)}-${formatShareTimestamp()}.png`
 }
 
 function prepareExportElement(element: HTMLElement, exportWidth: number, preserveSourceLayout: boolean): HTMLElement {
@@ -190,7 +190,7 @@ function prepareExportElement(element: HTMLElement, exportWidth: number, preserv
     for (const code of Array.from(captureElement.querySelectorAll<HTMLElement>('code'))) {
         if (code.closest('pre')) continue
         const textWrapper = document.createElement('span')
-        textWrapper.dataset.hapiInlineCodeText = 'true'
+        textWrapper.dataset.gotchagentInlineCodeText = 'true'
         while (code.firstChild) textWrapper.appendChild(code.firstChild)
         code.appendChild(textWrapper)
     }
@@ -201,7 +201,7 @@ function prepareExportElement(element: HTMLElement, exportWidth: number, preserv
         : (getComputedStyle(document.documentElement).getPropertyValue('--app-bg').trim() || '#ffffff')
     const color = elementStyle.color || getComputedStyle(document.documentElement).getPropertyValue('--app-fg').trim() || '#111827'
 
-    captureElement.classList.add('hapi-share-export-root')
+    captureElement.classList.add('gotchagent-share-export-root')
     stripExportControls(captureElement)
     captureElement.style.cssText += [
         'position:absolute',
@@ -224,7 +224,7 @@ function prepareExportElement(element: HTMLElement, exportWidth: number, preserv
 
     const style = document.createElement('style')
     style.textContent = `
-        .hapi-share-export-root {
+        .gotchagent-share-export-root {
             background: ${backgroundColor} !important;
             color: ${color} !important;
             box-sizing: border-box !important;
@@ -235,28 +235,28 @@ function prepareExportElement(element: HTMLElement, exportWidth: number, preserv
                 line-height: 1.6 !important;
             `}
         }
-        .hapi-share-export-root [data-hapi-share-exclude="true"],
-        .hapi-share-export-root .aui-reasoning-group,
-        .hapi-share-export-root button[aria-expanded],
-        .hapi-share-export-root [data-hapi-share-export-exclude="true"] {
+        .gotchagent-share-export-root [data-gotchagent-share-exclude="true"],
+        .gotchagent-share-export-root .aui-reasoning-group,
+        .gotchagent-share-export-root button[aria-expanded],
+        .gotchagent-share-export-root [data-gotchagent-share-export-exclude="true"] {
             display: none !important;
         }
-        .hapi-share-export-root,
-        .hapi-share-export-root * {
+        .gotchagent-share-export-root,
+        .gotchagent-share-export-root * {
             /* html2canvas-pro renders non-zero letter spacing one grapheme at
                a time and switches CJK glyphs to an ideographic baseline.
                Mixed CJK/Latin text then no longer shares the browser's single
                shaped baseline. Zero spacing keeps each text run intact. */
             letter-spacing: 0 !important;
         }
-        .hapi-share-export-root .katex,
-        .hapi-share-export-root .katex * {
+        .gotchagent-share-export-root .katex,
+        .gotchagent-share-export-root .katex * {
             letter-spacing: normal !important;
         }
-        .hapi-share-export-root .katex {
+        .gotchagent-share-export-root .katex {
             line-height: 1.2 !important;
         }
-        .hapi-share-export-root :not(pre) > code {
+        .gotchagent-share-export-root :not(pre) > code {
             position: relative !important;
             /* html2canvas-pro paints an inline element's background using its
                full inherited line box. Collapse the code element's own line
@@ -264,26 +264,26 @@ function prepareExportElement(element: HTMLElement, exportWidth: number, preserv
                same pill height as the browser for both message roles. */
             line-height: 1em !important;
         }
-        .hapi-share-export-root [data-hapi-inline-code-text="true"] {
+        .gotchagent-share-export-root [data-gotchagent-inline-code-text="true"] {
             /* Move only the monospace glyphs. Keep the inline-code border and
                background in the same position as the browser layout. */
             position: relative !important;
             top: -1px !important;
         }
         ${preserveSourceLayout ? '' : `
-        .hapi-share-export-root img,
-        .hapi-share-export-root video,
-        .hapi-share-export-root canvas,
-        .hapi-share-export-root svg {
+        .gotchagent-share-export-root img,
+        .gotchagent-share-export-root video,
+        .gotchagent-share-export-root canvas,
+        .gotchagent-share-export-root svg {
             max-width: 100% !important;
             height: auto !important;
             object-fit: contain !important;
         }
-        .hapi-share-export-root button:has(img),
-        .hapi-share-export-root img {
+        .gotchagent-share-export-root button:has(img),
+        .gotchagent-share-export-root img {
             max-height: 16rem !important;
         }
-        .hapi-share-export-root button:has(img) {
+        .gotchagent-share-export-root button:has(img) {
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -298,33 +298,33 @@ function prepareExportElement(element: HTMLElement, exportWidth: number, preserv
             color: transparent !important;
             vertical-align: top !important;
         }
-        .hapi-share-export-root button:has(img) img {
+        .gotchagent-share-export-root button:has(img) img {
             display: block !important;
             max-width: min(100%, 18rem) !important;
             max-height: 12rem !important;
             border-radius: 0.75rem !important;
         }
-        .hapi-share-export-root button:has(img) > :not(img) {
+        .gotchagent-share-export-root button:has(img) > :not(img) {
             display: none !important;
         }
         `}
-        .hapi-share-export-root .sr-only {
+        .gotchagent-share-export-root .sr-only {
             display: none !important;
         }
-        .hapi-share-export-root .hapi-share-hidden-content-spacer {
+        .gotchagent-share-export-root .gotchagent-share-hidden-content-spacer {
             display: block !important;
             height: 0.75rem !important;
         }
-        .hapi-share-export-root [data-hapi-code-body="true"] {
+        .gotchagent-share-export-root [data-gotchagent-code-body="true"] {
             scrollbar-width: none !important;
         }
-        .hapi-share-export-root [data-hapi-code-body="true"]::-webkit-scrollbar {
+        .gotchagent-share-export-root [data-gotchagent-code-body="true"]::-webkit-scrollbar {
             display: none !important;
         }
-        .hapi-share-export-root .aui-md-table-wrapper {
+        .gotchagent-share-export-root .aui-md-table-wrapper {
             scrollbar-width: none !important;
         }
-        .hapi-share-export-root .aui-md-table-wrapper::-webkit-scrollbar {
+        .gotchagent-share-export-root .aui-md-table-wrapper::-webkit-scrollbar {
             display: none !important;
         }
     `
@@ -437,7 +437,7 @@ function appendTextFallback(target: DocumentFragment | HTMLElement, snapshot: Sh
     fallback.className = snapshot.role === 'user'
         ? 'happy-user-bubble happy-chat-text ml-auto w-fit min-w-0 max-w-[92%] whitespace-pre-wrap break-words rounded-2xl bg-[var(--app-chat-user-surface-bg)] px-4 py-2.5 text-[var(--app-chat-user-fg)] shadow-none'
         : 'whitespace-pre-wrap break-words rounded-2xl border border-[var(--app-border)] px-4 py-2.5 text-sm leading-6 text-[var(--app-fg)]'
-    if (snapshot.role) fallback.dataset.hapiMessageRole = snapshot.role
+    if (snapshot.role) fallback.dataset.gotchagentMessageRole = snapshot.role
     fallback.textContent = snapshot.text
     target.appendChild(fallback)
 }
@@ -473,7 +473,7 @@ function copyLoadedStyleSheets(source: Document, target: Document): void {
             )
             if (!cssText) continue
             const style = target.createElement('style')
-            style.dataset.hapiShareStyles = 'inlined'
+            style.dataset.gotchagentShareStyles = 'inlined'
             style.textContent = cssText
             target.head.appendChild(style)
             if (sheet.ownerNode) copiedOwners.add(sheet.ownerNode)
@@ -695,7 +695,7 @@ async function shareImageBlob(blob: Blob, fileName: string): Promise<void> {
         throw new Error('Image sharing is not supported in this browser')
     }
     if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'HAPI shared turn' })
+        await navigator.share({ files: [file], title: 'GotchAgent shared turn' })
         return
     }
     throw new Error('File sharing is not supported in this browser')
@@ -756,7 +756,7 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
                 if (!(node instanceof HTMLElement)) continue
                 node.removeAttribute('id')
                 node.classList.remove('scroll-mt-4')
-                if (node.matches('[data-hapi-share-exclude="true"]')) continue
+                if (node.matches('[data-gotchagent-share-exclude="true"]')) continue
                 stripCaptureOnlyControls(node)
                 if ((node.innerText || node.textContent || '').trim().length === 0 && node.querySelector('img, video, canvas, svg') == null) continue
                 fragment.appendChild(node)
@@ -806,10 +806,10 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
         const target = event.target
         if (!(target instanceof Element)) return
 
-        const generatedMediaAction = target.closest<HTMLElement>('[data-hapi-generated-media-download="true"]')
+        const generatedMediaAction = target.closest<HTMLElement>('[data-gotchagent-generated-media-download="true"]')
         if (generatedMediaAction) {
-            const media = generatedMediaAction.closest<HTMLElement>('[data-hapi-generated-media-id]')
-            const imageId = media?.dataset.hapiGeneratedMediaId
+            const media = generatedMediaAction.closest<HTMLElement>('[data-gotchagent-generated-media-id]')
+            const imageId = media?.dataset.gotchagentGeneratedMediaId
             if (!imageId || !props.getGeneratedMediaBlob) return
 
             // Once the preview has created a real object URL, let the browser
@@ -821,7 +821,7 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
             event.stopPropagation()
             if (generatedMediaAction.getAttribute('aria-busy') === 'true') return
 
-            const loaded = generatedMediaAction.dataset.hapiGeneratedMediaLoaded === 'true'
+            const loaded = generatedMediaAction.dataset.gotchagentGeneratedMediaLoaded === 'true'
             generatedMediaAction.setAttribute('aria-busy', 'true')
             if (generatedMediaAction instanceof HTMLButtonElement) generatedMediaAction.disabled = true
             void props.getGeneratedMediaBlob(imageId)
@@ -848,7 +848,7 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
             return
         }
 
-        const wrapButton = target.closest<HTMLButtonElement>('[data-hapi-code-wrap-toggle="true"]')
+        const wrapButton = target.closest<HTMLButtonElement>('[data-gotchagent-code-wrap-toggle="true"]')
         if (wrapButton) {
             event.preventDefault()
             event.stopPropagation()
@@ -856,15 +856,15 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
             const enabled = wrapButton.getAttribute('aria-pressed') !== 'true'
             wrapButton.setAttribute('aria-pressed', String(enabled))
             wrapButton.title = enabled
-                ? (wrapButton.dataset.hapiWrapDisableLabel ?? '')
-                : (wrapButton.dataset.hapiWrapEnableLabel ?? '')
+                ? (wrapButton.dataset.gotchagentWrapDisableLabel ?? '')
+                : (wrapButton.dataset.gotchagentWrapEnableLabel ?? '')
             setPreviewCodeWrap(wrapButton, enabled)
             setPreparedBlob(null)
             setPreviewRevision((revision) => revision + 1)
             return
         }
 
-        const copyButton = target.closest<HTMLButtonElement>('[data-hapi-code-copy="true"]')
+        const copyButton = target.closest<HTMLButtonElement>('[data-gotchagent-code-copy="true"]')
         if (copyButton) {
             event.preventDefault()
             event.stopPropagation()
@@ -875,14 +875,14 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
                 : body?.querySelector('pre')?.textContent ?? '')
             if (!code) return
             void safeCopyToClipboard(code).then(() => {
-                copyButton.querySelector('[data-hapi-copy-default="true"]')?.classList.add('hidden')
-                copyButton.querySelector('[data-hapi-copy-success="true"]')?.classList.remove('hidden')
-                copyButton.title = copyButton.dataset.hapiCopiedLabel ?? copyButton.title
+                copyButton.querySelector('[data-gotchagent-copy-default="true"]')?.classList.add('hidden')
+                copyButton.querySelector('[data-gotchagent-copy-success="true"]')?.classList.remove('hidden')
+                copyButton.title = copyButton.dataset.gotchagentCopiedLabel ?? copyButton.title
                 window.setTimeout(() => {
                     if (!copyButton.isConnected) return
-                    copyButton.querySelector('[data-hapi-copy-default="true"]')?.classList.remove('hidden')
-                    copyButton.querySelector('[data-hapi-copy-success="true"]')?.classList.add('hidden')
-                    copyButton.title = copyButton.dataset.hapiCopyLabel ?? copyButton.title
+                    copyButton.querySelector('[data-gotchagent-copy-default="true"]')?.classList.remove('hidden')
+                    copyButton.querySelector('[data-gotchagent-copy-success="true"]')?.classList.add('hidden')
+                    copyButton.title = copyButton.dataset.gotchagentCopyLabel ?? copyButton.title
                 }, 1500)
             }).catch(() => undefined)
             return
@@ -907,7 +907,7 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
         const target = event.target
         if (!(target instanceof Element)) return
         const action = target.closest<HTMLAnchorElement>(
-            'a[data-hapi-generated-media-download="true"]:not([href])'
+            'a[data-gotchagent-generated-media-download="true"]:not([href])'
         )
         if (!action) return
         event.preventDefault()
@@ -975,17 +975,17 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
                         ref={captureRef}
                         onClick={handlePreviewClick}
                         onKeyDown={handlePreviewKeyDown}
-                        className="hapi-share-preview-root mx-auto w-[720px] max-w-full rounded-[28px] bg-[var(--app-bg)] p-4 text-[var(--app-fg)] sm:p-5"
+                        className="gotchagent-share-preview-root mx-auto w-[720px] max-w-full rounded-[28px] bg-[var(--app-bg)] p-4 text-[var(--app-fg)] sm:p-5"
                     >
                         <style>{`
-                            .hapi-share-preview-root .hapi-share-hidden-content-spacer {
+                            .gotchagent-share-preview-root .gotchagent-share-hidden-content-spacer {
                                 display: block !important;
                                 height: 0.75rem !important;
                             }
-                            .hapi-share-preview-root .hapi-share-media-grid[data-hapi-image-count="2"] {
+                            .gotchagent-share-preview-root .gotchagent-share-media-grid[data-gotchagent-image-count="2"] {
                                 flex-wrap: nowrap !important;
                             }
-                            .hapi-share-preview-root .hapi-share-media-grid > button {
+                            .gotchagent-share-preview-root .gotchagent-share-media-grid > button {
                                 height: auto !important;
                                 align-self: start !important;
                                 flex-shrink: 1 !important;
@@ -993,7 +993,7 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
                                 cursor: zoom-in !important;
                                 pointer-events: auto !important;
                             }
-                            .hapi-share-preview-root .hapi-share-media-grid > button > img {
+                            .gotchagent-share-preview-root .gotchagent-share-media-grid > button > img {
                                 width: auto !important;
                                 max-width: 100% !important;
                                 height: auto !important;
@@ -1018,7 +1018,7 @@ export function ShareTurnDialog(props: ShareTurnDialogProps) {
                                 ) : null}
                             </div>
                         </div>
-                        <div ref={bodyRef} data-hapi-share-body="true" className="flex flex-col gap-3" />
+                        <div ref={bodyRef} data-gotchagent-share-body="true" className="flex flex-col gap-3" />
                         <div className="mt-4 border-t border-[var(--app-divider)] pt-3 text-right text-[10px] text-[var(--app-hint)]">
                             {t('shareTurn.generated')}
                         </div>

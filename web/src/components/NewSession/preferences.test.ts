@@ -21,15 +21,15 @@ describe('NewSession preferences', () => {
     })
 
     it('loads saved values from storage', () => {
-        localStorage.setItem('hapi:newSession:agent', 'codex')
-        localStorage.setItem('hapi:newSession:yolo', 'true')
+        localStorage.setItem('gotchagent:newSession:agent', 'codex')
+        localStorage.setItem('gotchagent:newSession:yolo', 'true')
 
         expect(loadPreferredAgent()).toBe('codex')
         expect(loadPreferredYoloMode()).toBe(true)
     })
 
     it('falls back to default agent on invalid stored value', () => {
-        localStorage.setItem('hapi:newSession:agent', 'unknown-agent')
+        localStorage.setItem('gotchagent:newSession:agent', 'unknown-agent')
 
         expect(loadPreferredAgent()).toBe('claude')
     })
@@ -38,8 +38,8 @@ describe('NewSession preferences', () => {
         savePreferredAgent('gemini')
         savePreferredYoloMode(true)
 
-        expect(localStorage.getItem('hapi:newSession:agent')).toBe('gemini')
-        expect(localStorage.getItem('hapi:newSession:yolo')).toBe('true')
+        expect(localStorage.getItem('gotchagent:newSession:agent')).toBe('gemini')
+        expect(localStorage.getItem('gotchagent:newSession:yolo')).toBe('true')
     })
 
     it('round-trips launch settings per machine and agent', () => {
@@ -67,7 +67,7 @@ describe('NewSession preferences', () => {
 
     it('ignores model and permission mode remembered by older builds (#2063)', () => {
         localStorage.setItem(
-            'hapi:newSession:launchSettings:v1:machine-1:claude',
+            'gotchagent:newSession:launchSettings:v1:machine-1:claude',
             JSON.stringify({ model: 'auto', cursorSelectedBase: 'auto', effort: 'high', permissionMode: 'default' })
         )
         const loaded = loadPreferredLaunchSettings('machine-1', 'claude')
@@ -76,7 +76,7 @@ describe('NewSession preferences', () => {
     })
 
     it('ignores malformed launch settings', () => {
-        localStorage.setItem('hapi:newSession:launchSettings:v1:machine-1:codex', '{not-json')
+        localStorage.setItem('gotchagent:newSession:launchSettings:v1:machine-1:codex', '{not-json')
         expect(loadPreferredLaunchSettings('machine-1', 'codex')).toBeNull()
     })
 

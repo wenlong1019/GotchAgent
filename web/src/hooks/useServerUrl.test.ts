@@ -23,7 +23,7 @@ describe('useServerUrl', () => {
         )
         const { result } = renderHook(() => useServerUrl())
         expect(result.current.serverUrl).toBe('https://fragment.example.com')
-        expect(localStorage.getItem('hapi_hub_url')).toBe('https://fragment.example.com')
+        expect(localStorage.getItem('gotchagent_hub_url')).toBe('https://fragment.example.com')
     })
 
     it('falls back to query hub parameter when fragment has no hub key', () => {

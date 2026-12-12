@@ -1,10 +1,10 @@
 ---
-description: "Find and organize HAPI sessions: presence badges, project grouping, search by details or message text, sort and filter, unread handling and row actions."
+description: "Find and organize GotchAgent sessions: presence badges, project grouping, search by details or message text, sort and filter, unread handling and row actions."
 ---
 
 # Session list
 
-HAPI's Web session list combines live session state, project grouping, search,
+GotchAgent's Web session list combines live session state, project grouping, search,
 and local display filters. The list is designed to keep sessions that need
 attention easy to find while still allowing older sessions to be searched.
 
@@ -84,7 +84,7 @@ The confirmation lists what dissolving interrupts:
 
 - members that are still working;
 - members waiting for your approval or answer;
-- sessions in a git worktree. HAPI does not inspect those worktrees, so check them for unmerged or unpushed changes first.
+- sessions in a git worktree. GotchAgent does not inspect those worktrees, so check them for unmerged or unpushed changes first.
 
 Known limitation: a member the leader spawned more than two minutes earlier whose agent has still not connected is not counted as running, and neither is a member that another client is reopening and that has not reconnected yet. If such a member starts after the group was dissolved, archive it yourself.
 

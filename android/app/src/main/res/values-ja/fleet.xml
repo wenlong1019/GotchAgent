@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fleet_agents">エージェント · %1$d</string>
+    <string name="fleet_nodes">オンライン %1$d 台</string>
+    <string name="fleet_refresh">更新</string>
+    <string name="fleet_add">エージェントを追加</string>
+    <string name="fleet_edit">エージェントを編集</string>
+    <string name="fleet_edit_named">%1$s を編集</string>
+    <string name="fleet_remove">削除</string>
+    <string name="fleet_save">保存</string>
+    <string name="fleet_offline">オフライン</string>
+    <string name="fleet_no_nodes">ノードで gotchagent start を実行してください。</string>
+    <string name="fleet_empty">+ でエージェントを追加します。</string>
+    <string name="fleet_update">Hub の更新 · %1$s</string>
+    <string name="fleet_hint">許可された既存のディレクトリを選択してください。ID と tmux 名には英数字、ハイフン、下線を使います。</string>
+    <string name="fleet_bound">会話を開いた後は表示名のみ編集できます。</string>
+    <string name="fleet_confirm">このエージェントをリストから削除しますか？会話とファイルは保持されます。</string>
+    <string name="fleet_id">エージェント ID</string>
+    <string name="fleet_name">表示名</string>
+    <string name="fleet_machine">ノード</string>
+    <string name="fleet_profile">Codex プロファイル</string>
+    <string name="fleet_cwd">作業ディレクトリ</string>
+    <string name="fleet_tmux">tmux 名</string>
+    <string name="fleet_model">モデル（任意）</string>
+    <string name="fleet_no_profiles">このノードで gotchagent login を実行してください。</string>
+    <string name="fleet_conflict">リストが更新されました。編集画面を開き直してください。</string>
+    <string name="fleet_connecting">tmux に接続中…</string>
+    <string name="fleet_new">新規会話</string>
+    <string name="fleet_history">履歴</string>
+    <string name="fleet_no_history">他の会話はありません。</string>
+    <string name="fleet_reconnect">再接続</string>
+    <string name="fleet_changed">接続が変わりました。会話を確認してから再送信してください。</string>
+</resources>

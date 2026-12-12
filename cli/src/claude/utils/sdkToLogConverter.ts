@@ -14,8 +14,8 @@ import type {
     SDKResultMessage
 } from '@/claude/sdk'
 import type { RawJSONLines } from '@/claude/types'
-import { isClaudeModelPreset } from '@hapi/protocol'
-import type { PermissionModeOf, Flavors } from '@hapi/protocol/types'
+import { isClaudeModelPreset } from '@gotchagent/protocol'
+import type { PermissionModeOf, Flavors } from '@gotchagent/protocol/types'
 import { logger } from '@/lib'
 
 /**
@@ -560,7 +560,7 @@ export class SDKToLogConverter {
                     }
                 }
                 // A held command result was counted on arrival and has no round of its own.
-                if (resultMsg.hapi_held_result === true) break
+                if (resultMsg.gotchagent_held_result === true) break
                 // Cost and API time are cumulative across resumes; emit only a
                 // trustworthy per-round delta, never a lifetime total. Token
                 // counts come only from `usage`, which is already per round. A
@@ -568,7 +568,7 @@ export class SDKToLogConverter {
                 // reports none) carries no token counts: the cumulative
                 // `modelUsage` cannot be attributed to one round, so it is not a
                 // fallback.
-                const perRound = resultMsg.hapi_skip_usage === true
+                const perRound = resultMsg.gotchagent_skip_usage === true
                     ? { totalCostUsd: undefined, durationApiMs: undefined }
                     : this.consumeCumulativeDeltas(resultMsg)
                 logMessage = {
@@ -747,7 +747,7 @@ function claudeGenerationFields(
     resultMsg: SDKResultMessage,
     generationMs: number | undefined
 ): { generation_ms: number; generation_output_tokens: number } | Record<string, never> {
-    if (resultMsg.is_error || resultMsg.hapi_compact_turn === true) return {}
+    if (resultMsg.is_error || resultMsg.gotchagent_compact_turn === true) return {}
     const outputTokens = resultMsg.usage?.output_tokens
     const measurable = (value: unknown): value is number =>
         typeof value === 'number' && Number.isSafeInteger(value) && value > 0

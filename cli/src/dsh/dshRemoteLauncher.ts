@@ -1,5 +1,5 @@
 import React from 'react'
-import { RPC_METHODS } from '@hapi/protocol'
+import { RPC_METHODS } from '@gotchagent/protocol'
 import { logger } from '@/ui/logger'
 import { convertAgentMessage } from '@/agent/messageConverter'
 import type { AgentMessage, McpServerStdio, PromptContent } from '@/agent/types'
@@ -11,7 +11,7 @@ import {
 import { RemoteModeDisplay } from '@/ui/ink/RemoteModeDisplay'
 import { AcpPermissionHandler } from '@/modules/common/permission/AcpPermissionHandler'
 import { isAcpIndeterminateError } from '@/agent/backends/acp/AcpStdioTransport'
-import { buildHapiMcpBridge } from '@/codex/utils/buildHapiMcpBridge'
+import { buildGotchAgentMcpBridge } from '@/codex/utils/buildGotchAgentMcpBridge'
 import { createDshBackend } from './utils/dshBackend'
 import { buildDshPromptContent } from './utils/dshPromptContent'
 import type { DshSession } from './session'
@@ -74,9 +74,9 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
     private modelsReadiness: DshModelsReadiness | null = null
     /** Guards against concurrent backend rebuilds (prompt retry vs abort). */
     private respawnInProgress = false
-    /** HAPI MCP bridge HTTP server; mounted into every (re)established session. */
+    /** GotchAgent MCP bridge HTTP server; mounted into every (re)established session. */
     private happyServer: { stop: () => void } | null = null
-    /** ACP form of the hapi MCP bridge servers (name/command/args/env). */
+    /** ACP form of the gotchagent MCP bridge servers (name/command/args/env). */
     private acpMcpServers: McpServerStdio[] = []
 
     constructor(
@@ -161,11 +161,11 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
         // DSH 0.2.2 mounts client MCP servers at session/new (stdio absolute
         // path, names ^[A-Za-z0-9_-]{1,32}$) — the old `mcpServers: []` sites
         // pinned a stale claim that it rejected non-empty mounts. Bridge the
-        // hapi MCP tools exactly like the other ACP flavors; the bridge is
+        // gotchagent MCP tools exactly like the other ACP flavors; the bridge is
         // built once and remounted by every (re)establishment. Peer-tools
-        // gating matches the other flavors: buildHapiMcpBridge drops
+        // gating matches the other flavors: buildGotchAgentMcpBridge drops
         // list_peers from the auto-approved shortlist when disabled.
-        const { server: happyServer, mcpServers } = await buildHapiMcpBridge(this.session.client, {
+        const { server: happyServer, mcpServers } = await buildGotchAgentMcpBridge(this.session.client, {
             enableChangeTitle: false,
             skillLookup: { workingDirectory: this.session.path, flavor: 'dsh' }
         })
@@ -311,7 +311,7 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
                             resumed = true
                         } catch (error) {
                             // Mirror the startup path: a stale on-disk session must
-                            // not strand the HAPI session.
+                            // not strand the GotchAgent session.
                             const message = error instanceof Error ? error.message : String(error)
                             logger.warn('[dsh-acp] session/resume after abort failed; starting a fresh session', { message })
                         }
@@ -609,7 +609,7 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
                 } else if (this.cancelSinceEstablishment && isSessionGoneRejection(message)) {
                     // Implicit session-end detection. The official dsh server
                     // keeps the session alive across session/cancel, but
-                    // custom wrappers (HAPI_DSH_ACP_COMMAND) may CLOSE the
+                    // custom wrappers (GOTCHAGENT_DSH_ACP_COMMAND) may CLOSE the
                     // session on the notification without exiting — and the
                     // standard cancel path has no event for that, so every
                     // later prompt would fail forever on the dead session.
@@ -691,7 +691,7 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
                     this.messageBuffer.addMessage('DSH session resumed', 'status')
                 } catch (error) {
                     // The on-disk dsh session may be gone (cleaned ~/.dsh, version
-                    // migration): start fresh instead of stranding the HAPI session.
+                    // migration): start fresh instead of stranding the GotchAgent session.
                     const message = error instanceof Error ? error.message : String(error)
                     logger.warn('[dsh-acp] session/resume failed; starting a fresh session', { message })
                     acpSessionId = await backend.newSession({
@@ -715,7 +715,7 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
             // (tiann/hapi#913: gate until the metadata write reaches the hub — a
             // SIGTERM before that strands the session). Persist even when the id
             // matches the requested resume: an explicit `--resume` on a fresh
-            // HAPI row must still store it, and re-pinning a stored id is an
+            // GotchAgent row must still store it, and re-pinning a stored id is an
             // idempotent metadata merge.
             this.session.onSessionFound(acpSessionId)
             const flushed = await this.session.client.flushMetadata()
@@ -774,7 +774,7 @@ export class DshRemoteLauncher extends RemoteLauncherBase {
             // The session's current permission mode drives auto-approval
             // decisions (e.g. yolo approves for the session); without this,
             // every DSH permission request escalates to a permission card.
-            // Mid-session mode switches stay HAPI-side auto-approval: dsh
+            // Mid-session mode switches stay GOTCHAGENT-side auto-approval: dsh
             // has no runtime mode RPC, so only the spawn-time
             // DSH_PERMISSION_MODE reaches the server sandbox.
             () => this.session.getPermissionMode(),
@@ -1141,7 +1141,7 @@ function toAcpMcpServers(config: Record<string, { command: string; args: string[
  * message: the ACP transport drops the JSON-RPC error code and rejects with
  * `new Error(message)`, so the phrasing is the only identity available.
  * These are the answers a server gives when the targeted session no longer
- * exists — e.g. a custom dsh wrapper (HAPI_DSH_ACP_COMMAND) that closed the
+ * exists — e.g. a custom dsh wrapper (GOTCHAGENT_DSH_ACP_COMMAND) that closed the
  * session on session/cancel. Used only for the implicit session-end
  * detection in runMainLoop, gated on a cancel having been issued earlier in
  * the same session's life. */

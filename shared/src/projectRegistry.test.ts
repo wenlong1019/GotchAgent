@@ -37,6 +37,6 @@ describe('projectRegistry hosts', () => {
         const registry = loadProjectRegistry()
         expect(registry.settings.default_host).toBe('github.com')
         expect(registry.settings.valid_hosts).toContain('github.com')
-        expect(registry.projects.hapi?.targets.length).toBeGreaterThan(0)
+        expect(registry.projects.gotchagent?.targets.length).toBeGreaterThan(0)
     })
 })

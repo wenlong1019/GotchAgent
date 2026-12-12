@@ -4,8 +4,8 @@ import {
     ELEVENLABS_REALTIME_TRANSCRIPTION_MODEL,
     type TranscriptionMode,
     type TranscriptionProvider
-} from '@hapi/protocol/voice'
-import type { MessageDeliveryMode } from '@hapi/protocol'
+} from '@gotchagent/protocol/voice'
+import type { MessageDeliveryMode } from '@gotchagent/protocol'
 import type { ApiClient } from '@/api/client'
 import { saveDraft, clearDraft, getDraft, getDraftRevision } from '@/lib/composer-drafts'
 import { sendVoiceMessage } from '@/lib/dictationSend'
@@ -169,7 +169,7 @@ export function useRealtimeDictation(config: {
         const controller = new AbortController()
         startAbortRef.current = controller
         const provider = config.provider
-        const language = localStorage.getItem('hapi-voice-lang') || undefined
+        const language = localStorage.getItem('gotchagent-voice-lang') || undefined
         setError(null)
         updatePartial('')
         setStatus('connecting')

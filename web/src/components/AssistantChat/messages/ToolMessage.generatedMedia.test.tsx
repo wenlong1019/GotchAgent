@@ -12,9 +12,9 @@ function renderCard(options: {
     getGeneratedImageBlob?: ReturnType<typeof vi.fn>
 }) {
     if (options.locale) {
-        localStorage.setItem('hapi-lang', options.locale)
+        localStorage.setItem('gotchagent-lang', options.locale)
     } else {
-        localStorage.removeItem('hapi-lang')
+        localStorage.removeItem('gotchagent-lang')
     }
 
     const getGeneratedImageBlob = options.getGeneratedImageBlob ?? vi.fn(async () => new Blob(['x'], { type: options.mimeType ?? 'image/png' }))
@@ -313,12 +313,12 @@ describe('GeneratedImageCard media fetch', () => {
         })
 
         const retry = screen.getByRole('button', { name: 'Retry' })
-        // Share Turn snapshots strip [data-hapi-share-action="true"] because the copied
+        // Share Turn snapshots strip [data-gotchagent-share-action="true"] because the copied
         // markup carries no click handler; the message has to survive that removal.
-        expect(retry).toHaveAttribute('data-hapi-share-action', 'true')
+        expect(retry).toHaveAttribute('data-gotchagent-share-action', 'true')
         const message = screen.getByText('Displayed image is currently unavailable.')
         expect(retry.contains(message)).toBe(false)
-        expect(message.closest('[data-hapi-share-action="true"]')).toBeNull()
+        expect(message.closest('[data-gotchagent-share-action="true"]')).toBeNull()
     })
 
     it('localizes the failed image retry state in Simplified Chinese', async () => {
@@ -357,14 +357,14 @@ describe('GeneratedImageCard media fetch', () => {
         renderCard({ mimeType: 'application/octet-stream' })
 
         const prepareButton = screen.getByRole('button', { name: 'Prepare download' })
-        expect(prepareButton.closest('[data-hapi-generated-media-id]')).toHaveAttribute('data-hapi-generated-media-id', 'img-1')
-        expect(prepareButton).toHaveAttribute('data-hapi-generated-media-download', 'true')
+        expect(prepareButton.closest('[data-gotchagent-generated-media-id]')).toHaveAttribute('data-gotchagent-generated-media-id', 'img-1')
+        expect(prepareButton).toHaveAttribute('data-gotchagent-generated-media-download', 'true')
         fireEvent.click(prepareButton)
 
         await waitFor(() => {
             expect(screen.getByRole('link', { name: /Download clip\.mp4/ })).toHaveAttribute('download', 'clip.mp4')
         })
-        expect(screen.getByRole('link', { name: /Download clip\.mp4/ }).closest('[data-hapi-generated-media-id]')).toHaveAttribute('data-hapi-generated-media-loaded', 'true')
-        expect(screen.getByRole('link', { name: /Download clip\.mp4/ })).toHaveAttribute('data-hapi-generated-media-download', 'true')
+        expect(screen.getByRole('link', { name: /Download clip\.mp4/ }).closest('[data-gotchagent-generated-media-id]')).toHaveAttribute('data-gotchagent-generated-media-loaded', 'true')
+        expect(screen.getByRole('link', { name: /Download clip\.mp4/ })).toHaveAttribute('data-gotchagent-generated-media-download', 'true')
     })
 })

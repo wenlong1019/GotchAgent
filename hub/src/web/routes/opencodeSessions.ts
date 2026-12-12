@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
-import { MAX_OPENCODE_SESSION_IMPORTS } from '@hapi/protocol/apiTypes'
-import type { OpencodeLocalSessionSummary, OpencodeLocalSessionWithMessages } from '@hapi/protocol/apiTypes'
-import { isPermissionModeAllowedForFlavor } from '@hapi/protocol/modes'
-import type { PermissionMode } from '@hapi/protocol/modes'
-import { opencodeToTranscript } from '@hapi/protocol/localTranscript'
+import { MAX_OPENCODE_SESSION_IMPORTS } from '@gotchagent/protocol/apiTypes'
+import type { OpencodeLocalSessionSummary, OpencodeLocalSessionWithMessages } from '@gotchagent/protocol/apiTypes'
+import { isPermissionModeAllowedForFlavor } from '@gotchagent/protocol/modes'
+import type { PermissionMode } from '@gotchagent/protocol/modes'
+import { opencodeToTranscript } from '@gotchagent/protocol/localTranscript'
 import type { Store, StoredSession } from '../../store'
 import type { Machine, SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'
@@ -11,12 +11,12 @@ import { importLocalTranscript, type LocalImportLaunchConfig } from './localSess
 import { OPENCODE_LOCAL_SESSION_SOURCE } from './localSessions/sources'
 
 export type OpencodeSessionListItem = OpencodeLocalSessionSummary & {
-    hapiSessionId?: string
+    gotchagentSessionId?: string
 }
 
 export type OpencodeImportResult = {
     opencodeSessionId: string
-    hapiSessionId?: string
+    gotchagentSessionId?: string
     action?: 'created' | 'updated' | 'unchanged'
     appended?: number
     error?: { code: string; message: string }
@@ -84,7 +84,7 @@ export async function importOpencodeSession(options: {
     })
     return {
         opencodeSessionId: outcome.sessionId,
-        ...(outcome.hapiSessionId !== undefined ? { hapiSessionId: outcome.hapiSessionId } : {}),
+        ...(outcome.gotchagentSessionId !== undefined ? { gotchagentSessionId: outcome.gotchagentSessionId } : {}),
         ...(outcome.action !== undefined ? { action: outcome.action } : {}),
         ...(outcome.appended !== undefined ? { appended: outcome.appended } : {}),
         ...(outcome.error !== undefined ? { error: outcome.error } : {})
@@ -108,7 +108,7 @@ export function createOpencodeSessionRoutes(options: {
             const imported = importedByOpencodeId.get(summary.id)
             return {
                 ...summary,
-                ...(imported ? { hapiSessionId: imported.id } : {})
+                ...(imported ? { gotchagentSessionId: imported.id } : {})
             }
         })
         return c.json({ success: true, sessions, machineId: machine.id })

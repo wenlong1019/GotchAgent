@@ -1,5 +1,5 @@
 import type { Database } from 'bun:sqlite'
-import type { SessionReadStateRequest } from '@hapi/protocol'
+import type { SessionReadStateRequest } from '@gotchagent/protocol'
 import { updateSessionReadState } from './sessionReadState'
 
 import type { StoredSession, VersionedUpdateResult } from './types'

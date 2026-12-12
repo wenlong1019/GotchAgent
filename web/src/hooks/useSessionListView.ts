@@ -22,12 +22,12 @@ export const DEFAULT_SESSION_LIST_VIEW: SessionListView = {
     unreadOnly: false
 }
 
-const SORT_KEY = 'hapi-session-list-sort'
-const STATUS_KEY = 'hapi-session-list-status'
-const ACTIVE_FIRST_KEY = 'hapi-session-list-active-first'
-const UNREAD_ONLY_KEY = 'hapi-session-list-unread-only'
+const SORT_KEY = 'gotchagent-session-list-sort'
+const STATUS_KEY = 'gotchagent-session-list-status'
+const ACTIVE_FIRST_KEY = 'gotchagent-session-list-active-first'
+const UNREAD_ONLY_KEY = 'gotchagent-session-list-unread-only'
 // Pre-status "Show active sessions only" setting; read once as the default status.
-const LEGACY_ACTIVE_ONLY_KEY = 'hapi-show-active-sessions-only'
+const LEGACY_ACTIVE_ONLY_KEY = 'gotchagent-show-active-sessions-only'
 
 const SORTS: readonly SessionListSort[] = ['last-message', 'created']
 const STATUSES: readonly SessionListStatus[] = ['all', 'active', 'archived']

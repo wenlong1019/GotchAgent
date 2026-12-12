@@ -8,7 +8,7 @@ import {
     consumeComposerSendIntent,
     type ComposerSendIntent,
 } from '@/lib/messageDelivery'
-import { isObject, safeStringify } from '@hapi/protocol'
+import { isObject, safeStringify } from '@gotchagent/protocol'
 import { renderEventLabel } from '@/chat/presentation'
 import type { ChatBlock, CliOutputBlock, CodexReview, RoundSummary, UsageData } from '@/chat/types'
 import type { AgentEvent, ToolCallBlock } from '@/chat/types'
@@ -59,7 +59,7 @@ export type HappyChatMessageMetadata = {
      * per-message footer is rendered unchanged.
      */
     turnCount?: number
-    /** Raw HAPI message ids represented by this rendered assistant-ui card. */
+    /** Raw GotchAgent message ids represented by this rendered assistant-ui card. */
     sourceMessageIds?: string[]
 }
 
@@ -431,7 +431,7 @@ function getSourceMessageIdsForBlock(block: VisibleChatBlock): string[] {
         return [block.id]
     }
 
-    // Tool-call ids are native tool ids rather than HAPI message ids. A
+    // Tool-call ids are native tool ids rather than GotchAgent message ids. A
     // neighboring text/reasoning block still contributes its source id to an
     // assistant-ui joined card, which covers the common search-hit path.
     return []
@@ -612,10 +612,10 @@ function containsActiveAssistantOutput(
         ))
 }
 
-/** HAPI-injected notices (job wakes) must not render as operator input. */
+/** GOTCHAGENT-injected notices (job wakes) must not render as operator input. */
 function isSystemNoteMeta(meta: unknown): boolean {
     if (!meta || typeof meta !== 'object') return false
-    return (meta as { sentFrom?: unknown }).sentFrom === 'hapi-system'
+    return (meta as { sentFrom?: unknown }).sentFrom === 'gotchagent-system'
 }
 
 function toThreadMessageLike(

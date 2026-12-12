@@ -1,10 +1,10 @@
 import { Hono } from 'hono'
-import { MACHINE_CAPABILITIES } from '@hapi/protocol'
+import { MACHINE_CAPABILITIES } from '@gotchagent/protocol'
 import type {
     UsageMachineQuotasEntry,
     UsageQuotasResponse,
     UsageSummaryResponse
-} from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol/apiTypes'
 import type { WebAppEnv } from '../middleware/auth'
 import type { Store } from '../../store'
 import type { SyncEngine } from '../../sync/syncEngine'

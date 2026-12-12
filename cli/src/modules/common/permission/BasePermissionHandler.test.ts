@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PERMISSION_REQUEST_NOT_FOUND_MESSAGE } from '@hapi/protocol/rpcMethods'
+import { PERMISSION_REQUEST_NOT_FOUND_MESSAGE } from '@gotchagent/protocol/rpcMethods'
 import type { AgentState } from '@/api/types'
 import {
     BasePermissionHandler,
@@ -12,10 +12,10 @@ import {
 describe('resolveToolAutoApprovalDecision skill_lookup', () => {
     it.each([
         'skill_lookup',
-        'hapi_skill_lookup',
+        'gotchagent_skill_lookup',
         'happy__skill_lookup',
-        'mcp__hapi__skill_lookup'
-    ])('auto-approves the exact read-only HAPI tool name %s', (toolName) => {
+        'mcp__gotchagent__skill_lookup'
+    ])('auto-approves the exact read-only GotchAgent tool name %s', (toolName) => {
         expect(resolveToolAutoApprovalDecision(
             'default',
             toolName,
@@ -48,8 +48,8 @@ describe('resolveToolAutoApprovalDecision skill_lookup', () => {
 describe('resolveToolAutoApprovalDecision ping_peer', () => {
     it.each([
         'ping_peer',
-        'mcp__hapi__ping_peer',
-        'hapi_ping_peer',
+        'mcp__gotchagent__ping_peer',
+        'gotchagent_ping_peer',
         'Ping Peer Session'
     ])('does not auto-approve %s in default mode', (toolName) => {
         expect(resolveToolAutoApprovalDecision('default', toolName, 'call-1')).toBeNull()
@@ -57,8 +57,8 @@ describe('resolveToolAutoApprovalDecision ping_peer', () => {
 
     it.each([
         'ping_peer',
-        'mcp__hapi__ping_peer',
-        'hapi_ping_peer',
+        'mcp__gotchagent__ping_peer',
+        'gotchagent_ping_peer',
         'Ping Peer Session'
     ])('does not auto-approve %s in read-only mode', (toolName) => {
         expect(resolveToolAutoApprovalDecision('read-only', toolName, 'call-1')).toBeNull()
@@ -73,8 +73,8 @@ describe('resolveToolAutoApprovalDecision ping_peer', () => {
 describe('resolveToolAutoApprovalDecision spawn_peer', () => {
     it.each([
         'spawn_peer',
-        'mcp__hapi__spawn_peer',
-        'hapi_spawn_peer',
+        'mcp__gotchagent__spawn_peer',
+        'gotchagent_spawn_peer',
         'Spawn Peer Session'
     ])('does not auto-approve %s in default mode', (toolName) => {
         expect(resolveToolAutoApprovalDecision('default', toolName, 'call-1')).toBeNull()
@@ -82,8 +82,8 @@ describe('resolveToolAutoApprovalDecision spawn_peer', () => {
 
     it.each([
         'spawn_peer',
-        'mcp__hapi__spawn_peer',
-        'hapi_spawn_peer',
+        'mcp__gotchagent__spawn_peer',
+        'gotchagent_spawn_peer',
         'Spawn Peer Session'
     ])('does not auto-approve %s in read-only mode', (toolName) => {
         expect(resolveToolAutoApprovalDecision('read-only', toolName, 'call-1')).toBeNull()
@@ -93,8 +93,8 @@ describe('resolveToolAutoApprovalDecision spawn_peer', () => {
 describe('resolveToolAutoApprovalDecision inspect_peer', () => {
     it.each([
         'inspect_peer',
-        'mcp__hapi__inspect_peer',
-        'hapi_inspect_peer',
+        'mcp__gotchagent__inspect_peer',
+        'gotchagent_inspect_peer',
         'Inspect Peer Session'
     ])('does not auto-approve %s in default mode', (toolName) => {
         expect(resolveToolAutoApprovalDecision('default', toolName, 'call-1')).toBeNull()
@@ -102,8 +102,8 @@ describe('resolveToolAutoApprovalDecision inspect_peer', () => {
 
     it.each([
         'inspect_peer',
-        'mcp__hapi__inspect_peer',
-        'hapi_inspect_peer',
+        'mcp__gotchagent__inspect_peer',
+        'gotchagent_inspect_peer',
         'Inspect Peer Session'
     ])('does not auto-approve %s in read-only mode', (toolName) => {
         expect(resolveToolAutoApprovalDecision('read-only', toolName, 'call-1')).toBeNull()
@@ -113,9 +113,9 @@ describe('resolveToolAutoApprovalDecision inspect_peer', () => {
 describe('resolveToolAutoApprovalDecision list_peers', () => {
     it.each([
         'list_peers',
-        'hapi_list_peers',
+        'gotchagent_list_peers',
         'happy__list_peers',
-        'mcp__hapi__list_peers',
+        'mcp__gotchagent__list_peers',
         'List Peer Sessions'
     ])('auto-approves the exact discovery tool name %s', (toolName) => {
         expect(resolveToolAutoApprovalDecision('default', toolName, 'call-1')).toBe('approved')
@@ -135,18 +135,18 @@ describe('resolveToolAutoApprovalDecision link_pr', () => {
         'link_pr',
         'link pull request',
         'happy__link_pr',
-        'hapi_link_pr',
-        'hapi__link_pr',
-        'mcp__hapi__link_pr',
+        'gotchagent_link_pr',
+        'gotchagent__link_pr',
+        'mcp__gotchagent__link_pr',
         'mcp__happy__link_pr'
-    ])('auto-approves verified HAPI link_pr tool %s only with trusted provenance', (toolName) => {
+    ])('auto-approves verified GotchAgent link_pr tool %s only with trusted provenance', (toolName) => {
         expect(resolveToolAutoApprovalDecision('default', toolName, 'call-1')).toBeNull()
         expect(resolveToolAutoApprovalDecision(
             'default',
             toolName,
             'call-1',
             undefined,
-            { trustedHapiMcp: true }
+            { trustedGotchAgentMcp: true }
         )).toBe('approved')
     })
 
@@ -156,7 +156,7 @@ describe('resolveToolAutoApprovalDecision link_pr', () => {
             'link_pr',
             'call-1',
             undefined,
-            { trustedHapiMcp: false }
+            { trustedGotchAgentMcp: false }
         )).toBeNull()
     })
 
@@ -166,24 +166,24 @@ describe('resolveToolAutoApprovalDecision link_pr', () => {
             'link_pr',
             'call-1',
             undefined,
-            { trustedHapiMcp: false }
+            { trustedGotchAgentMcp: false }
         )).toBeNull()
     })
 
-    it('keeps trusted HAPI link_pr pending in read-only mode', () => {
+    it('keeps trusted GotchAgent link_pr pending in read-only mode', () => {
         expect(resolveToolAutoApprovalDecision(
             'read-only',
             'link_pr',
             'call-1',
             undefined,
-            { trustedHapiMcp: true }
+            { trustedGotchAgentMcp: true }
         )).toBeNull()
         expect(resolveToolAutoApprovalDecision(
             'read-only',
-            'mcp__hapi__link_pr',
+            'mcp__gotchagent__link_pr',
             'call-1',
             undefined,
-            { trustedHapiMcp: true }
+            { trustedGotchAgentMcp: true }
         )).toBeNull()
     })
 
@@ -207,8 +207,8 @@ describe('resolveToolAutoApprovalDecision link_pr', () => {
 describe('resolveToolAutoApprovalDecision session_job', () => {
     it.each([
         'session_job',
-        'hapi_session_job',
-        'mcp__hapi__session_job',
+        'gotchagent_session_job',
+        'mcp__gotchagent__session_job',
         'Session-Attached Job'
     ])('does not name-only auto-approve spoofable job tool %s', (toolName) => {
         // Bridge / --allowedTools own the approve path; global title allowlist must not.

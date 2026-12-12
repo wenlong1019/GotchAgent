@@ -33,7 +33,7 @@ export function normalizeLocaleTag(tag: string | null | undefined): Locale | nul
 
 function readStoredLocale(): Locale | null {
   try {
-    return normalizeLocaleTag(localStorage.getItem('hapi-lang'))
+    return normalizeLocaleTag(localStorage.getItem('gotchagent-lang'))
   } catch {
     return null
   }
@@ -109,7 +109,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((newLocale: Locale) => {
     setLocaleState(newLocale)
-    localStorage.setItem('hapi-lang', newLocale)
+    localStorage.setItem('gotchagent-lang', newLocale)
     document.documentElement.lang = newLocale
   }, [])
 

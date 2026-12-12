@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import { FOLLOW_SESSION_REDIRECTS_HEADER } from '@hapi/protocol'
+import { FOLLOW_SESSION_REDIRECTS_HEADER } from '@gotchagent/protocol'
 import type { Machine, Session, SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'
 

@@ -14,20 +14,20 @@
  * keepalives for the configured window.
  */
 
-import { SESSION_LIFECYCLE_IDLE, SESSION_LIFECYCLE_RUNNING } from '@hapi/protocol'
-import type { Session } from '@hapi/protocol/types'
+import { SESSION_LIFECYCLE_IDLE, SESSION_LIFECYCLE_RUNNING } from '@gotchagent/protocol'
+import type { Session } from '@gotchagent/protocol/types'
 
 /** Keepalive-only for this long ⇒ reconcile `running` → `idle`. */
 export const DEFAULT_SESSION_IDLE_TIMEOUT_MS = 12 * 60 * 60 * 1000
 
 /**
- * `HAPI_SESSION_IDLE_TIMEOUT_MS` window, in ms. `0` disables reconciliation
+ * `GOTCHAGENT_SESSION_IDLE_TIMEOUT_MS` window, in ms. `0` disables reconciliation
  * entirely; an unset or unparseable value falls back to the default.
  */
 export function resolveSessionIdleTimeoutMs(
     env: Record<string, string | undefined> = process.env
 ): number {
-    const raw = env.HAPI_SESSION_IDLE_TIMEOUT_MS
+    const raw = env.GOTCHAGENT_SESSION_IDLE_TIMEOUT_MS
     if (raw === undefined || raw.trim() === '') {
         return DEFAULT_SESSION_IDLE_TIMEOUT_MS
     }

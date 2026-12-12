@@ -1,29 +1,29 @@
 /**
- * Sync Engine for HAPI Telegram Bot (Direct Connect)
+ * Sync Engine for GotchAgent Telegram Bot (Direct Connect)
  *
  * In the direct-connect architecture:
- * - hapi-hub is the hub (Socket.IO + REST)
- * - hapi CLI connects directly to the hub (no relay)
+ * - gotchagent-hub is the hub (Socket.IO + REST)
+ * - gotchagent CLI connects directly to the hub (no relay)
  * - No E2E encryption; data is stored as JSON in SQLite
  */
 
-import { BLOCKED_NOTIFY_STALE_MS, notifyBlockerKey, isBlockedNotifyStatus, type SessionReadStateRequest, isKnownFlavor, matchesClaudeSessionId, isLiveLifecycleState, isSteeringSupportedForSession, hasActiveSteeringTurn, MACHINE_CAPABILITIES, type LocalResumeTarget, type ResumableSession, type SessionEndReason } from '@hapi/protocol'
+import { BLOCKED_NOTIFY_STALE_MS, notifyBlockerKey, isBlockedNotifyStatus, type SessionReadStateRequest, isKnownFlavor, matchesClaudeSessionId, isLiveLifecycleState, isSteeringSupportedForSession, hasActiveSteeringTurn, MACHINE_CAPABILITIES, type LocalResumeTarget, type ResumableSession, type SessionEndReason } from '@gotchagent/protocol'
 import {
     cliBinaryUpdatedOnDisk,
     isMachineCapabilitySkewed,
-} from '@hapi/protocol/runnerCapabilities'
-import type { AbortChunkedUploadResponse, CursorChatStoreStatus, CursorMigrateOutcome, CursorMigrateToAcpRequest, InitChunkedUploadRequest, InitChunkedUploadResponse, MessageContextResponse, MessageDeliveryMode, MessagesResponse, QueuedStateResponse, RewindConversationErrorCode, SlashCommandsResponse, UploadChunkResponse } from '@hapi/protocol/apiTypes'
-import { FORK_PREVIEW_TAIL_ROWS, type ForkBoundary, type ForkBoundaryErrorCode, type ForkPreviewRequest, type ForkPreviewResponse, type ForkPreviewRow } from '@hapi/protocol/forkBoundary'
-import type { UsageQueryAgent, UsageQueryAgentSettings, UsageQueryResult, UsageQuerySettingsResponse, UsageQueryTemplate } from '@hapi/protocol/usageQuery'
-import type { SteerQueuedMessageResponse } from '@hapi/protocol/schemas'
-import type { SessionStopPreparationLease } from '@hapi/protocol/rpcMethods'
-import type { ListLocalSessionsRpcResponse, LocalSessionFlavor } from '@hapi/protocol/localTranscript'
-import type { CopilotReasoningEffortResponse, ImplementCodexPlanResult, KimiReasoningEffortResponse } from '@hapi/protocol/apiTypes'
-import type { AgentFlavor, BackgroundTask, CodexCollaborationMode, CopilotAgentMode, DecryptedMessage, ExternalRef, PermissionMode, Session, SyncEvent } from '@hapi/protocol/types'
-import { hasConversationMessageContent, unwrapRoleWrappedRecordEnvelope } from '@hapi/protocol/messages'
+} from '@gotchagent/protocol/runnerCapabilities'
+import type { AbortChunkedUploadResponse, CursorChatStoreStatus, CursorMigrateOutcome, CursorMigrateToAcpRequest, InitChunkedUploadRequest, InitChunkedUploadResponse, MessageContextResponse, MessageDeliveryMode, MessagesResponse, QueuedStateResponse, RewindConversationErrorCode, SlashCommandsResponse, UploadChunkResponse } from '@gotchagent/protocol/apiTypes'
+import { FORK_PREVIEW_TAIL_ROWS, type ForkBoundary, type ForkBoundaryErrorCode, type ForkPreviewRequest, type ForkPreviewResponse, type ForkPreviewRow } from '@gotchagent/protocol/forkBoundary'
+import type { UsageQueryAgent, UsageQueryAgentSettings, UsageQueryResult, UsageQuerySettingsResponse, UsageQueryTemplate } from '@gotchagent/protocol/usageQuery'
+import type { SteerQueuedMessageResponse } from '@gotchagent/protocol/schemas'
+import type { SessionStopPreparationLease } from '@gotchagent/protocol/rpcMethods'
+import type { ListLocalSessionsRpcResponse, LocalSessionFlavor } from '@gotchagent/protocol/localTranscript'
+import type { CopilotReasoningEffortResponse, ImplementCodexPlanResult, KimiReasoningEffortResponse } from '@gotchagent/protocol/apiTypes'
+import type { AgentFlavor, BackgroundTask, CodexCollaborationMode, CopilotAgentMode, DecryptedMessage, ExternalRef, PermissionMode, Session, SyncEvent } from '@gotchagent/protocol/types'
+import { hasConversationMessageContent, unwrapRoleWrappedRecordEnvelope } from '@gotchagent/protocol/messages'
 import type { Server } from 'socket.io'
 import { createHash, randomUUID } from 'node:crypto'
-import type { BranchConversationRequest, BranchConversationResponse } from '@hapi/protocol/apiTypes'
+import type { BranchConversationRequest, BranchConversationResponse } from '@gotchagent/protocol/apiTypes'
 import { branchSessionId, buildBranchPrompt } from './branchTranscript'
 import type { Store, CancelQueuedMessageResult } from '../store'
 import type { StoredMessage } from '../store/types'
@@ -31,7 +31,7 @@ import type {
     MessageContentSearchMatch,
     SessionMessageContentSearchResult
 } from '../store/messageContentSearch'
-import type { HapiSessionExportResult } from '@hapi/protocol/sessionExport'
+import type { GotchAgentSessionExportResult } from '@gotchagent/protocol/sessionExport'
 import type { RpcRegistry } from '../socket/rpcRegistry'
 import { clearAgentTerminalBuffer } from '../socket/agentTerminalBuffer'
 import type { SSEManager } from '../sse/sseManager'
@@ -95,8 +95,8 @@ import { AutomaticTitleSuggestionService } from './automaticTitleSuggestion'
 import { extractMessageEventType } from '../notifications/eventParsing'
 import { SessionEnumerationCache } from './sessionEnumerationCache'
 import { buildOperatorUnblockEvent, deliveredOperatorReplyAt, extractSessionNotifySignal, messageReceivedAt, notifySignalIdentity, operatorReplyDeliveredAt, ingestNotifySummaryFromMessage, isDeliveredOperatorReply, isOperatorReplyMessage } from './workGraphNotifyIngest'
-import { MetadataSchema, type OpenCodeRewindOperation } from '@hapi/protocol/schemas'
-import type { OpenCodeRewindReport } from '@hapi/protocol/apiTypes'
+import { MetadataSchema, type OpenCodeRewindOperation } from '@gotchagent/protocol/schemas'
+import type { OpenCodeRewindReport } from '@gotchagent/protocol/apiTypes'
 import { extractTodoWriteTodosFromMessageContent } from './todos'
 import {
     readAutoBridgeTransientModelErrorsEnabled,
@@ -129,7 +129,7 @@ const NOTIFY_REWIND_MESSAGE_SCAN = 60
 type PiResumeAttempt = NonNullable<NonNullable<Session['metadata']>['piResumeAttempt']>
 type PtyResumeAttempt = NonNullable<NonNullable<Session['metadata']>['ptyResumeAttempt']>
 
-export type { Session, SyncEvent } from '@hapi/protocol/types'
+export type { Session, SyncEvent } from '@gotchagent/protocol/types'
 export type { Machine } from './machineCache'
 export type { SyncEventListener } from './eventPublisher'
 export type {
@@ -574,7 +574,7 @@ export class SyncEngine {
                     : null
             },
             wake: (sessionId) => this.wakeForReceipt(sessionId),
-            sendMessage: (sessionId, payload) => this.sendMessage(sessionId, { ...payload, sentFrom: 'hapi-system' }),
+            sendMessage: (sessionId, payload) => this.sendMessage(sessionId, { ...payload, sentFrom: 'gotchagent-system' }),
             log: (message, detail) => console.warn(message, detail)
         })
         return this.receiptService
@@ -1230,7 +1230,7 @@ export class SyncEngine {
         // hypothetical, and nothing stops the SAME pattern splitting
         // across two duplicate sessions' independently-synced histories
         // instead of within one. Matching would need a stable cross-copy
-        // identity to be sound, and #1717 (filed as hapi#2577) traced that
+        // identity to be sound, and #1717 (filed as gotchagent#2577) traced that
         // none exists today for any flavor's live-vs-imported pairing —
         // the dominant real scenario this code has to handle.
         //
@@ -1784,7 +1784,7 @@ export class SyncEngine {
         return this.messageService.getQueuedState(sessionId, localIds)
     }
 
-    getSessionExport(sessionId: string, session: Session, options?: { force?: boolean }): HapiSessionExportResult {
+    getSessionExport(sessionId: string, session: Session, options?: { force?: boolean }): GotchAgentSessionExportResult {
         return this.messageService.getSessionExport(sessionId, session, options)
     }
 
@@ -2300,7 +2300,7 @@ export class SyncEngine {
         text: string
         createdAt: number
         updatedAt: number
-        attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+        attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
     }> {
         return this.store.scratchlist.list(sessionId).map((row) => ({
             entryId: row.entryId,
@@ -2338,7 +2338,7 @@ export class SyncEngine {
         text: string
         createdAt: number
         updatedAt: number
-        attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+        attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
     } | null {
         const row = this.store.scratchlist.get(sessionId, entryId)
         if (!row) return null
@@ -2369,7 +2369,7 @@ export class SyncEngine {
         options?: {
             entryId?: string
             createdAt?: number
-            attachments?: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments?: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }
     ): {
         outcome: 'created' | 'duplicate'
@@ -2378,7 +2378,7 @@ export class SyncEngine {
             text: string
             createdAt: number
             updatedAt: number
-            attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }
     } | { outcome: 'session-not-found' } {
         const result = this.store.scratchlist.create(sessionId, text, options)
@@ -2405,14 +2405,14 @@ export class SyncEngine {
         entryId: string,
         patch: {
             text?: string
-            attachments?: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments?: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }
     ): {
         entryId: string
         text: string
         createdAt: number
         updatedAt: number
-        attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+        attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
     } | null {
         const updated = this.store.scratchlist.update(sessionId, entryId, patch)
         if (!updated) return null
@@ -2439,8 +2439,8 @@ export class SyncEngine {
             )
             const orphaned = existing.attachments.filter((att) => !remainingIds.has(att.id))
             if (orphaned.length > 0) {
-                void import('../scratchlistAttachments/storage').then(({ deleteScratchlistAttachmentFiles, getHapiHomeDir }) =>
-                    deleteScratchlistAttachmentFiles(getHapiHomeDir(), orphaned)
+                void import('../scratchlistAttachments/storage').then(({ deleteScratchlistAttachmentFiles, getGotchAgentHomeDir }) =>
+                    deleteScratchlistAttachmentFiles(getGotchAgentHomeDir(), orphaned)
                 )
             }
             this.sessionCache.emitScratchlistChanged(sessionId, Date.now())
@@ -2489,11 +2489,11 @@ export class SyncEngine {
     upsertSessionJob(
         sessionId: string,
         jobKey: string,
-        body: import('@hapi/protocol').AttachedJobUpsert
+        body: import('@gotchagent/protocol').AttachedJobUpsert
     ):
-        | { outcome: 'upserted'; job: import('@hapi/protocol').AttachedJob }
+        | { outcome: 'upserted'; job: import('@gotchagent/protocol').AttachedJob }
         | { outcome: 'session-not-found' }
-        | { outcome: 'run-conflict'; job?: import('@hapi/protocol').AttachedJob } {
+        | { outcome: 'run-conflict'; job?: import('@gotchagent/protocol').AttachedJob } {
         const result = this.store.sessionJobs.upsert(sessionId, jobKey, body)
         if (result.outcome === 'session-not-found') {
             return result
@@ -2515,9 +2515,9 @@ export class SyncEngine {
     patchSessionJob(
         sessionId: string,
         jobKey: string,
-        patch: import('@hapi/protocol').AttachedJobPatch
+        patch: import('@gotchagent/protocol').AttachedJobPatch
     ):
-        | { outcome: 'patched'; job: import('@hapi/protocol').AttachedJob }
+        | { outcome: 'patched'; job: import('@gotchagent/protocol').AttachedJob }
         | { outcome: 'not-found' }
         | { outcome: 'run-mismatch' } {
         const result = this.store.sessionJobs.patch(sessionId, jobKey, patch)
@@ -2812,7 +2812,7 @@ export class SyncEngine {
             // MessageService.sweepImmediateQueuedOnSessionEnd).
             await this.sendMessage(targetId, {
                 text,
-                sentFrom: 'hapi-system',
+                sentFrom: 'gotchagent-system',
                 localId: buildJobWakeLocalId(ownerJobKey, claimId),
             })
             this.store.sessionJobs.markTerminalWakeDelivered(ownerSessionId, ownerJobKey, claimId)
@@ -2872,12 +2872,12 @@ export class SyncEngine {
         filename: string,
         contentBase64: string,
         mimeType: string
-    ): Promise<{ success: true; attachment: import('@hapi/protocol').ScratchlistAttachmentMetadata } | { success: false; error: string; code?: string }> {
+    ): Promise<{ success: true; attachment: import('@gotchagent/protocol').ScratchlistAttachmentMetadata } | { success: false; error: string; code?: string }> {
         const { loadScratchlistAttachmentLimitsFromEnv, isAllowedScratchlistMime } = await import('../config/scratchlistAttachmentLimits')
         const {
             estimateBase64Bytes,
             writeScratchlistAttachmentFile,
-            getHapiHomeDir,
+            getGotchAgentHomeDir,
             sumScratchlistAttachmentBytesOnDisk,
         } = await import('../scratchlistAttachments/storage')
         const { validateScratchlistAttachmentsForWrite } = await import('../scratchlistAttachments/validate')
@@ -2891,10 +2891,10 @@ export class SyncEngine {
             return { success: false, error: 'Mime type not allowed', code: 'scratchlist_attachment_mime' }
         }
 
-        const hapiHome = getHapiHomeDir()
+        const gotchagentHome = getGotchAgentHomeDir()
         const buffer = Buffer.from(contentBase64, 'base64')
         return await this.withScratchlistUploadLock(namespace, sessionId, async () => {
-            const sessionBytes = await sumScratchlistAttachmentBytesOnDisk(hapiHome, namespace, sessionId)
+            const sessionBytes = await sumScratchlistAttachmentBytesOnDisk(gotchagentHome, namespace, sessionId)
             const provisional = {
                 id: 'pending',
                 filename,
@@ -2908,7 +2908,7 @@ export class SyncEngine {
             }
 
             const attachment = await writeScratchlistAttachmentFile(
-                hapiHome,
+                gotchagentHome,
                 namespace,
                 sessionId,
                 filename,
@@ -2922,24 +2922,24 @@ export class SyncEngine {
     async resolveScratchlistAttachmentsForSession(
         sessionId: string,
         namespace: string,
-        claimed: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+        claimed: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
     ): Promise<
-        | { ok: true; attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[] }
+        | { ok: true; attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[] }
         | { ok: false; error: string }
     > {
         const {
             resolveScratchlistAttachmentsForSession: resolveAttachments,
-            getHapiHomeDir,
+            getGotchAgentHomeDir,
         } = await import('../scratchlistAttachments/storage')
-        return resolveAttachments(getHapiHomeDir(), namespace, sessionId, claimed)
+        return resolveAttachments(getGotchAgentHomeDir(), namespace, sessionId, claimed)
     }
 
     async sumScratchlistAttachmentBytesOnDisk(sessionId: string, namespace: string): Promise<number> {
         const {
             sumScratchlistAttachmentBytesOnDisk: sumOnDisk,
-            getHapiHomeDir,
+            getGotchAgentHomeDir,
         } = await import('../scratchlistAttachments/storage')
-        return sumOnDisk(getHapiHomeDir(), namespace, sessionId)
+        return sumOnDisk(getGotchAgentHomeDir(), namespace, sessionId)
     }
 
     async deleteScratchlistAttachmentById(
@@ -2949,16 +2949,16 @@ export class SyncEngine {
     ): Promise<boolean> {
         const {
             deleteScratchlistAttachmentById: deleteById,
-            getHapiHomeDir,
+            getGotchAgentHomeDir,
         } = await import('../scratchlistAttachments/storage')
-        return deleteById(getHapiHomeDir(), namespace, sessionId, attachmentId)
+        return deleteById(getGotchAgentHomeDir(), namespace, sessionId, attachmentId)
     }
 
     async readScratchlistAttachment(
         hubPath: string
     ): Promise<{ buffer: Buffer; mimeType: string; filename: string } | null> {
-        const { readScratchlistAttachmentFile, getHapiHomeDir } = await import('../scratchlistAttachments/storage')
-        const read = await readScratchlistAttachmentFile(getHapiHomeDir(), hubPath)
+        const { readScratchlistAttachmentFile, getGotchAgentHomeDir } = await import('../scratchlistAttachments/storage')
+        const read = await readScratchlistAttachmentFile(getGotchAgentHomeDir(), hubPath)
         if (!read) return null
         return { buffer: read.buffer, mimeType: 'application/octet-stream', filename: 'attachment' }
     }
@@ -2977,8 +2977,8 @@ export class SyncEngine {
 
     /**
      * Manual stop-runner for supervised hosts only (banner Restart).
-     * Detached `hapi runner start` has no supervisor — stop would leave the
-     * host offline. Require `metadata.supervisedRestart` (HAPI_RUNNER_SUPERVISED=1).
+     * Detached `gotchagent runner start` has no supervisor — stop would leave the
+     * host offline. Require `metadata.supervisedRestart` (GOTCHAGENT_RUNNER_SUPERVISED=1).
      */
     async restartMachineRunner(machineId: string, namespace: string): Promise<
         | { type: 'success'; message: string }
@@ -2995,7 +2995,7 @@ export class SyncEngine {
         if (machine.metadata?.supervisedRestart !== true) {
             return {
                 type: 'error',
-                message: 'Restart requires a supervised runner (HAPI_RUNNER_SUPERVISED=1); unsupervised stop would leave the host offline',
+                message: 'Restart requires a supervised runner (GOTCHAGENT_RUNNER_SUPERVISED=1); unsupervised stop would leave the host offline',
                 code: 'restart_unsupported',
             }
         }
@@ -3194,7 +3194,7 @@ export class SyncEngine {
                 path: string
                 previewUrl?: string
             }>
-            sentFrom?: 'telegram-bot' | 'webapp' | 'hapi-system'
+            sentFrom?: 'telegram-bot' | 'webapp' | 'gotchagent-system'
             scheduledAt?: number | null
             deliveryMode?: MessageDeliveryMode | 'default'
         }
@@ -3961,9 +3961,9 @@ export class SyncEngine {
     } {
         const metadata = source.metadata
         // An attached runtime is the desktop's own thread: fork it there,
-        // not through HAPI.
+        // not through GotchAgent.
         if (metadata?.codexRuntime?.kind === 'attached') {
-            throw new Error('Fork external threads in the owning desktop, then use hapi attach')
+            throw new Error('Fork external threads in the owning desktop, then use gotchagent attach')
         }
         if (metadata?.flavor !== 'codex' || !metadata.codexSessionId || !metadata.machineId || !metadata.path) {
             throw new Error('Inactive fork requires a Codex session with native history and a machine binding')
@@ -4416,7 +4416,7 @@ export class SyncEngine {
             )
             childCreated = true
 
-            // Native fork keeps agent context, but the new HAPI row starts empty.
+            // Native fork keeps agent context, but the new GotchAgent row starts empty.
             // Hydrate the transcript prefix so web navigation is not a blank thread.
             this.store.messages.copyMessagesToSession(
                 childId,
@@ -4528,7 +4528,7 @@ export class SyncEngine {
         }
     }
 
-    /** Kill an active fork child (if any) then delete the HAPI row. */
+    /** Kill an active fork child (if any) then delete the GotchAgent row. */
     private async cleanupFailedForkChild(
         childId: string,
         machineId: string,
@@ -5116,7 +5116,7 @@ export class SyncEngine {
             // Missing Runner acknowledgement leaves cleanup unconfirmed.
             let status = await stopRunner(machineId, sessionId)
             // KillSession acknowledges before cleanupAndExit finishes, and socket
-            // loss is not exit proof. When the runner cannot find the HAPI id,
+            // loss is not exit proof. When the runner cannot find the GotchAgent id,
             // confirm the KillSession-reported OS pid + start marker.
             const killPidConfirmable = (
                 typeof killPid === 'number'
@@ -5215,7 +5215,7 @@ export class SyncEngine {
     }
 
     /**
-     * Apply the post-migration metadata flip in hapi.db:
+     * Apply the post-migration metadata flip in gotchagent.db:
      *   - metadata.cursorSessionProtocol = 'acp'
      *   - session.model = lastUsedModel (if provided)
      *
@@ -5224,7 +5224,7 @@ export class SyncEngine {
      * is gone.
      *
      * Used by CursorLegacyMigrator after the on-disk transplant + verify
-     * succeeds. Kept on the engine (not on the migrator) so that all hapi.db
+     * succeeds. Kept on the engine (not on the migrator) so that all gotchagent.db
      * writes funnel through the existing cache-refresh path.
      */
     flipCursorSessionProtocolToAcp(
@@ -5361,12 +5361,12 @@ export class SyncEngine {
                 if (result.result === 'session-active') return { ok: false, reason: 'session_active' as const }
                 return { ok: false, reason: 'version_mismatch_or_missing' as const }
             },
-            // tiann/hapi#872: size sanity check needs to compare HAPI's known
+            // tiann/hapi#872: size sanity check needs to compare GotchAgent's known
             // message history against the candidate legacy store's blob
             // count. The store-handle stays on the engine; we only thread
             // the count through so the migrator stays free of a direct
             // hub.Store dependency.
-            getHapiMessageCount: (sessionId, _namespace) => {
+            getGotchAgentMessageCount: (sessionId, _namespace) => {
                 try {
                     return this.store.messages.countMessages(sessionId)
                 } catch (err) {
@@ -5615,7 +5615,7 @@ export class SyncEngine {
         collaborationMode?: CodexCollaborationMode,
         copilotAgentMode?: CopilotAgentMode,
         startingMode?: 'remote' | 'pty',
-        // Required for fresh machine spawns so the runner stamps the HAPI id on
+        // Required for fresh machine spawns so the runner stamps the GotchAgent id on
         // argv before the first webhook (#1911 Major: unreapable window).
         namespace?: string,
         /** Claude: resume the spawned child truncated to this entry uuid. */
@@ -5624,7 +5624,7 @@ export class SyncEngine {
         groupLeaderId?: string
     ): ReturnType<RpcGateway['spawnSession']> {
         // Fresh machine spawns historically omitted existingSessionId, so
-        // buildCliArgs could not stamp --hapi-session-id / --existing-session-id.
+        // buildCliArgs could not stamp --gotchagent-session-id / --existing-session-id.
         // A runner restart before the first webhook then left no persisted PID
         // map and no argv id — StopSession returned unknown. Preallocate the
         // hub row (same pattern as fork / OpenCode clear) and pass that id.
@@ -5744,7 +5744,7 @@ export class SyncEngine {
     }
 
     /**
-     * Spawn a fresh OpenCode HAPI session from a source that its own CLI has
+     * Spawn a fresh OpenCode GotchAgent session from a source that its own CLI has
      * already archived with the `cleared` lifecycle. Deliberately accepts only
      * that post-cleanup state: a target must never become active while the
      * source still owns an in-flight OpenCode turn or native compaction.
@@ -5911,7 +5911,7 @@ export class SyncEngine {
 
         // Persist the replacement identity *before* asking a runner to create
         // a process. A retry after a lost RPC response therefore uses this same
-        // HAPI id rather than accidentally spawning a second fresh session.
+        // GotchAgent id rather than accidentally spawning a second fresh session.
         let operation = metadata.opencodeClearOperation
         if (!operation) {
             operation = {
@@ -5979,7 +5979,7 @@ export class SyncEngine {
         }
 
         // Do not supply a native OpenCode resume id. existingSessionId is only
-        // the preallocated HAPI row; OpenCode starts a brand-new native thread.
+        // the preallocated GotchAgent row; OpenCode starts a brand-new native thread.
         const spawned = await this.spawnSession(
             metadata.machineId,
             metadata.path,
@@ -6214,7 +6214,7 @@ export class SyncEngine {
         const session = access.session
         const metadata = session.metadata
         if (metadata?.codexRuntime?.kind === 'attached') {
-            return { type: 'error', message: 'Open this Codex session on the owning desktop to sync it, or use hapi attach for a manual bridge. HAPI cannot cold-resume it.', code: 'resume_unavailable' }
+            return { type: 'error', message: 'Open this Codex session on the owning desktop to sync it, or use gotchagent attach for a manual bridge. GotchAgent cannot cold-resume it.', code: 'resume_unavailable' }
         }
         if (!metadata || typeof metadata.path !== 'string' || metadata.path.length === 0) {
             return { type: 'error', message: 'Session metadata missing path', code: 'resume_unavailable' }
@@ -6285,8 +6285,8 @@ export class SyncEngine {
     }
 
     /**
-     * Intentional terminal revive of an inactive session (`hapi resume`,
-     * `hapi claude --resume`): clear a hub-authored archive before the CLI
+     * Intentional terminal revive of an inactive session (`gotchagent resume`,
+     * `gotchagent claude --resume`): clear a hub-authored archive before the CLI
      * reopens the row with `--existing-session-id`, the same way hub reopen
      * does before spawning. The #1911 guard still rejects CLI metadata writes
      * that try to un-archive on their own.
@@ -6310,10 +6310,10 @@ export class SyncEngine {
     }
 
     /**
-     * Find the HAPI session that owns a native Claude session id (current or
-     * rotated-away), so a terminal `hapi claude --resume <id>` reopens that
-     * session instead of minting a duplicate HAPI id. `target: null` means no
-     * HAPI session owns the id yet.
+     * Find the GotchAgent session that owns a native Claude session id (current or
+     * rotated-away), so a terminal `gotchagent claude --resume <id>` reopens that
+     * session instead of minting a duplicate GotchAgent id. `target: null` means no
+     * GotchAgent session owns the id yet.
      */
     resolveLocalResumeTargetByAgentSessionId(
         agentSessionId: string,
@@ -6366,7 +6366,7 @@ export class SyncEngine {
      * Cursor session AND the env flag is on, attempts a transplant migration
      * synchronously before the caller spawns the runner.
      *
-     * The migrator's verify probe runs in an isolated HAPI_HOME (see
+     * The migrator's verify probe runs in an isolated GOTCHAGENT_HOME (see
      * verifyInTempHome), so this method is safe to call even when other ACP
      * transports are alive on the host: per tiann/hapi#832, two `agent acp`
      * processes coexist on the same host without conflict, and swear01's
@@ -6380,7 +6380,7 @@ export class SyncEngine {
      */
     private async maybeAutoMigrateLegacyCursorSession(session: Session, namespace: string): Promise<Session> {
         const md = session.metadata
-        const flagRaw = process.env.HAPI_CURSOR_LEGACY_AUTO_MIGRATE?.trim().toLowerCase() ?? ''
+        const flagRaw = process.env.GOTCHAGENT_CURSOR_LEGACY_AUTO_MIGRATE?.trim().toLowerCase() ?? ''
         console.info('[auto-migrate] considering', {
             sessionId: session.id,
             flavor: md?.flavor ?? null,
@@ -7871,14 +7871,22 @@ export class SyncEngine {
         return await this.rpcGateway.getAgentAvailability(machineId)
     }
 
-    async paneFleet(agent: import('@hapi/protocol/paneFleet').FleetAgent, initialId: string, intent: import('@hapi/protocol/paneFleet').FleetAction) {
+    fleetReady(machineId: string) {
+        return this.getMachine(machineId)?.active && this.rpcGateway.fleetReady(machineId)
+    }
+
+    async fleetProfiles(machineId: string, directory?: string) {
+        return this.rpcGateway.fleet(machineId, { kind: 'profiles', directory })
+    }
+
+    async fleet(agent: import('@gotchagent/protocol/fleet').FleetAgent, initialId: string, intent: import('@gotchagent/protocol/fleet').FleetAction) {
         if (intent.action === 'open' && !this.getSession(initialId)) {
             this.sessionCache.getOrCreateSession(`machine-spawn:${initialId}`, {
                 path: agent.cwd, flavor: 'codex', machineId: agent.machineId, startedBy: 'runner',
                 host: this.getMachine(agent.machineId)?.metadata?.host ?? 'unknown'
             }, null, agent.namespace, agent.model, undefined, undefined, initialId)
         }
-        return this.rpcGateway.paneFleet(agent.machineId, { agent, initialId, intent })
+        return this.rpcGateway.fleet(agent.machineId, { agent, initialId, intent })
     }
 
     async getUsageQuerySettings(machineId: string, agent: UsageQueryAgent): Promise<UsageQuerySettingsResponse> {

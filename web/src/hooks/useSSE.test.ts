@@ -237,7 +237,7 @@ function makeSummary(overrides: Partial<SessionSummary> = {}): SessionSummary {
     } as SessionSummary
 }
 
-describe('isNewerVersionedPatch (PR #897 review, HAPI Bot 2026-06-16 Major)', () => {
+describe('isNewerVersionedPatch (PR #897 review, GotchAgent Bot 2026-06-16 Major)', () => {
     // Pin the version-monotonicity contract for structured metadata /
     // agentState patches. Without this gate, an SSE reconnect that replays
     // a buffered older patch after a fresh REST refetch would regress the

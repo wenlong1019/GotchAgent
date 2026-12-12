@@ -4,7 +4,7 @@ import { AgentSessionBase } from '@/agent/sessionBase'
 import type { Metadata, SessionModelReasoningEffort, SessionPermissionMode } from '@/api/types'
 import type { DshMode } from './types'
 
-/** Remote-only HAPI session wrapper for the DSH ACP server. */
+/** Remote-only GotchAgent session wrapper for the DSH ACP server. */
 export class DshSession extends AgentSessionBase<DshMode> {
     readonly startedBy: 'runner' | 'terminal'
 
@@ -40,7 +40,7 @@ export class DshSession extends AgentSessionBase<DshMode> {
             sessionLabel: 'DshSession',
             sessionIdLabel: 'DeepSeek Harness ACP',
             // Current DSH ACP profiles persist sessions and resume them through
-            // `session/resume`. Keep the native id separate from the HAPI row id.
+            // `session/resume`. Keep the native id separate from the GotchAgent row id.
             applySessionIdToMetadata: (metadata, sessionId) => {
                 const next: Metadata = { ...metadata, dshSessionId: sessionId }
                 // Only an ACP-confirmed id bound to this launch and machine may

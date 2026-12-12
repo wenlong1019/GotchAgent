@@ -7,7 +7,7 @@ import type {
     AgentQuotaAccount,
     AgentQuotaBucket,
     AgentQuotasResponse
-} from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol/apiTypes'
 import { buildAgyAcpEnv } from '@/agy/utils/agyAcpBackend'
 import { getDefaultClaudeCodePath } from '@/claude/sdk/utils'
 import { CodexAppServerClient } from '@/codex/codexAppServerClient'
@@ -17,7 +17,7 @@ import type {
     CodexRateLimitEntry,
     CodexRateLimitWindow
 } from '@/codex/appServerTypes'
-import { resolveHapiHomeDir } from '@/configuration'
+import { resolveGotchAgentHomeDir } from '@/configuration'
 import { hasAgyAuthRequiredOutput, hasAgyModelListing } from '@/modules/common/agyModels'
 import { withBunRuntimeEnv } from '@/utils/bunRuntime'
 import { killProcessByChildProcess } from '@/utils/process'
@@ -36,9 +36,9 @@ const AGY_PROBE_TIMEOUT_MS = 10_000
 const AGY_PROBE_BUDGET_MS = 20_000 - 3_000
 const AGY_ERROR_CACHE_TTL_MS = 60_000
 const CLAUDE_PROBE_TIMEOUT_MS = DEFAULT_PROVIDER_PROBE_TIMEOUT_MS
-const CLAUDE_INIT_REQ_ID = 'hapi-claude-quota-init'
-const CLAUDE_STATUS_REQ_ID = 'hapi-claude-quota-status'
-const CLAUDE_USAGE_REQ_ID = 'hapi-claude-quota-usage'
+const CLAUDE_INIT_REQ_ID = 'gotchagent-claude-quota-init'
+const CLAUDE_STATUS_REQ_ID = 'gotchagent-claude-quota-status'
+const CLAUDE_USAGE_REQ_ID = 'gotchagent-claude-quota-usage'
 // Plan windows read from the CLI `get_usage` control request, in display order.
 const CLAUDE_USAGE_WINDOW_KEYS = ['five_hour', 'seven_day'] as const
 
@@ -186,7 +186,7 @@ export function extractCodexQuotaBuckets(response: AccountRateLimitsReadResponse
     return buckets
 }
 
-// Live in-memory observations + cross-process per-observation atomic files under HAPI_HOME/agent-quotas-live
+// Live in-memory observations + cross-process per-observation atomic files under GOTCHAGENT_HOME/agent-quotas-live
 type LiveClaudeBucketRecord = AgentQuotaBucket & {
     updatedAt: number
     accountKey: string
@@ -218,10 +218,10 @@ function sanitizeKeySegment(value: string): string {
 }
 
 function resolveLiveQuotaStateDir(env: NodeJS.ProcessEnv = process.env): string | null {
-    if (env.VITEST === 'true' && !env.HAPI_HOME) {
+    if (env.VITEST === 'true' && !env.GOTCHAGENT_HOME) {
         return null
     }
-    return join(resolveHapiHomeDir(env), 'agent-quotas-live')
+    return join(resolveGotchAgentHomeDir(env), 'agent-quotas-live')
 }
 
 function writeAtomicJsonFile(filePath: string, payload: unknown): void {
@@ -538,7 +538,7 @@ export async function probeCodexQuota(
                 await client.connect()
                 await client.initialize({
                     clientInfo: {
-                        name: 'hapi-codex-quota',
+                        name: 'gotchagent-codex-quota',
                         version: '1.0.0'
                     },
                     capabilities: {

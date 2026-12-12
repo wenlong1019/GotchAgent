@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { Store } from '.'
 
 it('backfills null session_job run_id when upgrading a v36 database', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'hapi-job-runid-v37-migration-'))
+    const dir = mkdtempSync(join(tmpdir(), 'gotchagent-job-runid-v37-migration-'))
     const log = spyOn(console, 'log').mockImplementation(() => {})
     try {
         const path = join(dir, 'hub.db')

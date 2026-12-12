@@ -1,3 +1,9 @@
+GotchAgent CLI
+Modified in 2026 by the GotchAgent contributors.
+Source: https://github.com/wenlong1019/GotchAgent
+Derived from HAPI (https://github.com/tiann/hapi, revision bea661ca).
+The original notices follow.
+
 hapi CLI
 Copyright (c) 2024-2025 weishu
 

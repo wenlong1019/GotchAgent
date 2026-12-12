@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { getPermissionModesForFlavor } from '@hapi/protocol/modes'
+import { getPermissionModesForFlavor } from '@gotchagent/protocol/modes'
 import {
     getBuiltinSlashCommands,
     mergeSlashCommands
 } from './codexSlashCommands'
 
 describe('getBuiltinSlashCommands', () => {
-    it('exposes HAPI-supported codex built-ins in remote web mode', () => {
+    it('exposes GOTCHAGENT-supported codex built-ins in remote web mode', () => {
         expect(getBuiltinSlashCommands('codex').map((command) => command.name)).toEqual(expect.arrayContaining([
             'clear',
             'compact',

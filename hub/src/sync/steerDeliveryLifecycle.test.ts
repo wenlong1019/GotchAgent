@@ -2,7 +2,7 @@ import { describe, expect, it, spyOn } from 'bun:test'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { SyncEvent } from '@hapi/protocol/types'
+import type { SyncEvent } from '@gotchagent/protocol/types'
 import { Store } from '../store'
 import { RpcRegistry } from '../socket/rpcRegistry'
 import { SyncEngine } from './syncEngine'
@@ -43,7 +43,7 @@ describe.each(['opencode', 'claude'] as const)('%s pending delivery ownership', 
     })
 
     it('turns abandoned dispatches unknown when a replacement worker identifies itself after hub restart', () => {
-        const path = join(mkdtempSync(join(tmpdir(), 'hapi-steer-restart-')), 'hapi.db')
+        const path = join(mkdtempSync(join(tmpdir(), 'gotchagent-steer-restart-')), 'gotchagent.db')
         const { store, engine, session } = createEngine(new Store(path), flavor)
         const id = session.id
         engine.stop(); store.close()
@@ -70,13 +70,13 @@ describe.each(['opencode', 'claude'] as const)('%s pending delivery ownership', 
 
     it('keeps pending delivery during a live reconnect but resolves an expired owner to unknown', () => {
         const prevEnv = {
-            HAPI_TITLE_PROVIDER_BASE_URL: process.env.HAPI_TITLE_PROVIDER_BASE_URL,
-            HAPI_TITLE_PROVIDER_API_KEY: process.env.HAPI_TITLE_PROVIDER_API_KEY,
-            HAPI_TITLE_PROVIDER_MODEL: process.env.HAPI_TITLE_PROVIDER_MODEL,
+            GOTCHAGENT_TITLE_PROVIDER_BASE_URL: process.env.GOTCHAGENT_TITLE_PROVIDER_BASE_URL,
+            GOTCHAGENT_TITLE_PROVIDER_API_KEY: process.env.GOTCHAGENT_TITLE_PROVIDER_API_KEY,
+            GOTCHAGENT_TITLE_PROVIDER_MODEL: process.env.GOTCHAGENT_TITLE_PROVIDER_MODEL,
         }
-        process.env.HAPI_TITLE_PROVIDER_BASE_URL = 'http://127.0.0.1:1'
-        process.env.HAPI_TITLE_PROVIDER_API_KEY = 'test-key'
-        process.env.HAPI_TITLE_PROVIDER_MODEL = 'test-model'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_BASE_URL = 'http://127.0.0.1:1'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_API_KEY = 'test-key'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_MODEL = 'test-model'
         const { store, engine, session } = createEngine(new Store(':memory:'), flavor)
         const clock = spyOn(Date, 'now')
         try {

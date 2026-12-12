@@ -19,9 +19,9 @@ const OLD_SETTINGS_FIELDS = ['webappHost', 'webappPort', 'webappUrl'] as const
  */
 const PUSH_SETTING_KEYS = [
     ['fcmServiceAccountPath', 'FCM_SERVICE_ACCOUNT_PATH'],
-    ['androidPushMode', 'HAPI_ANDROID_PUSH'],
-    ['iosPushMode', 'HAPI_IOS_PUSH'],
-    ['iosPushRelayUrl', 'HAPI_PUSH_RELAY_URL'],
+    ['androidPushMode', 'GOTCHAGENT_ANDROID_PUSH'],
+    ['iosPushMode', 'GOTCHAGENT_IOS_PUSH'],
+    ['iosPushRelayUrl', 'GOTCHAGENT_PUSH_RELAY_URL'],
     ['apnsKeyP8Path', 'APNS_KEY_P8_PATH'],
     ['apnsKeyId', 'APNS_KEY_ID'],
     ['apnsTeamId', 'APNS_TEAM_ID'],
@@ -222,8 +222,8 @@ export async function loadServerSettings(dataDir: string): Promise<ServerSetting
 
         // listenHost: env > file > default
         let listenHost = '127.0.0.1'
-        if (process.env.HAPI_LISTEN_HOST) {
-            listenHost = process.env.HAPI_LISTEN_HOST
+        if (process.env.GOTCHAGENT_LISTEN_HOST) {
+            listenHost = process.env.GOTCHAGENT_LISTEN_HOST
             sources.listenHost = 'env'
             if (settings.listenHost === undefined) {
                 settings.listenHost = listenHost
@@ -236,10 +236,10 @@ export async function loadServerSettings(dataDir: string): Promise<ServerSetting
 
         // listenPort: env > file > default
         let listenPort = 3006
-        if (process.env.HAPI_LISTEN_PORT) {
-            const parsed = parseInt(process.env.HAPI_LISTEN_PORT, 10)
+        if (process.env.GOTCHAGENT_LISTEN_PORT) {
+            const parsed = parseInt(process.env.GOTCHAGENT_LISTEN_PORT, 10)
             if (!Number.isFinite(parsed) || parsed <= 0) {
-                throw new Error('HAPI_LISTEN_PORT must be a valid port number')
+                throw new Error('GOTCHAGENT_LISTEN_PORT must be a valid port number')
             }
             listenPort = parsed
             sources.listenPort = 'env'
@@ -254,8 +254,8 @@ export async function loadServerSettings(dataDir: string): Promise<ServerSetting
 
         // publicUrl: env > file > default
         let publicUrl = `http://localhost:${listenPort}`
-        if (process.env.HAPI_PUBLIC_URL) {
-            publicUrl = process.env.HAPI_PUBLIC_URL
+        if (process.env.GOTCHAGENT_PUBLIC_URL) {
+            publicUrl = process.env.GOTCHAGENT_PUBLIC_URL
             sources.publicUrl = 'env'
             if (settings.publicUrl === undefined) {
                 settings.publicUrl = publicUrl
@@ -284,8 +284,8 @@ export async function loadServerSettings(dataDir: string): Promise<ServerSetting
 
         // githubPrAwareness: env > file > false (opt-in). tiann/hapi#1162.
         let githubPrAwareness = false
-        if (process.env.HAPI_GITHUB_PR_AWARENESS !== undefined) {
-            const raw = process.env.HAPI_GITHUB_PR_AWARENESS.trim().toLowerCase()
+        if (process.env.GOTCHAGENT_GITHUB_PR_AWARENESS !== undefined) {
+            const raw = process.env.GOTCHAGENT_GITHUB_PR_AWARENESS.trim().toLowerCase()
             githubPrAwareness = raw === '1' || raw === 'true' || raw === 'yes'
             sources.githubPrAwareness = 'env'
             if (settings.githubPrAwareness === undefined) {

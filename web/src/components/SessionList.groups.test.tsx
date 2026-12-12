@@ -184,7 +184,7 @@ describe('SessionList session groups', () => {
     })
 
     it('keeps a quiet leader in the folder preview while a member waits on the operator, and surfaces the member in Blocked (#2730)', () => {
-        localStorage.setItem('hapi-session-preview-limit', '1')
+        localStorage.setItem('gotchagent-session-preview-limit', '1')
         const waiting = { active: true, pendingRequestsCount: 1, pendingRequestKinds: ['permission' as const] }
         renderList([
             makeSession({ id: 'newer', active: true, updatedAt: 900, metadata: { path: PROJECT_PATH, name: 'Newer row', flavor: 'claude' } }),
@@ -532,7 +532,7 @@ describe('SessionList dissolve group', () => {
     })
 
     it('retries an unconfirmed member archive after a reload', async () => {
-        localStorage.setItem('hapi.dissolve-unconfirmed.v1:test', JSON.stringify({ leader: ['member-a'] }))
+        localStorage.setItem('gotchagent.dissolve-unconfirmed.v1:test', JSON.stringify({ leader: ['member-a'] }))
         const attempted: string[] = []
         const [leader, memberA, memberB] = groupSessions()
         renderWithApi([leader!, archived(memberA!), archived(memberB!)], async (id) => { attempted.push(id) })
@@ -540,7 +540,7 @@ describe('SessionList dissolve group', () => {
         await confirmDissolve()
 
         expect(attempted).toEqual(['member-a', 'leader'])
-        expect(localStorage.getItem('hapi.dissolve-unconfirmed.v1:test')).toBe('{}')
+        expect(localStorage.getItem('gotchagent.dissolve-unconfirmed.v1:test')).toBe('{}')
     })
 
     it('keeps a retry for a leader whose archive was not confirmed', async () => {
@@ -549,7 +549,7 @@ describe('SessionList dissolve group', () => {
             if (id === 'leader') throw new Error('cleanup not confirmed')
         })
         await confirmDissolve()
-        expect(JSON.parse(localStorage.getItem('hapi.dissolve-unconfirmed.v1:test')!)).toEqual({ leader: ['leader'] })
+        expect(JSON.parse(localStorage.getItem('gotchagent.dissolve-unconfirmed.v1:test')!)).toEqual({ leader: ['leader'] })
 
         // The whole group now reads as archived, yet the leader is still owed a retry.
         view.unmount()

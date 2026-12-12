@@ -8,7 +8,7 @@ import {
     type PrChipDisplayProfile,
     type PrChipTone,
     type ResolvedPrChipDisplay
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { cn } from '@/lib/utils'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { useTranslation } from '@/lib/use-translation'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { DEFAULT_PR_CHIP_DISPLAY } from '@hapi/protocol'
+import { DEFAULT_PR_CHIP_DISPLAY } from '@gotchagent/protocol'
 import { Hono } from 'hono'
 import type { WebAppEnv } from '../middleware/auth'
 import { createFeaturesRoutes, type FeaturesRouteDeps } from './features'

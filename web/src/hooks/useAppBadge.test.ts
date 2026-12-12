@@ -40,7 +40,7 @@ function createSession(
 }
 
 /** A duplicate/reconnect artifact with no real content — excluded from the sidebar's
- *  "Unread" filter and "mark all read" via shouldShowSessionInSidebar (hapi#1845). */
+ *  "Unread" filter and "mark all read" via shouldShowSessionInSidebar (gotchagent#1845). */
 function createStubSession(id: string, updatedAt: number): SessionSummary {
     return { ...createSession(id, updatedAt), hasConversationContent: false }
 }
@@ -112,7 +112,7 @@ describe('useAppBadge', () => {
 
         renderHook(() => useAppBadge({
             enabled: true,
-            scope: 'https://hapi.test',
+            scope: 'https://gotchagent.test',
             sessions: [createSession('session-a', 11), createSession('session-b', 20)],
             isLoading: false,
             hasError: false,
@@ -129,7 +129,7 @@ describe('useAppBadge', () => {
 
         renderHook(() => useAppBadge({
             enabled: true,
-            scope: 'https://hapi.test',
+            scope: 'https://gotchagent.test',
             sessions: [createSession('session-a', 11)],
             isLoading: false,
             hasError: false,
@@ -146,7 +146,7 @@ describe('useAppBadge', () => {
 
         renderHook(() => useAppBadge({
             enabled: true,
-            scope: 'https://hapi.test',
+            scope: 'https://gotchagent.test',
             sessions: [createSession('session-a', 11)],
             isLoading: false,
             hasError: false,
@@ -164,7 +164,7 @@ describe('useAppBadge', () => {
         const { rerender } = renderHook(
             (options: { enabled: boolean }) => useAppBadge({
                 enabled: options.enabled,
-                scope: 'https://hapi.test',
+                scope: 'https://gotchagent.test',
                 sessions: [createSession('session-a', 11)],
                 isLoading: false,
                 hasError: false,
@@ -185,7 +185,7 @@ describe('useAppBadge', () => {
         const { rerender } = renderHook(
             (sessions: SessionSummary[]) => useAppBadge({
                 enabled: true,
-                scope: 'https://hapi.test',
+                scope: 'https://gotchagent.test',
                 sessions,
                 isLoading: false,
                 hasError: false,
@@ -199,14 +199,14 @@ describe('useAppBadge', () => {
         expect(setAppBadge).toHaveBeenCalledTimes(1)
     })
 
-    it('does not count an empty stub session the sidebar filters out of "Unread"/"mark all read" (hapi#1845)', async () => {
+    it('does not count an empty stub session the sidebar filters out of "Unread"/"mark all read" (gotchagent#1845)', async () => {
         setDisplayMode(true)
         const { setAppBadge, clearAppBadge } = setAppBadgeNavigator()
         markSessionSeen('stub-session', 10)
 
         renderHook(() => useAppBadge({
             enabled: true,
-            scope: 'https://hapi.test',
+            scope: 'https://gotchagent.test',
             sessions: [createStubSession('stub-session', 11)],
             isLoading: false,
             hasError: false,
@@ -222,7 +222,7 @@ describe('useAppBadge', () => {
 
         renderHook(() => useAppBadge({
             enabled: true,
-            scope: 'https://hapi.test',
+            scope: 'https://gotchagent.test',
             sessions: [createSession('session-a', 11)],
             isLoading: false,
             hasError: false,

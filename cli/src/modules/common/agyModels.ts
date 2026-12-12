@@ -1,8 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { getAgentLaunchCommand } from '@/agent/agentLaunchCommand'
 import { windowsSystemTool } from '@/utils/windowsSystemTools'
-import { AGY_MODEL_LABELS, AGY_MODEL_PRESETS } from '@hapi/protocol'
-import type { AgyModelsResponse } from '@hapi/protocol/apiTypes'
+import { AGY_MODEL_LABELS, AGY_MODEL_PRESETS } from '@gotchagent/protocol'
+import type { AgyModelsResponse } from '@gotchagent/protocol/apiTypes'
 
 export type ListAgyModelsResponse = AgyModelsResponse
 

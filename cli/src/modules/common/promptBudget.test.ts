@@ -10,8 +10,8 @@ vi.mock('@/claude/utils/claudeSettings', () => ({ shouldIncludeCoAuthoredBy: () 
 const MAX_PROMPT_CHARS = 650
 
 async function loadPrompts(peerToolsDisabled: boolean): Promise<Record<string, string>> {
-    vi.stubEnv('HAPI_DISABLE_PEER_TOOLS', peerToolsDisabled ? '1' : '')
-    vi.stubEnv('HAPI_SESSION_SUMMARY_CONTRACT', 'off')
+    vi.stubEnv('GOTCHAGENT_DISABLE_PEER_TOOLS', peerToolsDisabled ? '1' : '')
+    vi.stubEnv('GOTCHAGENT_SESSION_SUMMARY_CONTRACT', 'off')
     vi.resetModules()
     const [claude, codex, opencode, grok] = await Promise.all([
         import('@/claude/utils/systemPrompt'),
@@ -28,7 +28,7 @@ async function loadPrompts(peerToolsDisabled: boolean): Promise<Record<string, s
     }
 }
 
-describe('default HAPI prompt budget', () => {
+describe('default GotchAgent prompt budget', () => {
     afterEach(() => {
         vi.unstubAllEnvs()
         vi.resetModules()
@@ -39,7 +39,7 @@ describe('default HAPI prompt budget', () => {
             expect(prompt.length, `${flavor} prompt is ${prompt.length} chars`).toBeLessThanOrEqual(MAX_PROMPT_CHARS)
             // A budget alone would also pass on an empty prompt.
             expect(prompt).toContain('change_title')
-            expect(prompt).toContain('hapi job run')
+            expect(prompt).toContain('gotchagent job run')
         }
     })
 })

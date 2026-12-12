@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentBackend, PermissionRequest } from '@/agent/types'
 import type { ApiSessionClient } from '@/api/apiSession'
-import type { PermissionMode } from '@hapi/protocol/types'
+import type { PermissionMode } from '@gotchagent/protocol/types'
 import { AcpPermissionHandler } from './AcpPermissionHandler'
 
 function setup(mode: PermissionMode, options?: ConstructorParameters<typeof AcpPermissionHandler>[3]) {

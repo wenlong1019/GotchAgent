@@ -31,8 +31,8 @@ export async function run(name: string, binary?: string) {
         hubScript: (ScriptStep & { until?: Fence | Fence[]; release?: { after: Fence; marker: string }[]
             settledAlive?: Record<string, unknown>; expectAck?: unknown })[] } =
         JSON.parse(readFileSync(join(directory, 'scenario.json'), 'utf8'))
-    const out = mkdtempSync(join(tmpdir(), 'hapi-parity-'))
-    const home = join(out, 'hapi')
+    const out = mkdtempSync(join(tmpdir(), 'gotchagent-parity-'))
+    const home = join(out, 'gotchagent')
     mkdirSync(home)
     const cwd = join(out, 'project')
     mkdirSync(cwd)
@@ -43,13 +43,13 @@ export async function run(name: string, binary?: string) {
     const apiUrl = 'http://127.0.0.1:' + hub.port
     const machineId = 'parity-machine'
     const token = 'parity-token'
-    const bun = process.env.HAPI_BUN_EXEC || 'bun'
+    const bun = process.env.GOTCHAGENT_BUN_EXEC || 'bun'
     const env = {
-        ...scenario.env, PATH: process.env.PATH, HOME: out, TMPDIR: out, HAPI_API_URL: apiUrl, HAPI_HOME: home,
-        HAPI_RUNNER_HTTP_TIMEOUT: String(scenario.timeoutMs),
-        CLI_API_TOKEN: token, HAPI_HOSTNAME: 'parity', HAPI_CLAUDE_PATH: join(parity, 'fakes/fake-claude.ts'),
+        ...scenario.env, PATH: process.env.PATH, HOME: out, TMPDIR: out, GOTCHAGENT_API_URL: apiUrl, GOTCHAGENT_HOME: home,
+        GOTCHAGENT_RUNNER_HTTP_TIMEOUT: String(scenario.timeoutMs),
+        CLI_API_TOKEN: token, GOTCHAGENT_HOSTNAME: 'parity', GOTCHAGENT_CLAUDE_PATH: join(parity, 'fakes/fake-claude.ts'),
         PARITY_AGENT_SCRIPT: join(directory, scenario.agentScript), PARITY_OUT: out, TZ: 'UTC', LC_ALL: 'C',
-        HAPI_CLI_EXECUTABLE: join(cli, 'bin/hapi.cjs')
+        GOTCHAGENT_CLI_EXECUTABLE: join(cli, 'bin/gotchagent.cjs')
     }
     writeFileSync(join(home, 'settings.json'), JSON.stringify({ machineId }))
     const runner = spawn(bun, [join(parity, 'fakes/runner.ts'), 'runner', 'start-sync'], { env, cwd, stdio: ['pipe', 'pipe', 'inherit'] })
@@ -132,7 +132,7 @@ export async function run(name: string, binary?: string) {
         writeFileSync(join(out, 'catalog-ready'), '')
         await wait('catalog acknowledgement', () => reached(hub.rows,
             { event: 'update-metadata', contains: '"slashCommands"', result: 'success' }))
-        const endpoint = new URL((hub.session.metadata as unknown as { hapiMcpUrl: string }).hapiMcpUrl)
+        const endpoint = new URL((hub.session.metadata as unknown as { gotchagentMcpUrl: string }).gotchagentMcpUrl)
         assert.equal(endpoint.hostname, '127.0.0.1')
         const mcpPort = Number(endpoint.port)
         const probe = connect(mcpPort, '127.0.0.1')

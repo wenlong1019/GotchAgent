@@ -1,11 +1,11 @@
 import * as shutdown from '@/modules/common/remote/settleAcpLauncherShutdown'
-import { buildHapiMcpBridge } from '@/codex/utils/buildHapiMcpBridge'
+import { buildGotchAgentMcpBridge } from '@/codex/utils/buildGotchAgentMcpBridge'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGrokBackend } from './utils/grokBackend'
 import { expectAcpKill } from '@/test/expectAcpKill'
 import { MessageQueue2 } from '@/utils/MessageQueue2'
 import type { GrokMode } from './types'
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods'
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods'
 
 const harness = vi.hoisted(() => ({
     setModels: [] as Array<{ sessionId: string; modelId: string; flavor?: string }>,
@@ -88,8 +88,8 @@ vi.mock('./utils/grokBackend', () => ({
     )
 }))
 
-vi.mock('@/codex/utils/buildHapiMcpBridge', () => ({
-    buildHapiMcpBridge: vi.fn(async () => ({ server: { stop: () => {} }, mcpServers: {} }))
+vi.mock('@/codex/utils/buildGotchAgentMcpBridge', () => ({
+    buildGotchAgentMcpBridge: vi.fn(async () => ({ server: { stop: () => {} }, mcpServers: {} }))
 }))
 vi.mock('./utils/permissionHandler', () => ({
     GrokPermissionHandler: class { async cancelAll(): Promise<void> {} }
@@ -192,8 +192,8 @@ describe('grokRemoteLauncher runtime config', () => {
 
     it('does not start the backend after a kill during bridge setup', async () => {
         const { session } = createSession(true)
-        const bridge = Promise.withResolvers<Awaited<ReturnType<typeof buildHapiMcpBridge>>>()
-        vi.mocked(buildHapiMcpBridge).mockReturnValueOnce(bridge.promise)
+        const bridge = Promise.withResolvers<Awaited<ReturnType<typeof buildGotchAgentMcpBridge>>>()
+        vi.mocked(buildGotchAgentMcpBridge).mockReturnValueOnce(bridge.promise)
         const before = vi.mocked(createGrokBackend).mock.calls.length
         const running = grokRemoteLauncher(session as never, {})
         const stop = vi.fn()
@@ -325,10 +325,10 @@ describe('grokRemoteLauncher runtime config', () => {
             message: expect.stringContaining('402 Payment Required')
         }))
         expect(JSON.stringify(harness.prompts[0])).toContain('/always-approve off')
-        expect(JSON.stringify(harness.prompts[1])).toContain('hapi_change_title')
+        expect(JSON.stringify(harness.prompts[1])).toContain('gotchagent_change_title')
         expect(JSON.stringify(harness.prompts[1])).toContain('$name')
         expect(JSON.stringify(harness.prompts[1])).toContain('skill_lookup')
-        expect(JSON.stringify(harness.prompts[2])).not.toContain('hapi_change_title')
+        expect(JSON.stringify(harness.prompts[2])).not.toContain('gotchagent_change_title')
         expect(JSON.stringify(harness.prompts[2])).not.toContain('skill_lookup')
         expect(await rpcHandlers.get('listGrokModels')?.()).toMatchObject({ success: true, currentModelId: 'grok-a' })
         expect(await rpcHandlers.get('listGrokReasoningEffortOptions')?.()).toMatchObject({ success: true, currentValue: 'low' })
@@ -504,7 +504,7 @@ describe('grokRemoteLauncher runtime config', () => {
             summary: 'Native Grok title',
             leafUuid: expect.any(String)
         })
-        expect(JSON.stringify(harness.prompts[1])).toContain('hapi_change_title')
+        expect(JSON.stringify(harness.prompts[1])).toContain('gotchagent_change_title')
     })
 
     it('rolls Auto back to Default when Grok does not advertise the feature', async () => {

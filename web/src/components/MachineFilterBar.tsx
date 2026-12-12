@@ -140,13 +140,15 @@ export function MachineSummaryRow(props: { machine: MachineFilterItem }) {
 
     const content = (
         <span
-            className="flex min-w-0 items-center gap-1.5"
+            className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
             aria-describedby={hasHealth ? tooltipId : undefined}
         >
-            <span className="max-w-32 truncate text-[var(--app-fg)]">{props.machine.label}</span>
-            <span className="shrink-0 tabular-nums text-[var(--app-hint)]">({props.machine.sessionCount})</span>
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+                <span className="max-w-32 truncate text-[var(--app-fg)]">{props.machine.label}</span>
+                <span className="shrink-0 tabular-nums text-[var(--app-hint)]">({props.machine.sessionCount})</span>
+            </span>
             {hasHealth ? (
-                <span className="min-w-0 truncate tabular-nums text-[var(--app-hint)]">
+                <span className="min-w-0 tabular-nums text-[var(--app-hint)]">
                     {formatMachineHealthInline(props.machine.healthPresentation!, t('machine.health.diskInline'))}
                 </span>
             ) : null}
@@ -161,6 +163,7 @@ export function MachineSummaryRow(props: { machine: MachineFilterItem }) {
                 <HoverTooltip
                     id={tooltipId}
                     target={content}
+                    className="min-w-0 max-w-full [&>span:first-child]:min-w-0 [&>span:first-child]:max-w-full"
                     side="bottom"
                     align="start"
                     tooltipClassName="pointer-events-auto before:absolute before:inset-x-0 before:-top-1 before:h-1 before:content-[''] px-3 py-2 min-w-[19rem] max-md:hidden"

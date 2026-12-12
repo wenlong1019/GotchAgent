@@ -3,7 +3,7 @@ import type { ToolCallMessagePartProps } from '@assistant-ui/react'
 import type { ChatBlock } from '@/chat/types'
 import type { GeneratedImageBlock, ToolCallBlock } from '@/chat/types'
 import type { ToolGroupBlock } from '@/chat/toolGroups'
-import { isObject, safeStringify } from '@hapi/protocol'
+import { isObject, safeStringify } from '@gotchagent/protocol'
 import { isSubagentToolName } from '@/chat/subagentTool'
 import { ToolGroupCard } from '@/components/ToolCard/ToolGroupCard'
 import { getEventPresentation } from '@/chat/presentation'
@@ -179,7 +179,7 @@ export function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
         // keeps Retry focused, so a plain focus() would yank the chat back to the
         // card; take focus without touching the reading position.
         const target = cardRef.current?.querySelector<HTMLElement>(
-            '[data-image-preview-trigger], a[data-hapi-generated-media-download="true"], video, audio'
+            '[data-image-preview-trigger], a[data-gotchagent-generated-media-download="true"], video, audio'
         )
         target?.focus({ preventScroll: true })
     }, [objectUrl])
@@ -188,9 +188,9 @@ export function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
         <div
             ref={cardRef}
             className="w-fit max-w-[92%] rounded-2xl border border-[var(--app-border)] bg-[var(--app-tool-card-bg)] p-3"
-            data-hapi-generated-media-id={props.block.imageId}
-            data-hapi-generated-media-file-name={props.block.fileName}
-            data-hapi-generated-media-loaded={isFile && objectUrl ? 'true' : undefined}
+            data-gotchagent-generated-media-id={props.block.imageId}
+            data-gotchagent-generated-media-file-name={props.block.fileName}
+            data-gotchagent-generated-media-loaded={isFile && objectUrl ? 'true' : undefined}
         >
             <div className="mb-2 min-w-0 truncate text-xs font-medium text-[var(--app-hint)]">
                 {mediaHeader}
@@ -216,7 +216,7 @@ export function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
                     <a
                         href={objectUrl}
                         download={props.block.fileName}
-                        data-hapi-generated-media-download="true"
+                        data-gotchagent-generated-media-download="true"
                         className="flex items-center gap-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-subtle-bg)] px-4 py-3 text-sm font-medium text-[var(--app-fg)]"
                     >
                         <FileIcon fileName={props.block.fileName} size={24} />
@@ -242,7 +242,7 @@ export function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
                         type="button"
                         // Share Turn snapshots copy markup without React handlers, so the
                         // sanitizer drops this action and keeps the message above it.
-                        data-hapi-share-action="true"
+                        data-gotchagent-share-action="true"
                         aria-busy={isFetching ? 'true' : undefined}
                         aria-disabled={isFetching || undefined}
                         ref={retryButtonRef}
@@ -260,7 +260,7 @@ export function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
                 <button
                     type="button"
                     onClick={() => setLoadMedia(true)}
-                    data-hapi-generated-media-download={isFile ? 'true' : undefined}
+                    data-gotchagent-generated-media-download={isFile ? 'true' : undefined}
                     className="flex h-48 w-72 max-w-full items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--app-subtle-bg)] text-sm font-medium text-[var(--app-fg)]"
                 >
                     {isVideo ? 'Load video' : isAudio ? 'Load audio' : 'Prepare download'}
@@ -368,7 +368,7 @@ function HappyNestedBlockList(props: {
                     const taskChildren = isTask ? splitTaskChildren(block) : null
 
                     return (
-                        <div key={`tool:${block.id}`} data-hapi-share-exclude="true" className="py-1">
+                        <div key={`tool:${block.id}`} data-gotchagent-share-exclude="true" className="py-1">
                             <ToolCard
                                 api={ctx.api}
                                 sessionId={ctx.sessionId}
@@ -419,7 +419,7 @@ export function HappyToolMessage(props: ToolCallMessagePartProps) {
 
     if (isToolGroupBlock(artifact)) {
         return (
-            <div data-hapi-share-exclude="true" className="py-1 min-w-0 max-w-full overflow-x-hidden">
+            <div data-gotchagent-share-exclude="true" className="py-1 min-w-0 max-w-full overflow-x-hidden">
                 <ToolGroupCard
                     block={artifact}
                     metadata={ctx.metadata}
@@ -443,7 +443,7 @@ export function HappyToolMessage(props: ToolCallMessagePartProps) {
         const resultText = hasResult ? safeStringify(props.result) : ''
 
         return (
-            <div data-hapi-share-exclude="true" className="py-1 min-w-0 max-w-full overflow-x-hidden">
+            <div data-gotchagent-share-exclude="true" className="py-1 min-w-0 max-w-full overflow-x-hidden">
                 <div className="overflow-hidden rounded-[20px] bg-[var(--app-tool-card-bg)] p-3 shadow-none">
                     <div className="flex items-center gap-2 text-xs">
                         <div className="font-mono text-[var(--app-tool-card-accent)]">
@@ -479,7 +479,7 @@ export function HappyToolMessage(props: ToolCallMessagePartProps) {
     const taskChildren = isTask ? splitTaskChildren(block) : null
 
     return (
-        <div data-hapi-share-exclude="true" className="py-1 min-w-0 max-w-full overflow-x-hidden">
+        <div data-gotchagent-share-exclude="true" className="py-1 min-w-0 max-w-full overflow-x-hidden">
             <ToolCard
                 api={ctx.api}
                 sessionId={ctx.sessionId}

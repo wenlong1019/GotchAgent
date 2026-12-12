@@ -28,7 +28,7 @@ export function userMessageDisplayText(item: Record<string, unknown>): string {
 }
 
 function requestedTitle(item: Record<string, unknown>): string | undefined {
-    if (item.type !== 'mcpToolCall' || item.server !== 'hapi' || item.tool !== 'change_title') return;
+    if (item.type !== 'mcpToolCall' || item.server !== 'gotchagent' || item.tool !== 'change_title') return;
     return normalizeSessionDisplayTitle(string(record(item.arguments).title)) ?? undefined;
 }
 
@@ -235,7 +235,7 @@ export class SharedCodexProjection {
         if (this.parentThreadId && (method === 'turn/started' || method === 'turn/completed')) {
             this.projectChildLifecycle(method, record(p.turn), turnId, fromHistory);
         }
-        if (process.env.PANEFLEET_INITIAL_ID && !this.parentThreadId && !fromHistory && turnId && p.threadId === this.threadId) {
+        if (process.env.GOTCHAGENT_INITIAL_ID && !this.parentThreadId && !fromHistory && turnId && p.threadId === this.threadId) {
             const id = `codex:${this.threadId}:${turnId}:${itemId}:agent_message`;
             if (method === 'item/agentMessage/delta' && itemId && typeof p.delta === 'string') {
                 this.drafts.set(id, ((this.drafts.get(id) ?? '') + p.delta).slice(-32768));

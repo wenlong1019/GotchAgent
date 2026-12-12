@@ -9,7 +9,7 @@ import type { ChildProcess } from 'node:child_process'
 import type { TestProject } from 'vitest/node'
 import { reapTestOwnedProcesses } from './auditTestProcesses'
 import { TEST_OWNED_MARKER_KEY } from './integrationEnv'
-import { HAPI_TEST_CONFIG_PROVIDE_KEY, makeUniqueTestConfigFile } from './testConfigPath'
+import { GOTCHAGENT_TEST_CONFIG_PROVIDE_KEY, makeUniqueTestConfigFile } from './testConfigPath'
 
 // Workers can't inherit process.env from globalSetup, so we write config to a
 // unique per-run file and provide its path via vitest provide/inject for
@@ -57,11 +57,11 @@ let testConfigFile: string | null = null
 
 export async function setup(project: TestProject) {
     const port = await getFreePort()
-    tmpHome = mkdtempSync(join(tmpdir(), 'hapi-test-'))
+    tmpHome = mkdtempSync(join(tmpdir(), 'gotchagent-test-'))
     const token = randomBytes(20).toString('base64url')
     const bunExec = findBunExec()
     testConfigFile = makeUniqueTestConfigFile()
-    project.provide(HAPI_TEST_CONFIG_PROVIDE_KEY, testConfigFile)
+    project.provide(GOTCHAGENT_TEST_CONFIG_PROVIDE_KEY, testConfigFile)
 
     // The runner integration suite spawns sessions whose agent-availability
     // preflight requires an installable Claude CLI. CI runners have none, so
@@ -92,11 +92,11 @@ export async function setup(project: TestProject) {
         ...(process.env.XDG_CACHE_HOME
             ? { XDG_CACHE_HOME: process.env.XDG_CACHE_HOME }
             : {}),
-        HAPI_HOME: tmpHome,
-        DB_PATH: join(tmpHome, 'hapi.db'),
-        HAPI_LISTEN_PORT: String(port),
-        HAPI_LISTEN_HOST: '127.0.0.1',
-        HAPI_PUBLIC_URL: `http://127.0.0.1:${port}`,
+        GOTCHAGENT_HOME: tmpHome,
+        DB_PATH: join(tmpHome, 'gotchagent.db'),
+        GOTCHAGENT_LISTEN_PORT: String(port),
+        GOTCHAGENT_LISTEN_HOST: '127.0.0.1',
+        GOTCHAGENT_PUBLIC_URL: `http://127.0.0.1:${port}`,
         CLI_API_TOKEN: token,
         TELEGRAM_NOTIFICATION: 'false',
         SERVERCHAN_NOTIFICATION: 'false',
@@ -141,7 +141,7 @@ export async function teardown() {
         try { rmSync(testConfigFile) } catch {}
     }
 
-    // Final audit: test children carry `HAPI_TEST_MARKER=<tmpHome>` in their
+    // Final audit: test children carry `GOTCHAGENT_TEST_MARKER=<tmpHome>` in their
     // environment (see integrationEnv.ts). Anything still alive after the
     // suites ran is a test-owned leak - reap it, then fail the run with
     // PID/command diagnostics if something could not be reaped. The temp home

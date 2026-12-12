@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const fixtureUrl = '/e2e-fixtures/composer-image-preview-fixture.html'
-const attachment = (name: string) => `[data-hapi-composer-attachment-id="${name}"]`
+const attachment = (name: string) => `[data-gotchagent-composer-attachment-id="${name}"]`
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     test.describe(`composer image preview at ${viewport.width}px`, () => {
@@ -27,29 +27,33 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
         })
 
         test('retains preview while drag controls change and clears removed attachments', async ({ page }) => {
+            // The open preview makes the composer aria-hidden. Check that the
+            // handle actually unmounts and returns behind the modal.
+            const reorder = page.getByRole('button', { name: 'Reorder attachment first.png', includeHidden: true })
+            await expect(reorder).toBeVisible()
             await page.locator(attachment('first.png')).getByTitle('Click to zoom').click()
             await page.evaluate(() => window.__composerImagePreview!.setDisabled(true))
             await expect(page.getByRole('dialog', { name: 'first.png' })).toBeVisible()
-            await expect(page.getByRole('button', { name: 'Reorder attachment first.png' })).toHaveCount(0)
+            await expect(reorder).toHaveCount(0)
             await page.evaluate(() => window.__composerImagePreview!.setDisabled(false))
-            await expect(page.getByRole('button', { name: 'Reorder attachment first.png' })).toHaveCount(1)
+            await expect(reorder).toHaveCount(1)
             await expect(page.getByRole('dialog', { name: 'first.png' })).toBeVisible()
             await page.evaluate(() => window.__composerImagePreview!.clearAttachments())
             await expect(page.getByRole('dialog')).toBeHidden()
-            await expect(page.locator('[data-hapi-composer-attachment-id]')).toHaveCount(0)
+            await expect(page.locator('[data-gotchagent-composer-attachment-id]')).toHaveCount(0)
         })
 
         test('keeps keyboard and pointer reordering, removal and explicit closing functional', async ({ page }) => {
             const first = page.locator(attachment('first.png'))
             await first.getByRole('button', { name: 'Reorder attachment first.png' }).press('ArrowRight')
-            await expect(page.locator('[data-hapi-composer-attachment-id]').first()).toHaveAttribute('data-hapi-composer-attachment-id', 'second.png')
+            await expect(page.locator('[data-gotchagent-composer-attachment-id]').first()).toHaveAttribute('data-gotchagent-composer-attachment-id', 'second.png')
             const handle = await first.getByRole('button', { name: 'Reorder attachment first.png' }).boundingBox()
             const target = await page.locator(attachment('second.png')).boundingBox()
             await page.mouse.move(handle!.x + handle!.width / 2, handle!.y + handle!.height / 2)
             await page.mouse.down()
             await page.mouse.move(target!.x + 5, target!.y + target!.height / 2, { steps: 8 })
             await page.mouse.up()
-            await expect(page.locator('[data-hapi-composer-attachment-id]').first()).toHaveAttribute('data-hapi-composer-attachment-id', 'first.png')
+            await expect(page.locator('[data-gotchagent-composer-attachment-id]').first()).toHaveAttribute('data-gotchagent-composer-attachment-id', 'first.png')
             await expect(page.getByRole('dialog')).toBeHidden()
             await page.locator(attachment('second.png')).getByTitle('Click to zoom').click()
             await page.keyboard.press('Escape')

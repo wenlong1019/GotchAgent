@@ -1,6 +1,6 @@
 # AGENTS.md
 
-HAPI is a local-first platform for running coding agents with remote control via web/phone.
+GotchAgent is a local-first platform for running coding agents with remote control via web/phone.
 CLI wraps agents → hub (Socket.IO) → web/native clients (REST + SSE).
 
 ## Task boundaries
@@ -18,6 +18,7 @@ Start with the task's files; read only relevant sections of these references, no
 | Task area | Entry points |
 |-----------|--------------|
 | Product, setup, supported agents | [README.md](README.md), [agent guide](docs/guide/agents.md) |
+| Managed agents and tmux | `cli/src/fleet/`, `hub/src/fleet/`, `web/src/fleet/`, `shared/src/fleet.ts`, `e2e/fleet/` |
 | Agent wrappers, CLI commands, runner | [cli/README.md](cli/README.md); for bootstrap/handoff changes, [session lifecycle invariants](cli/README.md#session-lifecycle-invariants) |
 | Hub APIs, auth, sync, notifications | [hub/README.md](hub/README.md) |
 | Web routes, components, data fetching | [web/README.md](web/README.md); for optional feature discovery, [FUE](web/README.md#first-user-experience-fue) |
@@ -25,13 +26,13 @@ Start with the task's files; read only relevant sections of these references, no
 | Native API contract, chat conformance | [client contract](docs/api/client-contract/index.md), [iOS](ios/README.md), [Android](android/README.md) |
 | Encrypted native push relay | [relay/README.md](relay/README.md) |
 | Session-attached jobs (outliving work) | [session jobs guide](docs/guide/session-jobs.md), `cli/src/commands/job.ts` |
-| User docs / marketing site | `docs/` (VitePress) / `website/` |
+| User and API documentation | Markdown guides in `docs/guide/` and `docs/api/` |
 
 ## Repository conventions
 
-- Bun workspaces: `cli`, `shared`, `hub`, `web`, `website`, `docs`, `relay`. Run workspace scripts from the root; package-scoped commands may use `bun run --cwd <package> ...` or that package's directory. iOS and Android use separate toolchains.
+- Bun workspaces: `cli`, `shared`, `hub`, `web`, `relay`. Run workspace scripts from the root; package-scoped commands may use `bun run --cwd <package> ...` or that package's directory. iOS and Android use separate toolchains.
 - TypeScript strict; keep code typed. Prefer 4-space indentation. `@/*` resolves to a package's `src/*`.
-- Shared protocol is `@hapi/protocol`; runtime schemas live in `shared/src/schemas.ts` (Zod).
+- Shared protocol is `@gotchagent/protocol`; runtime schemas live in `shared/src/schemas.ts` (Zod).
 - No backward compatibility required for formats changed by the task; do not add compatibility layers or change unrelated formats.
 
 ## Cross-component invariants
@@ -47,15 +48,15 @@ When an agent starts process-shaped work that will keep running after the agent 
 Agent contract (idle agents cannot heartbeat — bare set + nohup freezes the bar):
 
 0. **Default is not to attach.** Only for a process that must outlive this agent *and* that the operator would reopen the chat to ask about. Never for tests, builds, installs, typechecks, or anything that finishes in this turn.
-1. **For that process-shaped work:** Shell `hapi job run <session-id> <key> --label … --progress unknown|fraction|until … -- <cmd>` (auto-heartbeat + exit status; `--progress` required). Prefer `--detach --detach-log <path>` in agent tool shells so parent exit 0 means the hub meter registered (do not trust `nohup job run &` shell exit). Use `"$HAPI_SESSION_ID"` only when it matches the operator chat row (`/sessions/<id>` in the web URL). Pass `--wake-on-terminal` only when the operator asked to be woken.
-2. **Already running?** `hapi job attach <session-id> <key> --pid <pid> --label … --progress …` heartbeats until the PID exits.
+1. **For that process-shaped work:** Shell `gotchagent job run <session-id> <key> --label … --progress unknown|fraction|until … -- <cmd>` (auto-heartbeat + exit status; `--progress` required). Prefer `--detach --detach-log <path>` in agent tool shells so parent exit 0 means the hub meter registered (do not trust `nohup job run &` shell exit). Use `"$GOTCHAGENT_SESSION_ID"` only when it matches the operator chat row (`/sessions/<id>` in the web URL). Pass `--wake-on-terminal` only when the operator asked to be woken.
+2. **Already running?** `gotchagent job attach <session-id> <key> --pid <pid> --label … --progress …` heartbeats until the PID exits.
 3. MCP `session_job` **refuses `action=set`**. Use it only for `update` / `clear` / `list` on a job the supervisor already created.
 4. Manual CLI `set` only with a self-heartbeating wrapper (`update` ≥~10m); never MCP set + nohup. `job set` warns that idle agents cannot heartbeat (amber ~15m).
 5. Prefer honest `--remaining`+`--total` or `--done`/`--total` for a determinate fill; omit counts if unknown — list shows a subtle indeterminate striped bar (no %). Never invent a percent.
 6. Elapsed wall clock is always shown from `startedAt` (not an ETA).
-7. If you see `unexpected flag: --progress`, upgrade the CLI (progress modes need a post-#1424 binary).
+7. If you see `unexpected flag: --progress`, check which gotchagent executable is on PATH and upgrade the CLI.
 
-Full guide: [docs/guide/session-jobs.md](docs/guide/session-jobs.md). CLI: `hapi job --help`.
+Full guide: [docs/guide/session-jobs.md](docs/guide/session-jobs.md). CLI: `gotchagent job --help`.
 
 ## Verification and completion
 

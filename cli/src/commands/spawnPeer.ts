@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import chalk from 'chalk'
-import { SESSION_NAME_MAX_LENGTH } from '@hapi/protocol'
-import { CREATABLE_AGENT_FLAVORS, type AgentFlavor, type PermissionMode } from '@hapi/protocol/modes'
-import { PermissionModeSchema } from '@hapi/protocol/schemas'
+import { SESSION_NAME_MAX_LENGTH } from '@gotchagent/protocol'
+import { CREATABLE_AGENT_FLAVORS, type AgentFlavor, type PermissionMode } from '@gotchagent/protocol/modes'
+import { PermissionModeSchema } from '@gotchagent/protocol/schemas'
 import { initializeToken } from '@/ui/tokenInit'
 import {
     SpawnPeerError,
@@ -32,12 +32,12 @@ type ParsedSpawnPeerArgs = {
 
 function showHelp(): void {
     console.log(`
-${chalk.bold('hapi spawn-peer')} - Spawn a HAPI session and deliver a required first message
+${chalk.bold('gotchagent spawn-peer')} - Spawn a GotchAgent session and deliver a required first message
 
 ${chalk.bold('Usage:')}
-  hapi spawn-peer --dir PATH --name TITLE --message-file -
-  hapi spawn-peer --dir PATH --name TITLE --message-file <path>
-  hapi spawn-peer --dir PATH --name TITLE <message-text>
+  gotchagent spawn-peer --dir PATH --name TITLE --message-file -
+  gotchagent spawn-peer --dir PATH --name TITLE --message-file <path>
+  gotchagent spawn-peer --dir PATH --name TITLE <message-text>
 
 ${chalk.bold('Notes:')}
   Machine spawn (POST /api/machines/:id/spawn) creates an empty composer.
@@ -45,7 +45,7 @@ ${chalk.bold('Notes:')}
   This command spawns, optionally renames, delivers via the ping-peer path,
   then exits non-zero if the new session still has no user message.
   Same hub token/namespace as this CLI. Prefer MCP spawn_peer in-session.
-  When HAPI_SESSION_ID is set, the remit is auto-stamped with a durable
+  When GOTCHAGENT_SESSION_ID is set, the remit is auto-stamped with a durable
   Parent [title](/sessions/<uuid>) chip (rename-proof identity).
 
 ${chalk.bold('Options:')}
@@ -59,16 +59,16 @@ ${chalk.bold('Options:')}
   --session-type TYPE     simple | worktree (default: simple; worktree creates a new tree from PATH,
                           which must be a git repository)
   --permission-mode MODE  Optional; omit = hub/stock default (yolo). Pass to tighten or when named; not cloned from parent
-  --wait SECONDS          Active/verify timeout (default 60, or HAPI_WAIT_ACTIVE_SECS)
+  --wait SECONDS          Active/verify timeout (default 60, or GOTCHAGENT_WAIT_ACTIVE_SECS)
   ${PEER_RECEIPT_FLAG_HELP}
 
   Cross-machine: --dir must exist on the TARGET host. Local existence is not required when
   --machine resolves to a different runner than this CLI's settings.machineId.
 
 ${chalk.bold('Env:')}
-  HAPI_API_URL / CLI_API_TOKEN (or ~/.hapi/settings.json via \`hapi auth login\`)
-  HAPI_WAIT_ACTIVE_SECS (default 60; overridable with --wait)
-  HAPI_SESSION_ID / HAPI_SESSION_NAME / HAPI_AGENT_SESSION_ID (Parent stamp when set)
+  GOTCHAGENT_API_URL / CLI_API_TOKEN (or ~/.gotchagent/settings.json via \`gotchagent auth login\`)
+  GOTCHAGENT_WAIT_ACTIVE_SECS (default 60; overridable with --wait)
+  GOTCHAGENT_SESSION_ID / GOTCHAGENT_SESSION_NAME / GOTCHAGENT_AGENT_SESSION_ID (Parent stamp when set)
 `)
 }
 
@@ -298,13 +298,13 @@ async function readMessage(parsed: ParsedSpawnPeerArgs): Promise<string> {
 }
 
 function envWaitActiveSecs(): number | undefined {
-    const raw = process.env.HAPI_WAIT_ACTIVE_SECS
+    const raw = process.env.GOTCHAGENT_WAIT_ACTIVE_SECS
     if (!raw) {
         return undefined
     }
     const value = Number(raw)
     if (!Number.isFinite(value) || value <= 0) {
-        throw new SpawnPeerError('bad_args', 'HAPI_WAIT_ACTIVE_SECS must be a positive number')
+        throw new SpawnPeerError('bad_args', 'GOTCHAGENT_WAIT_ACTIVE_SECS must be a positive number')
     }
     return value
 }
@@ -318,7 +318,7 @@ export async function handleSpawnPeerCommand(args: string[]): Promise<void> {
 
     if (!parsed.directory) {
         showHelp()
-        throw new SpawnPeerError('bad_args', 'missing --dir; usage: hapi spawn-peer --dir PATH --name TITLE --message-file -')
+        throw new SpawnPeerError('bad_args', 'missing --dir; usage: gotchagent spawn-peer --dir PATH --name TITLE --message-file -')
     }
     const name = parsed.name?.trim() ?? ''
     if (!name || name.length > SESSION_NAME_MAX_LENGTH) {
@@ -356,11 +356,11 @@ export async function handleSpawnPeerCommand(args: string[]): Promise<void> {
         permissionMode: parsed.permissionMode,
         machine: parsed.machine,
         waitActiveSecs: parsed.waitActiveSecs ?? envWaitActiveSecs(),
-        onProgress: (line) => console.log(`hapi spawn-peer: ${line}`)
+        onProgress: (line) => console.log(`gotchagent spawn-peer: ${line}`)
     })
 
-    const replyNote = await settleReceipt({ explicit: parsed.receipt, task: result, command: 'hapi spawn-peer' })
-    console.log(chalk.green(`hapi spawn-peer: OK ${result.sessionId}  name="${result.name}"${replyNote}`))
+    const replyNote = await settleReceipt({ explicit: parsed.receipt, task: result, command: 'gotchagent spawn-peer' })
+    console.log(chalk.green(`gotchagent spawn-peer: OK ${result.sessionId}  name="${result.name}"${replyNote}`))
 }
 
 export const spawnPeerCommand: CommandDefinition = {
@@ -371,11 +371,11 @@ export const spawnPeerCommand: CommandDefinition = {
             await handleSpawnPeerCommand(commandArgs)
         } catch (error) {
             if (error instanceof SpawnPeerError) {
-                console.error(chalk.red('hapi spawn-peer:'), error.message)
+                console.error(chalk.red('gotchagent spawn-peer:'), error.message)
                 process.exit(exitCodeForSpawnPeerError(error))
             }
             console.error(
-                chalk.red('hapi spawn-peer:'),
+                chalk.red('gotchagent spawn-peer:'),
                 error instanceof Error ? error.message : 'Unknown error'
             )
             if (process.env.DEBUG) {

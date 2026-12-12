@@ -4,7 +4,7 @@ export const DEFAULT_RPC_TIMEOUT_MS = 30_000
 export type SessionStopPreparationLease = { id: string; expiresAt: number }
 
 export const RPC_METHODS = {
-    PaneFleet: 'panefleet-agent',
+    GotchAgent: 'gotchagent-agent',
     Permission: 'permission',
     Abort: 'abort',
     Switch: 'switch',
@@ -50,7 +50,7 @@ export const RPC_METHODS = {
     ListPiModelsForMachine: 'listPiModelsForMachine',
     ListCodexSessions: 'listCodexSessions',
     ListLocalSessions: 'listLocalSessions',
-    /** Cursor-only: ACP verify + legacy→ACP transplant before creating a HAPI row. */
+    /** Cursor-only: ACP verify + legacy→ACP transplant before creating a GotchAgent row. */
     PrepareCursorImport: 'prepareCursorImport',
     ArchiveCodexSession: 'archiveCodexSession',
     ListCursorModels: 'listCursorModels',

@@ -19,12 +19,12 @@ vi.mock('@/lib/blockedAlertSound', () => ({
 beforeEach(() => {
     playSpy.mockClear()
     unlockSpy.mockClear()
-    localStorage.removeItem('hapi-blocked-alert-mode')
+    localStorage.removeItem('gotchagent-blocked-alert-mode')
 })
 
 afterEach(() => {
     cleanup()
-    localStorage.removeItem('hapi-blocked-alert-mode')
+    localStorage.removeItem('gotchagent-blocked-alert-mode')
 })
 
 function makeSession(overrides: Partial<SessionSummary> & { id: string }): SessionSummary {
@@ -160,7 +160,7 @@ describe('blocked arrival alert (#1717)', () => {
         // The router mounts with sessions={[]} while /sessions is in flight, so
         // seeding the baseline on the literal first render would buzz on every
         // cold page load for a backlog that was already there.
-        localStorage.setItem('hapi-blocked-alert-mode', 'sound')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'sound')
         const { rerender } = render(tree([]))
         rerender(tree([blocked('a'), blocked('b'), blocked('c')]))
 
@@ -170,7 +170,7 @@ describe('blocked arrival alert (#1717)', () => {
     })
 
     it('stays silent in count-only mode', () => {
-        localStorage.setItem('hapi-blocked-alert-mode', 'count')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'count')
         const { rerender } = render(tree([blocked('a')]))
         rerender(tree([blocked('a'), blocked('b')]))
 
@@ -184,7 +184,7 @@ describe('blocked arrival alert (#1717)', () => {
         expect(playSpy).not.toHaveBeenCalled()
         cleanup()
 
-        localStorage.setItem('hapi-blocked-alert-mode', 'sound')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'sound')
         const second = render(tree([blocked('a')]))
         second.rerender(tree([blocked('a'), blocked('b')]))
 
@@ -192,7 +192,7 @@ describe('blocked arrival alert (#1717)', () => {
     })
 
     it('unlocks the audio context from a touch release or a keyboard interaction, not just pointerdown (#1717 cold-review round 36)', async () => {
-        localStorage.setItem('hapi-blocked-alert-mode', 'sound')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'sound')
         render(tree([blocked('a')]))
 
         await act(async () => { document.dispatchEvent(new KeyboardEvent('keyup')) })
@@ -200,7 +200,7 @@ describe('blocked arrival alert (#1717)', () => {
     })
 
     it('unlocks on pointerup when no earlier gesture already unlocked it (#1717 cold-review round 36)', async () => {
-        localStorage.setItem('hapi-blocked-alert-mode', 'sound')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'sound')
         render(tree([blocked('a')]))
 
         await act(async () => { document.dispatchEvent(new Event('pointerup')) })
@@ -208,7 +208,7 @@ describe('blocked arrival alert (#1717)', () => {
     })
 
     it('stops listening for every gesture type once the first one unlocks (#1717 cold-review round 36)', async () => {
-        localStorage.setItem('hapi-blocked-alert-mode', 'sound')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'sound')
         render(tree([blocked('a')]))
 
         await act(async () => { document.dispatchEvent(new KeyboardEvent('keyup')) })
@@ -222,7 +222,7 @@ describe('blocked arrival alert (#1717)', () => {
         // RELEASE, not press. Stopping on pointerdown regardless of
         // outcome would remove the pointerup listener too, silencing the
         // release that would have genuinely unlocked it.
-        localStorage.setItem('hapi-blocked-alert-mode', 'sound')
+        localStorage.setItem('gotchagent-blocked-alert-mode', 'sound')
         unlockSpy.mockResolvedValueOnce(false)
         render(tree([blocked('a')]))
 

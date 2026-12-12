@@ -204,16 +204,16 @@ describe('toSessionSummary', () => {
         expect(summary.metadata?.lifecycleState).toBe('archived')
     })
 
-    it('includes hapiMcpUrl in summary metadata when session bridge is live', () => {
+    it('includes gotchagentMcpUrl in summary metadata when session bridge is live', () => {
         const summary = toSessionSummary(makeSession({
             metadata: {
                 path: '/proj',
                 host: 'local',
-                hapiMcpUrl: 'http://127.0.0.1:42133/'
+                gotchagentMcpUrl: 'http://127.0.0.1:42133/'
             }
         }))
 
-        expect(summary.metadata?.hapiMcpUrl).toBe('http://127.0.0.1:42133/')
+        expect(summary.metadata?.gotchagentMcpUrl).toBe('http://127.0.0.1:42133/')
     })
 
     it('includes externalRefs in summary metadata', () => {
@@ -381,7 +381,7 @@ describe('summary derivation helpers', () => {
 
     it('does not classify a genuine permission as non-blocking just because its own tool input has an isBlocking field (#1717 cold-review round 36)', () => {
         // `arguments` on a permission request is the generic adapter's
-        // pass-through of the TOOL's own call input, not a hapi signal. An
+        // pass-through of the TOOL's own call input, not a gotchagent signal. An
         // MCP tool with its own `isBlocking` parameter called with `false`
         // must not be read the same way as Codex's async question tool —
         // the approval still pauses the agent either way.

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Database } from 'bun:sqlite'
-import { isAttachedJobStale } from '@hapi/protocol'
-import type { AttachedJob, AttachedJobPatch, AttachedJobStatus, AttachedJobUpsert } from '@hapi/protocol'
+import { isAttachedJobStale } from '@gotchagent/protocol'
+import type { AttachedJob, AttachedJobPatch, AttachedJobStatus, AttachedJobUpsert } from '@gotchagent/protocol'
 
 import type { StoredSessionJob } from './types'
 
@@ -614,7 +614,7 @@ export function transferSessionJobs(
              WHERE session_id = ? AND job_key = ?`
         ).run(toSessionId, fromSessionId, job.key)
         // No collision: still record identity so A→B→C chains compose when a
-        // later merge remaps the key (HAPI Bot Major on #1424).
+        // later merge remaps the key (GotchAgent Bot Major on #1424).
         keyRedirects.push({ fromKey: job.key, toKey: job.key })
         moved += 1
     }

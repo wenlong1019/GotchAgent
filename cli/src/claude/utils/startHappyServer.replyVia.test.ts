@@ -33,7 +33,7 @@ function sessionClient(): ApiSessionClient {
 
 async function connect() {
     const server = await startHappyServer(sessionClient(), {})
-    const mcp = new Client({ name: 'hapi-reply-via-test', version: '1.0.0' }, { capabilities: {} })
+    const mcp = new Client({ name: 'gotchagent-reply-via-test', version: '1.0.0' }, { capabilities: {} })
     await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
     return { mcp, server }
 }
@@ -91,7 +91,7 @@ describe('startHappyServer peer tools: replyVia', () => {
         try {
             const result = await mcp.callTool({ name: 'ping_peer', arguments: { sessionIdPrefix: CHILD, message: 'a', replyVia: 'hub' } }) as ToolResult
             expect(forward).toHaveBeenCalledWith({ peerSessionId: CHILD, taskLocalId: 'ping-peer-1', callerSessionId: HOME })
-            expect(textOf(result)).toContain("; the hub would not take the receipt (register reply receipt failed: HTTP 404) — this session's hapi process watches instead: its reply will be posted here")
+            expect(textOf(result)).toContain("; the hub would not take the receipt (register reply receipt failed: HTTP 404) — this session's gotchagent process watches instead: its reply will be posted here")
         } finally {
             await mcp.close()
             server.stop()

@@ -1,4 +1,4 @@
-import { isObject } from '@hapi/protocol';
+import { isObject } from '@gotchagent/protocol';
 import { canonicalizeDiffToolInput } from '@/agent/utils';
 
 export type ParsedToolCall = {

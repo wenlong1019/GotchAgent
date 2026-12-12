@@ -1,15 +1,15 @@
 /**
  * Always-on steer for session-attached long-running jobs (tiann/hapi#1404).
  *
- * Injected into flavors that have a HAPI system / developer-instructions seam
+ * Injected into flavors that have a GotchAgent system / developer-instructions seam
  * today: Claude, Codex, OpenCode, Grok. Cursor/Kimi/Copilot/Pi get the same
- * MCP tool (`session_job`) via the HAPI MCP bridge — catalog discovery, not
+ * MCP tool (`session_job`) via the GotchAgent MCP bridge — catalog discovery, not
  * this prompt block. Estate skill remains a Cursor backup.
  */
 
-/** Always-on pointer. The full gate lives in `SESSION_JOB_GATE` (tool description and `hapi job --help`). */
+/** Always-on pointer. The full gate lives in `SESSION_JOB_GATE` (tool description and `gotchagent job --help`). */
 export const SESSION_JOB_INSTRUCTION =
-    'Session jobs (`hapi job run`): default is NOT to use them; only for a process that must outlive your turn, never tests or builds. See `hapi job --help`.'
+    'Session jobs (`gotchagent job run`): default is NOT to use them; only for a process that must outlive your turn, never tests or builds. See `gotchagent job --help`.'
 
 /** Append instruction to an existing prompt block (blank line separator). */
 export function withSessionJobInstruction(base: string): string {

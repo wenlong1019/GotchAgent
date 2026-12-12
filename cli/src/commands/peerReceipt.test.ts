@@ -5,7 +5,7 @@ import * as peerSpawn from '@/modules/spawnPeer/spawnPeer'
 import * as tokenInit from '@/ui/tokenInit'
 import { SpawnPeerError } from '@/modules/spawnPeer/spawnPeer'
 import { SessionReceiptError } from '@/modules/pingPeer/sessionReceipt'
-import { HAPI_SESSION_ID_ENV } from '@/agent/hapiSessionEnv'
+import { GOTCHAGENT_SESSION_ID_ENV } from '@/agent/gotchagentSessionEnv'
 import { assertReceiptFeasible, handlePingPeerCommand, parsePingPeerArgs, settleReceipt } from './pingPeer'
 import { handleSpawnPeerCommand, parseSpawnPeerArgs } from './spawnPeer'
 
@@ -31,31 +31,31 @@ describe('--receipt parsing', () => {
 })
 
 describe('assertReceiptFeasible', () => {
-    afterEach(() => { delete process.env[HAPI_SESSION_ID_ENV] })
+    afterEach(() => { delete process.env[GOTCHAGENT_SESSION_ID_ENV] })
 
     it('refuses an explicit receipt outside a session, and lets the default through', () => {
-        delete process.env[HAPI_SESSION_ID_ENV]
-        expect(() => assertReceiptFeasible('hub')).toThrow(/HAPI_SESSION_ID/)
+        delete process.env[GOTCHAGENT_SESSION_ID_ENV]
+        expect(() => assertReceiptFeasible('hub')).toThrow(/GOTCHAGENT_SESSION_ID/)
         expect(() => assertReceiptFeasible(undefined)).not.toThrow()
-        process.env[HAPI_SESSION_ID_ENV] = 'home-1'
+        process.env[GOTCHAGENT_SESSION_ID_ENV] = 'home-1'
         expect(() => assertReceiptFeasible('caller')).not.toThrow()
     })
 })
 
 describe('settleReceipt (shell path)', () => {
     beforeEach(() => {
-        process.env[HAPI_SESSION_ID_ENV] = 'home-1'
+        process.env[GOTCHAGENT_SESSION_ID_ENV] = 'home-1'
     })
 
     afterEach(() => {
         vi.restoreAllMocks()
-        delete process.env[HAPI_SESSION_ID_ENV]
+        delete process.env[GOTCHAGENT_SESSION_ID_ENV]
     })
 
     it('does nothing without --receipt: nothing is registered and nobody watches', async () => {
         const register = vi.spyOn(receipts, 'registerSessionReceipt')
         const forward = vi.spyOn(peerMessages, 'forwardPeerReply')
-        expect(await settleReceipt({ explicit: undefined, task: pinged, command: 'hapi x' })).toBe('')
+        expect(await settleReceipt({ explicit: undefined, task: pinged, command: 'gotchagent x' })).toBe('')
         expect(register).not.toHaveBeenCalled()
         expect(forward).not.toHaveBeenCalled()
     })
@@ -63,7 +63,7 @@ describe('settleReceipt (shell path)', () => {
     it('asks the hub for the reply on --receipt hub, and does not watch from here', async () => {
         const register = vi.spyOn(receipts, 'registerSessionReceipt').mockResolvedValue({ id: 'r1' } as never)
         const forward = vi.spyOn(peerMessages, 'forwardPeerReply')
-        const note = await settleReceipt({ explicit: 'hub', task: pinged, command: 'hapi x' })
+        const note = await settleReceipt({ explicit: 'hub', task: pinged, command: 'gotchagent x' })
         expect(register).toHaveBeenCalledWith(CHILD, { parentSessionId: 'home-1', taskLocalId: 'ping-peer-abc' })
         expect(forward).not.toHaveBeenCalled()
         expect(note).toBe('; the hub will post its reply here when its turn ends')
@@ -72,7 +72,7 @@ describe('settleReceipt (shell path)', () => {
     it('explains instead of waiting when the hub refuses the receipt', async () => {
         vi.spyOn(receipts, 'registerSessionReceipt').mockRejectedValue(new SessionReceiptError('rejected', 'register reply receipt failed: HTTP 404', 404))
         const forward = vi.spyOn(peerMessages, 'forwardPeerReply')
-        const note = await settleReceipt({ explicit: 'hub', task: pinged, command: 'hapi x' })
+        const note = await settleReceipt({ explicit: 'hub', task: pinged, command: 'gotchagent x' })
         expect(forward).not.toHaveBeenCalled()
         expect(note).toContain('the hub would not take the receipt (register reply receipt failed: HTTP 404)')
         expect(note).toContain('inspect_peer')
@@ -82,7 +82,7 @@ describe('settleReceipt (shell path)', () => {
         const register = vi.spyOn(receipts, 'registerSessionReceipt')
         const forward = vi.spyOn(peerMessages, 'forwardPeerReply').mockResolvedValue(undefined)
         const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-        const note = await settleReceipt({ explicit: 'caller', task: pinged, command: 'hapi x' })
+        const note = await settleReceipt({ explicit: 'caller', task: pinged, command: 'gotchagent x' })
         expect(register).not.toHaveBeenCalled()
         expect(forward).toHaveBeenCalledWith({ peerSessionId: CHILD, taskLocalId: 'ping-peer-abc', callerSessionId: 'home-1' })
         expect(log).toHaveBeenCalledWith(expect.stringContaining("waiting for the peer's turn to end"))
@@ -94,7 +94,7 @@ describe('settleReceipt (shell path)', () => {
             .mockRejectedValueOnce(new SessionReceiptError('failed', 'register reply receipt failed: timeout of 15000ms exceeded'))
             .mockResolvedValueOnce({ id: 'r1' } as never)
         const forward = vi.spyOn(peerMessages, 'forwardPeerReply')
-        const note = await settleReceipt({ explicit: 'hub', task: pinged, command: 'hapi x' })
+        const note = await settleReceipt({ explicit: 'hub', task: pinged, command: 'gotchagent x' })
         expect(register).toHaveBeenCalledTimes(2)
         expect(forward).not.toHaveBeenCalled()
         expect(note).toBe('; the hub will post its reply here when its turn ends')
@@ -109,13 +109,13 @@ describe('settleReceipt (shell path)', () => {
         await handlePingPeerCommand([CHILD, 'hello'])
         expect(register).not.toHaveBeenCalled()
         expect(log).toHaveBeenCalledTimes(1)
-        expect(log).toHaveBeenLastCalledWith(expect.stringMatching(/^hapi ping-peer: OK - accepted for .*localId=ping-peer-abc/))
+        expect(log).toHaveBeenLastCalledWith(expect.stringMatching(/^gotchagent ping-peer: OK - accepted for .*localId=ping-peer-abc/))
 
         await handlePingPeerCommand([CHILD, 'hello', '--receipt', 'hub'])
         expect(register).toHaveBeenCalledWith(CHILD, { parentSessionId: 'home-1', taskLocalId: 'ping-peer-abc' })
         expect(log).toHaveBeenLastCalledWith(expect.stringMatching(/OK - accepted for .*; the hub will post its reply here when its turn ends$/))
 
-        delete process.env[HAPI_SESSION_ID_ENV]
+        delete process.env[GOTCHAGENT_SESSION_ID_ENV]
         await expect(handlePingPeerCommand([CHILD, 'hello', '--receipt', 'hub'])).rejects.toMatchObject({ code: 'bad_args' })
     })
 })
@@ -123,11 +123,11 @@ describe('settleReceipt (shell path)', () => {
 describe('spawn-peer --receipt', () => {
     afterEach(() => {
         vi.restoreAllMocks()
-        delete process.env[HAPI_SESSION_ID_ENV]
+        delete process.env[GOTCHAGENT_SESSION_ID_ENV]
     })
 
     it('asks the hub for the worker\'s reply on --receipt hub, and nothing without the flag', async () => {
-        process.env[HAPI_SESSION_ID_ENV] = 'home-1'
+        process.env[GOTCHAGENT_SESSION_ID_ENV] = 'home-1'
         vi.spyOn(tokenInit, 'initializeToken').mockResolvedValue(undefined)
         vi.spyOn(peerSpawn, 'spawnPeer').mockResolvedValue(spawned)
         const register = vi.spyOn(receipts, 'registerSessionReceipt').mockResolvedValue({ id: 'r1' } as never)
@@ -136,7 +136,7 @@ describe('spawn-peer --receipt', () => {
 
         await handleSpawnPeerCommand(['--dir', '/tmp', '--name', 'W', 'msg'])
         expect(register).not.toHaveBeenCalled()
-        expect(log).toHaveBeenLastCalledWith(expect.stringMatching(/^hapi spawn-peer: OK child-1111-1111-1111-111111111111  name="Worker"$/))
+        expect(log).toHaveBeenLastCalledWith(expect.stringMatching(/^gotchagent spawn-peer: OK child-1111-1111-1111-111111111111  name="Worker"$/))
 
         await handleSpawnPeerCommand(['--dir', '/tmp', '--name', 'W', '--receipt', 'hub', 'msg'])
         expect(register).toHaveBeenCalledWith(CHILD, { parentSessionId: 'home-1', taskLocalId: 'ping-peer-abc' })
@@ -145,7 +145,7 @@ describe('spawn-peer --receipt', () => {
     })
 
     it('refuses --receipt outside a session', async () => {
-        delete process.env[HAPI_SESSION_ID_ENV]
+        delete process.env[GOTCHAGENT_SESSION_ID_ENV]
         vi.spyOn(tokenInit, 'initializeToken').mockResolvedValue(undefined)
         const spawn = vi.spyOn(peerSpawn, 'spawnPeer').mockResolvedValue(spawned)
         await expect(handleSpawnPeerCommand(['--dir', '/tmp', '--name', 'W', '--receipt', 'caller', 'msg']))

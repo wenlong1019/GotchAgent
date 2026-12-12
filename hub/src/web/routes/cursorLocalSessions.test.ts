@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { Store } from '../../store'
 import type { SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'
-import { MACHINE_CAPABILITIES } from '@hapi/protocol/runnerCapabilities'
+import { MACHINE_CAPABILITIES } from '@gotchagent/protocol/runnerCapabilities'
 import { createCursorLocalSessionRoutes } from './cursorLocalSessions'
 
 function authApp(store: Store, engine: SyncEngine) {
@@ -80,13 +80,13 @@ describe('cursor local session routes', () => {
         expect(res.status).toBe(200)
         const body = await res.json() as {
             success: boolean
-            sessions: Array<{ id: string; hapiSessionId?: string }>
+            sessions: Array<{ id: string; gotchagentSessionId?: string }>
             machineId: string
         }
         expect(body.success).toBe(true)
         expect(body.machineId).toBe('m1')
-        expect(body.sessions.find((s) => s.id === 'cur-1')?.hapiSessionId).toBeTruthy()
-        expect(body.sessions.find((s) => s.id === 'cur-2')?.hapiSessionId).toBeUndefined()
+        expect(body.sessions.find((s) => s.id === 'cur-1')?.gotchagentSessionId).toBeTruthy()
+        expect(body.sessions.find((s) => s.id === 'cur-2')?.gotchagentSessionId).toBeUndefined()
     })
 
     it('does not stamp already-imported from a different machine', async () => {
@@ -131,8 +131,8 @@ describe('cursor local session routes', () => {
         } as unknown as SyncEngine
 
         const res = await authApp(store, engine).request('/api/cursor/sessions?machineId=m1')
-        const body = await res.json() as { sessions: Array<{ id: string; hapiSessionId?: string }> }
-        expect(body.sessions[0]?.hapiSessionId).toBeUndefined()
+        const body = await res.json() as { sessions: Array<{ id: string; gotchagentSessionId?: string }> }
+        expect(body.sessions[0]?.gotchagentSessionId).toBeUndefined()
     })
 
     it('imports by preparing then creating an attach-only session', async () => {
@@ -174,7 +174,7 @@ describe('cursor local session routes', () => {
             }),
             getOrCreateSession: (_tag: string, metadata: Record<string, unknown>) => {
                 created.push({ metadata })
-                return { id: 'hapi-cur-new' }
+                return { id: 'gotchagent-cur-new' }
             }
         } as unknown as SyncEngine
 
@@ -186,12 +186,12 @@ describe('cursor local session routes', () => {
         expect(res.status).toBe(200)
         const body = await res.json() as {
             success: boolean
-            results: Array<{ cursorSessionId: string; hapiSessionId?: string; action?: string; appended?: number; error?: unknown }>
+            results: Array<{ cursorSessionId: string; gotchagentSessionId?: string; action?: string; appended?: number; error?: unknown }>
         }
         expect(body.success).toBe(true)
         expect(body.results).toEqual([{
             cursorSessionId: 'cur-new',
-            hapiSessionId: 'hapi-cur-new',
+            gotchagentSessionId: 'gotchagent-cur-new',
             action: 'created',
             appended: 0
         }])

@@ -11,13 +11,13 @@ import { createWebApp } from './server'
 
 const JWT_SECRET = new Uint8Array(randomBytes(32))
 
-const HTML_BODY = `<!doctype html><html><head><title>HAPI</title></head><body><div id="root">${'<span>hapi-shell</span>'.repeat(160)}</div></body></html>`
+const HTML_BODY = `<!doctype html><html><head><title>GotchAgent</title></head><body><div id="root">${'<span>gotchagent-shell</span>'.repeat(160)}</div></body></html>`
 const JS_BODY = `// main bundle\nexport const payload = ${JSON.stringify('abcdef0123456789'.repeat(200))};\nconsole.log(payload.length);\n`
 const CSS_BODY = `/* styles */\n${'.app-shell { color: #111; background: #fff; padding: 12px; }\n'.repeat(80)}`
 const SW_BODY = `// service worker\nself.addEventListener('fetch', () => {});\n${'// cache-entry\n'.repeat(180)}`
 const MANIFEST_BODY = JSON.stringify({
-    name: 'HAPI',
-    short_name: 'HAPI',
+    name: 'GotchAgent',
+    short_name: 'GotchAgent',
     description: 'remote agent interface '.repeat(120),
     display: 'standalone'
 })
@@ -32,7 +32,7 @@ function newStore(): Store {
 }
 
 let homeDir = ''
-let previousHapiHome: string | undefined
+let previousGotchAgentHome: string | undefined
 let distDir = ''
 let embeddedAssetMap = new Map<string, EmbeddedWebAsset>()
 
@@ -44,12 +44,12 @@ function writeFixture(relPath: string, content: string | Uint8Array): string {
 }
 
 beforeAll(async () => {
-    previousHapiHome = process.env.HAPI_HOME
-    homeDir = mkdtempSync(join(tmpdir(), 'hapi-web-server-home-'))
-    process.env.HAPI_HOME = homeDir
+    previousGotchAgentHome = process.env.GOTCHAGENT_HOME
+    homeDir = mkdtempSync(join(tmpdir(), 'gotchagent-web-server-home-'))
+    process.env.GOTCHAGENT_HOME = homeDir
     await createConfiguration()
 
-    distDir = mkdtempSync(join(tmpdir(), 'hapi-web-server-dist-'))
+    distDir = mkdtempSync(join(tmpdir(), 'gotchagent-web-server-dist-'))
     const indexPath = writeFixture('/index.html', HTML_BODY)
     const jsPath = writeFixture('/assets/index-test.js', JS_BODY)
     const cssPath = writeFixture('/assets/index-test.css', CSS_BODY)
@@ -76,10 +76,10 @@ afterEach(() => {
 })
 
 afterAll(() => {
-    if (previousHapiHome === undefined) {
-        delete process.env.HAPI_HOME
+    if (previousGotchAgentHome === undefined) {
+        delete process.env.GOTCHAGENT_HOME
     } else {
-        process.env.HAPI_HOME = previousHapiHome
+        process.env.GOTCHAGENT_HOME = previousGotchAgentHome
     }
     // homeDir is deliberately left in place. createConfiguration() is a
     // process-wide singleton and bun runs every test file in one process, so

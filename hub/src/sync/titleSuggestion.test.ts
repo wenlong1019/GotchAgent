@@ -57,18 +57,18 @@ describe('title suggestion input preparation', () => {
 describe('OpenAI-compatible title provider', () => {
     it('reads server-only provider settings and posts a chat completion request', async () => {
         expect(readTitleProviderConfig({
-            HAPI_TITLE_PROVIDER_BASE_URL: 'https://example.test/v1',
-            HAPI_TITLE_PROVIDER_API_KEY: 'secret',
-            HAPI_TITLE_PROVIDER_MODEL: 'small-model'
+            GOTCHAGENT_TITLE_PROVIDER_BASE_URL: 'https://example.test/v1',
+            GOTCHAGENT_TITLE_PROVIDER_API_KEY: 'secret',
+            GOTCHAGENT_TITLE_PROVIDER_MODEL: 'small-model'
         })).toEqual({
             baseUrl: 'https://example.test/v1',
             apiKey: 'secret',
             model: 'small-model'
         })
-        expect(readTitleProviderConfig({ HAPI_TITLE_PROVIDER_API_KEY: 'secret' })).toBeNull()
+        expect(readTitleProviderConfig({ GOTCHAGENT_TITLE_PROVIDER_API_KEY: 'secret' })).toBeNull()
         expect(readTitleSuggestionLimits({
-            HAPI_TITLE_SUGGESTION_RATE_LIMIT: '2',
-            HAPI_TITLE_SUGGESTION_RATE_WINDOW_MS: '60000'
+            GOTCHAGENT_TITLE_SUGGESTION_RATE_LIMIT: '2',
+            GOTCHAGENT_TITLE_SUGGESTION_RATE_WINDOW_MS: '60000'
         })).toEqual({ rateLimit: 2, rateWindowMs: 60_000 })
 
         let request: Request | undefined
@@ -103,11 +103,11 @@ describe('OpenAI-compatible title provider', () => {
     it('honors env-tunable max_tokens and timeout', async () => {
         expect(readTitleProviderRequestLimits({})).toEqual({ maxTokens: 64, timeoutMs: 10_000 })
         expect(readTitleProviderRequestLimits({
-            HAPI_TITLE_PROVIDER_MAX_TOKENS: '4096',
-            HAPI_TITLE_PROVIDER_TIMEOUT_MS: '90000'
+            GOTCHAGENT_TITLE_PROVIDER_MAX_TOKENS: '4096',
+            GOTCHAGENT_TITLE_PROVIDER_TIMEOUT_MS: '90000'
         })).toEqual({ maxTokens: 4096, timeoutMs: 90_000 })
         // Invalid values fall back to the defaults instead of breaking startup.
-        expect(readTitleProviderRequestLimits({ HAPI_TITLE_PROVIDER_MAX_TOKENS: '-5' })).toEqual({ maxTokens: 64, timeoutMs: 10_000 })
+        expect(readTitleProviderRequestLimits({ GOTCHAGENT_TITLE_PROVIDER_MAX_TOKENS: '-5' })).toEqual({ maxTokens: 64, timeoutMs: 10_000 })
 
         let request: Request | undefined
         const provider = new OpenAICompatibleTitleProvider(
@@ -239,24 +239,24 @@ describe('TitleSuggestionService', () => {
 
     it('isolates createTitleSuggestionService configuration from ambient process.env when env is passed', async () => {
         const envKeys = [
-            'HAPI_TITLE_PROVIDER_BASE_URL',
-            'HAPI_TITLE_PROVIDER_API_KEY',
-            'HAPI_TITLE_PROVIDER_MODEL',
-            'HAPI_TITLE_SUGGESTION_RATE_LIMIT',
-            'HAPI_TITLE_SUGGESTION_RATE_WINDOW_MS',
-            'HAPI_TITLE_PROVIDER_MAX_TOKENS',
-            'HAPI_TITLE_PROVIDER_TIMEOUT_MS'
+            'GOTCHAGENT_TITLE_PROVIDER_BASE_URL',
+            'GOTCHAGENT_TITLE_PROVIDER_API_KEY',
+            'GOTCHAGENT_TITLE_PROVIDER_MODEL',
+            'GOTCHAGENT_TITLE_SUGGESTION_RATE_LIMIT',
+            'GOTCHAGENT_TITLE_SUGGESTION_RATE_WINDOW_MS',
+            'GOTCHAGENT_TITLE_PROVIDER_MAX_TOKENS',
+            'GOTCHAGENT_TITLE_PROVIDER_TIMEOUT_MS'
         ] as const
         const previous = new Map<string, string | undefined>()
         for (const key of envKeys) {
             previous.set(key, process.env[key])
         }
-        process.env.HAPI_TITLE_PROVIDER_BASE_URL = 'https://ambient.example/v1'
-        process.env.HAPI_TITLE_PROVIDER_API_KEY = 'ambient-secret'
-        process.env.HAPI_TITLE_PROVIDER_MODEL = 'ambient-model'
-        process.env.HAPI_TITLE_SUGGESTION_RATE_LIMIT = '1'
-        process.env.HAPI_TITLE_PROVIDER_MAX_TOKENS = '2048'
-        process.env.HAPI_TITLE_PROVIDER_TIMEOUT_MS = '15000'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_BASE_URL = 'https://ambient.example/v1'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_API_KEY = 'ambient-secret'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_MODEL = 'ambient-model'
+        process.env.GOTCHAGENT_TITLE_SUGGESTION_RATE_LIMIT = '1'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_MAX_TOKENS = '2048'
+        process.env.GOTCHAGENT_TITLE_PROVIDER_TIMEOUT_MS = '15000'
 
         try {
             const { store, sessionId } = makeStore()
@@ -268,9 +268,9 @@ describe('TitleSuggestionService', () => {
             })
 
             const explicit = createTitleSuggestionService(store, {
-                HAPI_TITLE_PROVIDER_BASE_URL: 'https://explicit.example/v1',
-                HAPI_TITLE_PROVIDER_API_KEY: 'explicit-secret',
-                HAPI_TITLE_PROVIDER_MODEL: 'explicit-model'
+                GOTCHAGENT_TITLE_PROVIDER_BASE_URL: 'https://explicit.example/v1',
+                GOTCHAGENT_TITLE_PROVIDER_API_KEY: 'explicit-secret',
+                GOTCHAGENT_TITLE_PROVIDER_MODEL: 'explicit-model'
             })
             expect(explicit.isConfigured()).toBe(true)
             await expect(explicit.suggestTitle(sessionId)).rejects.toMatchObject({

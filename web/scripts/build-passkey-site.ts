@@ -2,7 +2,7 @@ import { cp, mkdir, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 // Independent output: never deploy the marketing app/scripts to this origin.
-const outdir = resolve(import.meta.dir, '../../website/dist/auth')
+const outdir = resolve(import.meta.dir, '../../dist/auth')
 await rm(outdir, { recursive: true, force: true })
 await mkdir(outdir, { recursive: true })
 await cp(resolve(import.meta.dir, '../passkey-site'), outdir, { recursive: true })

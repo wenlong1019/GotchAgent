@@ -5,67 +5,68 @@ import { CHAT_SHORTCUTS_STORAGE_KEY, DEFAULT_CHAT_SHORTCUTS } from './chatShortc
 import { exportSettings, importSettings, SETTINGS_STORAGE_KEYS } from './settingsTransfer'
 
 /**
- * `hapi*` literals in storage code that are NOT settings: data, drafts, history,
+ * `gotchagent*` literals in storage code that are NOT settings: data, drafts, history,
  * per-session/per-path UI state, last-used values, dismissals, device-bound
  * state, credentials, trust grants, and event names.
  */
 const NOT_SETTINGS_KEYS = new Set([
     // Credentials, hub, device-bound state
-    'hapi_access_token::',
-    'hapi_passkey_session::',
-    'hapi_hub_url',
-    'hapi.push.disabled',
-    'hapi.push.vapidKey',
-    'hapi-sidebar-width',
+    'gotchagent_access_token::',
+    'gotchagent_passkey_session::',
+    'gotchagent_hub_url',
+    'gotchagent.push.disabled',
+    'gotchagent.push.vapidKey',
+    'gotchagent-sidebar-width',
     // Trust grant: an imported file must not be able to allow link schemes
-    'hapi-allowed-schemes',
+    'gotchagent-allowed-schemes',
     // Data, drafts, history, last-used values
-    'hapi.codexImportedSessions',
-    'hapi.sessionReadState.v1:',
-    'hapi.scratchlist.v1.',
-    'hapi-recent-skills',
-    'hapi:recentPaths',
-    'hapi:lastMachineId',
-    'hapi:newSession:agent',
-    'hapi:newSession:yolo',
-    'hapi:newSession:launchSettings:v1',
-    'hapi-share-transfers',
-    'hapi:composer-drafts',
-    'hapi:ask-user-question-drafts',
-    'hapi:new-session-form-draft',
-    'hapi:queued-edit-recovery',
-    'hapi:message-window:v2:',
+    'gotchagent.codexImportedSessions',
+    'gotchagent.sessionReadState.v1:',
+    'gotchagent.scratchlist.v1.',
+    'gotchagent-recent-skills',
+    'gotchagent:recentPaths',
+    'gotchagent:lastMachineId',
+    'gotchagent:newSession:agent',
+    'gotchagent:newSession:yolo',
+    'gotchagent:newSession:launchSettings:v1',
+    'gotchagent-share-transfers',
+    'gotchagent:composer-drafts',
+    'gotchagent:ask-user-question-drafts',
+    'gotchagent:new-session-form-draft',
+    'gotchagent:queued-edit-recovery',
+    'gotchagent:message-window:v2:',
     // Transient UI state and filters
-    'hapi.closed-projects.v1:',
-    'hapi.open-session-groups.v1:',
-    'hapi.dissolve-unconfirmed.v1:',
-    'hapi-dir-scroll-',
-    'hapi-dir-expanded-',
-    'hapi-file-candidate',
-    'hapi-files-tab',
-    'hapi-mention-inactive-collapsed',
-    'hapi-session-list-machine-filter',
-    'hapi.scratchlist-collapsed.v1.',
+    'gotchagent.closed-projects.v1:',
+    'gotchagent.open-session-groups.v1:',
+    'gotchagent.dissolve-unconfirmed.v1:',
+    'gotchagent-dir-scroll-',
+    'gotchagent-dir-expanded-',
+    'gotchagent-file-candidate',
+    'gotchagent-files-tab',
+    'gotchagent-mention-inactive-collapsed',
+    'gotchagent-session-list-machine-filter',
+    'gotchagent.scratchlist-collapsed.v1.',
     // Onboarding and dismissals
-    'hapi.nativeAppPromo.v1',
-    'hapi.fue.v1.',
-    'hapi.fue.v1.scratchlist-toggle',
-    'hapi-voice-context-notice',
-    'hapi.scratchlist.v2.banner-dismissed.',
-    'hapi.scratchlist.v2.migrated.',
+    'gotchagent.fue.v1.',
+    'gotchagent.fue.v1.scratchlist-toggle',
+    'gotchagent-voice-context-notice',
+    'gotchagent.scratchlist.v2.banner-dismissed.',
+    'gotchagent.scratchlist.v2.migrated.',
+    // The pairing URL literal gotchagent://bind is captured up to the colon.
+    'gotchagent:',
     // Not storage keys: event names and the export file format tag
-    'hapi-web-settings',
-    'hapi-chat-shortcuts-change',
-    'hapi-color-theme-change',
-    'hapi-composer-toolbar-layout-change',
-    'hapi-session-preview-limit-changed',
-    'hapi-tool-card-display-mode-change',
-    'hapi-transcription-providers-refresh',
-    'hapi-voice-backends-refresh',
-    'hapi-voice-input-change',
-    'hapi.push.subscriptionChanged',
-    'hapi.sessionReadState.changed',
-    'hapi:codex-imported-sessions-updated',
+    'gotchagent-web-settings',
+    'gotchagent-chat-shortcuts-change',
+    'gotchagent-color-theme-change',
+    'gotchagent-composer-toolbar-layout-change',
+    'gotchagent-session-preview-limit-changed',
+    'gotchagent-tool-card-display-mode-change',
+    'gotchagent-transcription-providers-refresh',
+    'gotchagent-voice-backends-refresh',
+    'gotchagent-voice-input-change',
+    'gotchagent.push.subscriptionChanged',
+    'gotchagent.sessionReadState.changed',
+    'gotchagent:codex-imported-sessions-updated',
 ])
 
 function sourceFiles(dir: string): string[] {
@@ -77,13 +78,13 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('SETTINGS_STORAGE_KEYS', () => {
-    it('classifies every hapi storage key as setting or not', () => {
+    it('classifies every gotchagent storage key as setting or not', () => {
         const roots = [resolve(__dirname, '..'), resolve(__dirname, '../../../shared/src')]
         const found = new Set<string>()
         for (const file of roots.flatMap(sourceFiles)) {
             const source = readFileSync(file, 'utf8')
             if (!/localStorage|STORAGE_KEY/.test(source)) continue
-            for (const match of source.matchAll(/['"`](hapi[-._:][\w.:-]*)/g)) found.add(match[1])
+            for (const match of source.matchAll(/['"`](gotchagent[-._:][\w.:-]*)/g)) found.add(match[1])
         }
         const settings = new Set(SETTINGS_STORAGE_KEYS)
         const unclassified = [...found].filter((key) => !settings.has(key) && !NOT_SETTINGS_KEYS.has(key))
@@ -97,35 +98,35 @@ describe('settings export/import', () => {
     beforeEach(() => localStorage.clear())
 
     it('round-trips settings and ignores everything else', () => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.setItem('hapi-machine-labels', '{"m1":"Laptop"}')
-        localStorage.setItem('hapi_access_token::https://hub', 'secret')
-        localStorage.setItem('hapi_passkey_session::https://hub', 'secret')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.setItem('gotchagent-machine-labels', '{"m1":"Laptop"}')
+        localStorage.setItem('gotchagent_access_token::https://hub', 'secret')
+        localStorage.setItem('gotchagent_passkey_session::https://hub', 'secret')
         const file = exportSettings()
-        expect(file.settings).toEqual({ 'hapi-appearance': 'dark', 'hapi-machine-labels': '{"m1":"Laptop"}' })
+        expect(file.settings).toEqual({ 'gotchagent-appearance': 'dark', 'gotchagent-machine-labels': '{"m1":"Laptop"}' })
 
         localStorage.clear()
-        localStorage.setItem('hapi-font-scale', '1.2')
-        localStorage.setItem('hapi-tool-grouping-mode', 'classified') // legacy fallback must not survive import
+        localStorage.setItem('gotchagent-font-scale', '1.2')
+        localStorage.setItem('gotchagent-tool-grouping-mode', 'classified') // legacy fallback must not survive import
         expect(importSettings(JSON.stringify({
             ...file,
-            settings: { ...file.settings, 'hapi_hub_url': 'https://evil', 'hapi-lang': 42 },
+            settings: { ...file.settings, 'gotchagent_hub_url': 'https://evil', 'gotchagent-lang': 42 },
         }))).toBe(2)
-        expect(localStorage.getItem('hapi-appearance')).toBe('dark')
-        expect(localStorage.getItem('hapi-machine-labels')).toBe('{"m1":"Laptop"}')
-        expect(localStorage.getItem('hapi-font-scale')).toBeNull()
-        expect(localStorage.getItem('hapi-tool-grouping-mode')).toBeNull()
-        expect(localStorage.getItem('hapi_hub_url')).toBeNull()
-        expect(localStorage.getItem('hapi-lang')).toBeNull()
+        expect(localStorage.getItem('gotchagent-appearance')).toBe('dark')
+        expect(localStorage.getItem('gotchagent-machine-labels')).toBe('{"m1":"Laptop"}')
+        expect(localStorage.getItem('gotchagent-font-scale')).toBeNull()
+        expect(localStorage.getItem('gotchagent-tool-grouping-mode')).toBeNull()
+        expect(localStorage.getItem('gotchagent_hub_url')).toBeNull()
+        expect(localStorage.getItem('gotchagent-lang')).toBeNull()
     })
 
     it('rejects files that are not settings exports without touching storage', () => {
-        localStorage.setItem('hapi-appearance', 'dark')
+        localStorage.setItem('gotchagent-appearance', 'dark')
         expect(() => importSettings('{"settings":{}}')).toThrow()
-        expect(() => importSettings('{"format":"hapi-web-settings","version":1,"settings":[]}')).toThrow()
-        expect(() => importSettings('{"format":"hapi-web-settings","version":2,"settings":{}}')).toThrow()
+        expect(() => importSettings('{"format":"gotchagent-web-settings","version":1,"settings":[]}')).toThrow()
+        expect(() => importSettings('{"format":"gotchagent-web-settings","version":2,"settings":{}}')).toThrow()
         expect(() => importSettings('not json')).toThrow()
-        expect(localStorage.getItem('hapi-appearance')).toBe('dark')
+        expect(localStorage.getItem('gotchagent-appearance')).toBe('dark')
     })
 
     it('round-trips custom chat shortcuts', () => {

@@ -1,7 +1,7 @@
 import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-const STORAGE_KEY = 'hapi-reasoning-collapsed'
+const STORAGE_KEY = 'gotchagent-reasoning-collapsed'
 
 describe('useReasoningCollapse cold load', () => {
     afterEach(() => {

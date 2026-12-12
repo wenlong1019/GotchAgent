@@ -14,8 +14,8 @@ import {
     ELEVENLABS_API_BASE,
     VOICE_AGENT_NAME,
     buildVoiceAgentConfig
-} from '@hapi/protocol/voice'
-import type { VoiceBackendType } from '@hapi/protocol/voice'
+} from '@gotchagent/protocol/voice'
+import type { VoiceBackendType } from '@gotchagent/protocol/voice'
 
 export interface VoiceTokenResponse {
     allowed: boolean
@@ -89,9 +89,9 @@ export interface CreateAgentResult {
 }
 
 /**
- * Find an existing "Hapi Voice Assistant" agent using the provided API key.
+ * Find an existing "GotchAgent Voice Assistant" agent using the provided API key.
  */
-export async function findHapiAgent(apiKey: string): Promise<FindAgentResult> {
+export async function findGotchAgentAgent(apiKey: string): Promise<FindAgentResult> {
     try {
         const response = await fetch(`${ELEVENLABS_API_BASE}/convai/agents`, {
             method: 'GET',
@@ -112,10 +112,10 @@ export async function findHapiAgent(apiKey: string): Promise<FindAgentResult> {
         const data = await response.json() as { agents?: ElevenLabsAgent[] }
         const agents: ElevenLabsAgent[] = data.agents || []
 
-        const hapiAgent = agents.find(agent => agent.name === VOICE_AGENT_NAME)
+        const gotchagentAgent = agents.find(agent => agent.name === VOICE_AGENT_NAME)
 
-        if (hapiAgent) {
-            return { success: true, agentId: hapiAgent.agent_id }
+        if (gotchagentAgent) {
+            return { success: true, agentId: gotchagentAgent.agent_id }
         } else {
             return { success: false, error: `No agent named "${VOICE_AGENT_NAME}" found` }
         }
@@ -125,11 +125,11 @@ export async function findHapiAgent(apiKey: string): Promise<FindAgentResult> {
 }
 
 /**
- * Create or update the "Hapi Voice Assistant" agent with our default configuration.
+ * Create or update the "GotchAgent Voice Assistant" agent with our default configuration.
  */
-export async function createOrUpdateHapiAgent(apiKey: string): Promise<CreateAgentResult> {
+export async function createOrUpdateGotchAgentAgent(apiKey: string): Promise<CreateAgentResult> {
     try {
-        const findResult = await findHapiAgent(apiKey)
+        const findResult = await findGotchAgentAgent(apiKey)
         const existingAgentId = findResult.success ? findResult.agentId : null
 
         const agentConfig = buildVoiceAgentConfig()

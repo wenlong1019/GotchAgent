@@ -2,7 +2,7 @@ import chalk from 'chalk'
 import { initializeToken } from '@/ui/tokenInit'
 import { maybeAutoStartServer } from '@/utils/autoStartServer'
 import { authAndSetupMachineIfNeeded } from '@/ui/auth'
-import { Flavors } from '@hapi/protocol/modes'
+import { Flavors } from '@gotchagent/protocol/modes'
 import { parseRemoteAgentCommandOptions } from './agentCommandOptions'
 import type { CommandDefinition } from './types'
 

@@ -24,9 +24,9 @@ afterEach(() => {
 })
 
 function tempDatabasePath(tag: string): string {
-    const dir = mkdtempSync(join(tmpdir(), `hapi-migration-v39-${tag}-`))
+    const dir = mkdtempSync(join(tmpdir(), `gotchagent-migration-v39-${tag}-`))
     tempDirs.push(dir)
-    return join(dir, 'hapi.db')
+    return join(dir, 'gotchagent.db')
 }
 
 const RECEIPT_OBJECTS = ['idx_session_receipts_child', 'idx_session_receipts_parent', 'session_receipts']

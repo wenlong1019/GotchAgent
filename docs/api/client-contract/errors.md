@@ -1,5 +1,5 @@
 ---
-description: "Error semantics, status codes and response shapes for HAPI hub /api endpoints."
+description: "Error semantics, status codes and response shapes for GotchAgent hub /api endpoints."
 ---
 
 # Errors

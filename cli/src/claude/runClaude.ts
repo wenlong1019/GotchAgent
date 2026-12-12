@@ -6,7 +6,7 @@ import { MessageQueue2 } from '@/utils/MessageQueue2';
 import { classifyClaudeSlashCatalog, extractSDKMetadata } from '@/claude/sdk/metadataExtractor';
 import { parseSpecialCommand } from '@/parsers/specialCommands';
 import { getEnvironmentInfo } from '@/ui/doctor';
-import { startHappyServer, toClaudeAllowedHapiMcpTools } from '@/claude/utils/startHappyServer';
+import { startHappyServer, toClaudeAllowedGotchAgentMcpTools } from '@/claude/utils/startHappyServer';
 import { startHookServer } from '@/claude/utils/startHookServer';
 import { generateHookSettingsFile, cleanupHookSettingsFile } from '@/modules/common/hooks/generateHookSettings';
 import { forwardClaudeAutoCompactionStart } from './utils/autoCompactionHook';
@@ -15,9 +15,9 @@ import type { Session } from './session';
 import { bootstrapExistingSession, bootstrapSession } from '@/agent/sessionFactory';
 import { registerLocalHandoffHandler } from '@/agent/localHandoff';
 import { createModeChangeHandler, createRunnerLifecycle, setControlledByUser } from '@/agent/runnerLifecycle';
-import { isPermissionModeAllowedForFlavor } from '@hapi/protocol';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
-import { PermissionModeSchema } from '@hapi/protocol/schemas';
+import { isPermissionModeAllowedForFlavor } from '@gotchagent/protocol';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
+import { PermissionModeSchema } from '@gotchagent/protocol/schemas';
 import { formatAttachmentsForClaude, formatMessageWithAttachments } from '@/utils/attachmentFormatter';
 import { normalizeClaudeSessionModel } from './model';
 import { normalizeClaudeSessionEffort } from './effort';
@@ -40,7 +40,7 @@ export interface StartOptions {
     startedBy?: 'runner' | 'terminal'
     existingSessionId?: string
     /**
-     * Fresh-spawn reserved hub id from `--hapi-session-id` (create/getOrCreate).
+     * Fresh-spawn reserved hub id from `--gotchagent-session-id` (create/getOrCreate).
      * Distinct from `existingSessionId` / `--existing-session-id` (reopen).
      */
     reservedSessionId?: string
@@ -53,7 +53,7 @@ export async function runClaude(options: StartOptions = {}): Promise<void> {
     const startedBy = options.startedBy ?? 'terminal';
 
     // Log environment info at startup
-    logger.debugLargeJson('[START] HAPI process started', getEnvironmentInfo());
+    logger.debugLargeJson('[START] GotchAgent process started', getEnvironmentInfo());
     logger.debug(`[START] Options: startedBy=${startedBy}, startingMode=${options.startingMode}`);
 
     // Validate runner spawn requirements
@@ -151,9 +151,9 @@ export async function runClaude(options: StartOptions = {}): Promise<void> {
         logger.debug('[start] Failed to update session metadata:', error);
     });
 
-    // Start HAPI MCP server (pass session cwd so spawn_peer "." anchors here)
+    // Start GotchAgent MCP server (pass session cwd so spawn_peer "." anchors here)
     const happyServer = await startHappyServer(session, { workingDirectory });
-    logger.debug(`[START] HAPI MCP server started at ${happyServer.url}`);
+    logger.debug(`[START] GotchAgent MCP server started at ${happyServer.url}`);
 
     const formatFailureReason = (message: string): string => {
         const maxLength = 200;
@@ -209,7 +209,7 @@ export async function runClaude(options: StartOptions = {}): Promise<void> {
             }
 
             // Local mode has no SDK stream; derive thinking from turn hooks.
-            // PreToolUse also covers a turn HAPI attached to mid-flight.
+            // PreToolUse also covers a turn GotchAgent attached to mid-flight.
             if (currentSession?.mode === 'local' && sessionId === currentSession.sessionId) {
                 const event = data.hook_event_name;
                 if (event === 'UserPromptSubmit') {
@@ -1224,7 +1224,7 @@ export async function runClaude(options: StartOptions = {}): Promise<void> {
             startingMode,
             messageQueue,
             api,
-            allowedTools: toClaudeAllowedHapiMcpTools(happyServer.toolNames),
+            allowedTools: toClaudeAllowedGotchAgentMcpTools(happyServer.toolNames),
             onModeChange: createModeChangeHandler(session),
             onSessionReady: (sessionInstance) => {
                 currentSessionRef.current = sessionInstance;
@@ -1256,7 +1256,7 @@ export async function runClaude(options: StartOptions = {}): Promise<void> {
                 syncSessionModes();
             },
             mcpServers: {
-                'hapi': {
+                'gotchagent': {
                     type: 'http' as const,
                     url: happyServer.url,
                 }

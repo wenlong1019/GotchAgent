@@ -1,11 +1,10 @@
 import type { EncryptedPushRequest, NativePushSendOutcome, EncryptedPushTransport, NativePushPlatform } from './transport'
 
 export const RELAY_REQUEST_TIMEOUT_MS = 10_000
-export const DEFAULT_PUSH_RELAY_URL = 'https://push.hapi.run'
 
 /**
  * Relay transport: POST `{relayUrl}/v1/push` with the encrypted envelope.
- * The relay owns the APNs/FCM credentials for the official apps; it forwards
+ * The relay owns the APNs/FCM credentials for the operator’s apps; it forwards
  * ciphertext only (see envelope.ts - the relay cannot decrypt).
  *
  * Response contract (PUSH SPEC v1):

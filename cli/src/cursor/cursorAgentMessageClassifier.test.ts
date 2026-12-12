@@ -226,7 +226,7 @@ describe('classifyCursorAgentMessage', () => {
 
     it('classifies RetriableError prefix from cursor session (real session 0e04ebe7)', () => {
         // Regression: 2026-06-20 session 0e04ebe7 ("teams structure").
-        // Cursor ACP session (metadata.flavor=cursor) but HAPI persists
+        // Cursor ACP session (metadata.flavor=cursor) but GotchAgent persists
         // agent text in a codex-shaped envelope via convertAgentMessage —
         // that is NOT the Codex runner. The inline error used RetriableError
         // instead of Error: T: and was followed immediately by ready.

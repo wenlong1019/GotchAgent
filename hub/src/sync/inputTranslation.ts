@@ -24,12 +24,12 @@ type TranslationFetch = (input: string | URL | Request, init?: RequestInit) => P
 export type InputTranslationProvider = { translate(text: string): Promise<string> }
 
 /**
- * Dedicated `HAPI_TRANSLATION_PROVIDER_*` settings win; otherwise reuse the
+ * Dedicated `GOTCHAGENT_TRANSLATION_PROVIDER_*` settings win; otherwise reuse the
  * title provider so a hub with one OpenAI-compatible endpoint needs no extra
  * configuration.
  */
 export type TranslationProviderConfig = OpenAICompatibleTitleProviderConfig & {
-    /** Sent as `reasoning_effort` when set (HAPI_TRANSLATION_PROVIDER_REASONING_EFFORT). */
+    /** Sent as `reasoning_effort` when set (GOTCHAGENT_TRANSLATION_PROVIDER_REASONING_EFFORT). */
     reasoningEffort?: string
 }
 
@@ -37,14 +37,14 @@ export function readTranslationProviderConfig(
     env: TitleProviderEnvironment = process.env
 ): TranslationProviderConfig | null {
     const dedicated = readTitleProviderConfig({
-        HAPI_TITLE_PROVIDER_BASE_URL: env.HAPI_TRANSLATION_PROVIDER_BASE_URL,
-        HAPI_TITLE_PROVIDER_API_KEY: env.HAPI_TRANSLATION_PROVIDER_API_KEY,
-        HAPI_TITLE_PROVIDER_MODEL: env.HAPI_TRANSLATION_PROVIDER_MODEL
+        GOTCHAGENT_TITLE_PROVIDER_BASE_URL: env.GOTCHAGENT_TRANSLATION_PROVIDER_BASE_URL,
+        GOTCHAGENT_TITLE_PROVIDER_API_KEY: env.GOTCHAGENT_TRANSLATION_PROVIDER_API_KEY,
+        GOTCHAGENT_TITLE_PROVIDER_MODEL: env.GOTCHAGENT_TRANSLATION_PROVIDER_MODEL
     })
     const config = dedicated ?? readTitleProviderConfig(env)
     if (!config) return null
-    const timeout = Number(env.HAPI_TRANSLATION_PROVIDER_TIMEOUT_MS)
-    const reasoningEffort = env.HAPI_TRANSLATION_PROVIDER_REASONING_EFFORT?.trim()
+    const timeout = Number(env.GOTCHAGENT_TRANSLATION_PROVIDER_TIMEOUT_MS)
+    const reasoningEffort = env.GOTCHAGENT_TRANSLATION_PROVIDER_REASONING_EFFORT?.trim()
     return {
         ...config,
         timeoutMs: Number.isSafeInteger(timeout) && timeout > 0 ? timeout : INPUT_TRANSLATION_TIMEOUT_MS,

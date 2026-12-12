@@ -10,10 +10,10 @@ import { join } from 'node:path'
  * can mint a unique path per run and setup.ts can inject it - no machine-global
  * fixed file, and no shared path between concurrent runs in the same tree.
  */
-export const HAPI_TEST_CONFIG_PROVIDE_KEY = 'hapiTestConfigFile' as const
+export const GOTCHAGENT_TEST_CONFIG_PROVIDE_KEY = 'gotchagentTestConfigFile' as const
 
 export function makeUniqueTestConfigFile(): string {
-    return join(tmpdir(), `hapi-test-config-${randomBytes(8).toString('hex')}.json`)
+    return join(tmpdir(), `gotchagent-test-config-${randomBytes(8).toString('hex')}.json`)
 }
 
 /**
@@ -24,7 +24,7 @@ export function makeUniqueTestConfigFile(): string {
 export function requireInjectedTestConfigFile(value: unknown): string {
     if (typeof value !== 'string' || value.length === 0) {
         throw new Error(
-            `[test setup] vitest inject(${HAPI_TEST_CONFIG_PROVIDE_KEY}) returned no path ` +
+            `[test setup] vitest inject(${GOTCHAGENT_TEST_CONFIG_PROVIDE_KEY}) returned no path ` +
                 `(got ${String(value)}). globalSetup must provide a unique per-run config path; ` +
                 'do not fall back to a fixed /tmp name.'
         )

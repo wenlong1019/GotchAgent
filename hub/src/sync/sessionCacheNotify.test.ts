@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import type { SyncEvent } from '@hapi/protocol/types'
-import { SessionBlockedAckSchema } from '@hapi/protocol/schemas'
+import type { SyncEvent } from '@gotchagent/protocol/types'
+import { SessionBlockedAckSchema } from '@gotchagent/protocol/schemas'
 import { Store } from '../store'
 import { ACK_KEYS_RETENTION_LIMIT } from '../store/sessions'
 import type { EventPublisher } from './eventPublisher'
@@ -865,7 +865,7 @@ describe('a maintenance turn does not invalidate the footer (#1717)', () => {
     })
 
     it('never confirms an IMMEDIATE /compact sent through the ordinary queue path (cold-review round 24)', () => {
-        // Sending /compact as an ordinary message (e.g. from HAPI itself,
+        // Sending /compact as an ordinary message (e.g. from GotchAgent itself,
         // rather than OpenCode scheduling it internally) queues it first —
         // `markMessageQueued` flips `thinking` true and `thinkingConfirmed`
         // false BEFORE the CLI ever acknowledges it is maintenance. By the

@@ -3,7 +3,7 @@ import {
     notifyBlockerKey,
     requestBlockerKey,
     getNotifyBlockReason
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import type { SessionSummary } from '@/types/api'
 import { hasUnseenContent } from '@/lib/sessionLastSeen'
 

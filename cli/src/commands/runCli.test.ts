@@ -51,12 +51,17 @@ describe('CLI entrypoint', () => {
         vi.restoreAllMocks()
     })
 
-    it.each(['--help', '-h', 'help', '--version', '-v'])('handles top-level %s without session initialization', async (arg) => {
+    it.each(['--help', '-h', 'help', 'version', '--version', '-v'])('handles top-level %s without session initialization', async (arg) => {
         getCliArgsMock.mockReturnValue([arg])
         await runCli()
 
         const output = vi.mocked(console.log).mock.calls.flat().join('\n')
-        expect(output).toContain(arg === '-v' || arg === '--version' ? 'hapi version:' : 'HAPI - Coding agents')
+        if (['-v', '--version', 'version'].includes(arg)) expect(output).toMatch(/^GotchAgent \d+\.\d+\.\d+/)
+        else expect(output).toContain('GotchAgent - Coding agents')
+        if (arg === '--help') {
+            expect(output).toContain('gotchagent init')
+            expect(output).toContain('gotchagent job')
+        }
         expect(output).not.toContain('Claude Code Options')
         expect(resolveCommandMock).not.toHaveBeenCalled()
         expect(selectAgentMock).not.toHaveBeenCalled()
@@ -131,7 +136,7 @@ describe('CLI entrypoint', () => {
         await runCli()
 
         expect(process.exitCode).toBe(1)
-        expect(console.error).toHaveBeenCalledWith(expect.stringContaining('hapi <agent>'))
+        expect(console.error).toHaveBeenCalledWith(expect.stringContaining('gotchagent <agent>'))
         expect(selectAgentMock).not.toHaveBeenCalled()
         expect(runMock).not.toHaveBeenCalled()
         expect(ensureRuntimeAssetsMock).not.toHaveBeenCalled()

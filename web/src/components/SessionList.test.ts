@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toSessionSummary, type Session } from '@hapi/protocol'
+import { toSessionSummary, type Session } from '@gotchagent/protocol'
 import type { SessionSummary } from '@/types/api'
 import { sessionIsUnread } from '@/lib/sessionAttention'
 import {
@@ -63,12 +63,12 @@ describe('getWorktreeSessionLabel', () => {
         const session = makeSession({
             id: 'worktree-session',
             metadata: {
-                path: '/work/hapi-worktrees/fix-resume',
+                path: '/work/gotchagent-worktrees/fix-resume',
                 worktree: {
-                    basePath: '/work/hapi',
+                    basePath: '/work/gotchagent',
                     branch: 'fix/resume',
                     name: 'fix-resume',
-                    worktreePath: '/work/hapi-worktrees/fix-resume'
+                    worktreePath: '/work/gotchagent-worktrees/fix-resume'
                 }
             }
         })
@@ -79,7 +79,7 @@ describe('getWorktreeSessionLabel', () => {
     it('does not add a subtitle to ordinary sessions', () => {
         const session = makeSession({
             id: 'ordinary-session',
-            metadata: { path: '/work/hapi' }
+            metadata: { path: '/work/gotchagent' }
         })
 
         expect(getWorktreeSessionLabel(session)).toBeNull()
@@ -89,12 +89,12 @@ describe('getWorktreeSessionLabel', () => {
         const session = makeSession({
             id: 'windows-worktree-session',
             metadata: {
-                path: 'C:\\work\\hapi-worktrees\\fix-resume',
+                path: 'C:\\work\\gotchagent-worktrees\\fix-resume',
                 worktree: {
-                    basePath: 'C:\\work\\hapi',
+                    basePath: 'C:\\work\\gotchagent',
                     branch: 'fix/resume',
                     name: '   ',
-                    worktreePath: 'C:\\work\\hapi-worktrees\\fix-resume\\'
+                    worktreePath: 'C:\\work\\gotchagent-worktrees\\fix-resume\\'
                 }
             }
         })
@@ -309,7 +309,7 @@ describe('isSidebarEmptySessionStub', () => {
     it('treats inactive sessions without agent id or title as stubs', () => {
         expect(isSidebarEmptySessionStub(makeSession({
             id: 'stub',
-            metadata: { path: '/work/hapi' }
+            metadata: { path: '/work/gotchagent' }
         }))).toBe(true)
     })
 
@@ -317,21 +317,21 @@ describe('isSidebarEmptySessionStub', () => {
         expect(isSidebarEmptySessionStub(makeSession({
             id: 'live',
             active: true,
-            metadata: { path: '/work/hapi' }
+            metadata: { path: '/work/gotchagent' }
         }))).toBe(false)
     })
 
     it('does not treat sessions with agentSessionId as stubs', () => {
         expect(isSidebarEmptySessionStub(makeSession({
             id: 'resume',
-            metadata: { path: '/work/hapi', agentSessionId: 'thread-1' }
+            metadata: { path: '/work/gotchagent', agentSessionId: 'thread-1' }
         }))).toBe(false)
     })
 
     it('does not treat sessions with summary text as stubs', () => {
         expect(isSidebarEmptySessionStub(makeSession({
             id: 'titled',
-            metadata: { path: '/work/hapi', summary: { text: 'Fix sidebar' } }
+            metadata: { path: '/work/gotchagent', summary: { text: 'Fix sidebar' } }
         }))).toBe(false)
     })
 })
@@ -339,10 +339,10 @@ describe('isSidebarEmptySessionStub', () => {
 describe('prepareSidebarSessions', () => {
     it('hides inactive empty stubs but keeps real sessions', () => {
         const sessions = [
-            makeSession({ id: 'stub', metadata: { path: '/work/hapi' } }),
+            makeSession({ id: 'stub', metadata: { path: '/work/gotchagent' } }),
             makeSession({
                 id: 'real',
-                metadata: { path: '/work/hapi', agentSessionId: 'thread-1', summary: { text: 'Real chat' } }
+                metadata: { path: '/work/gotchagent', agentSessionId: 'thread-1', summary: { text: 'Real chat' } }
             })
         ]
 
@@ -360,7 +360,7 @@ describe('prepareSidebarSessions', () => {
             activeAt: 0,
             updatedAt: 100,
             metadata: {
-                path: '/work/hapi',
+                path: '/work/gotchagent',
                 host: 'local',
                 flavor: 'pi',
                 piSessionId: 'pi-session-1',
@@ -385,10 +385,10 @@ describe('prepareSidebarSessions', () => {
 
     it('keeps the selected inactive stub visible', () => {
         const sessions = [
-            makeSession({ id: 'stub', metadata: { path: '/work/hapi' } }),
+            makeSession({ id: 'stub', metadata: { path: '/work/gotchagent' } }),
             makeSession({
                 id: 'real',
-                metadata: { path: '/work/hapi', agentSessionId: 'thread-1' }
+                metadata: { path: '/work/gotchagent', agentSessionId: 'thread-1' }
             })
         ]
 
@@ -398,8 +398,8 @@ describe('prepareSidebarSessions', () => {
 
     it('keeps a pinned inactive stub visible', () => {
         const sessions = [
-            makeSession({ id: 'pinned-stub', pinned: true, metadata: { path: '/work/hapi' } }),
-            makeSession({ id: 'stub', metadata: { path: '/work/hapi' } })
+            makeSession({ id: 'pinned-stub', pinned: true, metadata: { path: '/work/gotchagent' } }),
+            makeSession({ id: 'stub', metadata: { path: '/work/gotchagent' } })
         ]
 
         const result = prepareSidebarSessions(sessions)
@@ -408,15 +408,15 @@ describe('prepareSidebarSessions', () => {
 
     it('deduplicates before filtering stubs', () => {
         const sessions = [
-            makeSession({ id: 'stub', metadata: { path: '/work/hapi' } }),
+            makeSession({ id: 'stub', metadata: { path: '/work/gotchagent' } }),
             makeSession({
                 id: 'older',
-                metadata: { path: '/work/hapi', agentSessionId: 'thread-1' },
+                metadata: { path: '/work/gotchagent', agentSessionId: 'thread-1' },
                 updatedAt: 100
             }),
             makeSession({
                 id: 'newer',
-                metadata: { path: '/work/hapi', agentSessionId: 'thread-1' },
+                metadata: { path: '/work/gotchagent', agentSessionId: 'thread-1' },
                 updatedAt: 200
             })
         ]
@@ -428,7 +428,7 @@ describe('prepareSidebarSessions', () => {
 
 describe('shouldShowSessionInSidebar', () => {
     it('always shows active, selected, and pinned sessions', () => {
-        const stub = makeSession({ id: 'stub', metadata: { path: '/work/hapi' } })
+        const stub = makeSession({ id: 'stub', metadata: { path: '/work/gotchagent' } })
         expect(shouldShowSessionInSidebar(stub)).toBe(false)
         expect(shouldShowSessionInSidebar(stub, 'stub')).toBe(true)
         expect(shouldShowSessionInSidebar({ ...stub, active: true })).toBe(true)
@@ -439,7 +439,7 @@ describe('shouldShowSessionInSidebar', () => {
         const stub = makeSession({
             id: 'job-stub',
             active: false,
-            metadata: { path: '/work/hapi' },
+            metadata: { path: '/work/gotchagent' },
             attachedJob: {
                 key: 'beets',
                 label: 'beets import',
@@ -461,7 +461,7 @@ describe('session list search helpers', () => {
         const session = makeSession({
             id: 'session-1',
             metadata: {
-                path: '/work/hapi',
+                path: '/work/gotchagent',
                 name: 'Fix Bot Review',
                 flavor: 'codex',
                 machineId: 'machine-1'
@@ -478,24 +478,24 @@ describe('session list search helpers', () => {
         const session = makeSession({
             id: 'worktree-session',
             metadata: {
-                path: '/work/hapi',
+                path: '/work/gotchagent',
                 worktree: {
-                    basePath: '/work/hapi',
+                    basePath: '/work/gotchagent',
                     branch: 'fix/sidebar-search',
                     name: 'sidebar-search',
-                    worktreePath: '/work/hapi-worktrees/fix-sidebar-search'
+                    worktreePath: '/work/gotchagent-worktrees/fix-sidebar-search'
                 }
             }
         })
 
         expect(sessionMatchesQuery(session, normalizeSearch('sidebar-search'), 'desktop')).toBe(true)
-        expect(sessionMatchesQuery(session, normalizeSearch('hapi-worktrees'), 'desktop')).toBe(true)
+        expect(sessionMatchesQuery(session, normalizeSearch('gotchagent-worktrees'), 'desktop')).toBe(true)
     })
 
     it('keeps metadata search independent from message content', () => {
         const session = makeSession({
             id: 'metadata-session',
-            metadata: { path: '/work/hapi', name: 'Session title' }
+            metadata: { path: '/work/gotchagent', name: 'Session title' }
         })
 
         expect(sessionMatchesQuery(session, normalizeSearch('session title'), 'desktop')).toBe(true)
@@ -506,7 +506,7 @@ describe('session list search helpers', () => {
         const session = makeSession({
             id: 'session-123',
             metadata: {
-                path: '/work/hapi',
+                path: '/work/gotchagent',
                 name: 'Fix Bot Review',
                 flavor: 'codex'
             }
@@ -526,7 +526,7 @@ describe('session list search helpers', () => {
         })
         const nonMatching = makeSession({
             id: 'non-matching-session',
-            metadata: { path: '/work/hapi', name: 'Current task' }
+            metadata: { path: '/work/gotchagent', name: 'Current task' }
         })
 
         expect(sessionMatchesSearchMode(matching, 'archive', 'desktop', 'default')).toBe(true)
@@ -538,7 +538,7 @@ describe('session list search helpers', () => {
     it('preserves wildcard matching when excluding sessions', () => {
         const matching = makeSession({
             id: 'session-123',
-            metadata: { path: '/work/hapi', name: 'Fix Bot Review' }
+            metadata: { path: '/work/gotchagent', name: 'Fix Bot Review' }
         })
 
         expect(sessionMatchesSearchMode(matching, '*bot*', 'desktop', 'exclude')).toBe(false)
@@ -552,7 +552,7 @@ describe('getVisibleSessionPreview', () => {
             id: `s-${index + 1}`,
             active: index === 4,
             pendingRequestsCount: index === 4 ? 1 : 0,
-            metadata: { path: '/work/hapi' },
+            metadata: { path: '/work/gotchagent' },
             updatedAt: 100 - index
         }))
 
@@ -567,7 +567,7 @@ describe('getVisibleSessionPreview', () => {
     it('keeps unread sessions inside the preview without promoting them', () => {
         const sessions = Array.from({ length: 6 }, (_, index) => makeSession({
             id: `s-${index + 1}`,
-            metadata: { path: '/work/hapi' },
+            metadata: { path: '/work/gotchagent' },
             updatedAt: 100 - index
         }))
 
@@ -584,7 +584,7 @@ describe('getVisibleSessionPreview', () => {
             id: `s-${index + 1}`,
             active: index < 3,
             pendingRequestsCount: index >= 4 ? 1 : 0,
-            metadata: { path: '/work/hapi' },
+            metadata: { path: '/work/gotchagent' },
             updatedAt: 100 - index
         }))
 
@@ -597,7 +597,7 @@ describe('getVisibleSessionPreview', () => {
         const sessions = Array.from({ length: 6 }, (_, index) => makeSession({
             id: `s-${index + 1}`,
             active: true,
-            metadata: { path: '/work/hapi' },
+            metadata: { path: '/work/gotchagent' },
             updatedAt: 100 - index
         }))
 
@@ -609,7 +609,7 @@ describe('getVisibleSessionPreview', () => {
     it('does not move an already-visible selected session to the top', () => {
         const sessions = Array.from({ length: 6 }, (_, index) => makeSession({
             id: `s-${index + 1}`,
-            metadata: { path: '/work/hapi' },
+            metadata: { path: '/work/gotchagent' },
             updatedAt: 100 - index
         }))
 
@@ -624,7 +624,7 @@ describe('getVisibleSessionPreview', () => {
     it('returns all sessions when expanded', () => {
         const sessions = Array.from({ length: 4 }, (_, index) => makeSession({
             id: `s-${index + 1}`,
-            metadata: { path: '/work/hapi' }
+            metadata: { path: '/work/gotchagent' }
         }))
 
         expect(getVisibleSessionPreview(sessions, { expanded: true, limit: 2 })).toHaveLength(4)
@@ -912,26 +912,26 @@ describe('getPreviousSessionVisibleCount', () => {
 describe('expandSelectedSessionCollapseOverrides', () => {
     it('expands the collapsed project group, but preserves session preview folding', () => {
         const overrides = new Map<string, boolean>([
-            ['machine-1::/work/hapi', true],
-            ['sessions::machine-1::/work/hapi', true]
+            ['machine-1::/work/gotchagent', true],
+            ['sessions::machine-1::/work/gotchagent', true]
         ])
 
         const result = expandSelectedSessionCollapseOverrides(overrides, {
-            key: 'machine-1::/work/hapi'
+            key: 'machine-1::/work/gotchagent'
         })
 
-        expect(result.get('machine-1::/work/hapi')).toBe(false)
-        expect(result.get('sessions::machine-1::/work/hapi')).toBe(true)
+        expect(result.get('machine-1::/work/gotchagent')).toBe(false)
+        expect(result.get('sessions::machine-1::/work/gotchagent')).toBe(true)
     })
 
     it('leaves missing session preview override unset', () => {
         const overrides = new Map<string, boolean>()
 
         const result = expandSelectedSessionCollapseOverrides(overrides, {
-            key: 'machine-1::/work/hapi'
+            key: 'machine-1::/work/gotchagent'
         })
 
-        expect(result.has('sessions::machine-1::/work/hapi')).toBe(false)
+        expect(result.has('sessions::machine-1::/work/gotchagent')).toBe(false)
     })
 })
 

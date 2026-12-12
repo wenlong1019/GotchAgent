@@ -7,8 +7,8 @@ import { configureDesktop } from './codexDesktop'
 describe.skipIf(process.platform === 'win32')('macOS desktop setup', () => {
     const launchctl = '/bin/launchctl'
     const flag = 'CODEX_APP_SERVER_USE_LOCAL_DAEMON'
-    const ownerFlag = 'HAPI_CODEX_DESKTOP_DAEMON_FLAG_OWNER'
-    const label = 'com.hapi.chatgpt-desktop'
+    const ownerFlag = 'GOTCHAGENT_CODEX_DESKTOP_DAEMON_FLAG_OWNER'
+    const label = 'com.gotchagent.chatgpt-desktop'
     const uid = process.getuid?.() ?? -1
     const domain = `gui/${uid}`
     const target = `${domain}/${label}`
@@ -48,11 +48,11 @@ describe.skipIf(process.platform === 'win32')('macOS desktop setup', () => {
     })
 
     const configure = (action: 'setup' | 'remove' = 'setup', restart = false) => configureDesktop(action, restart, { uid, homedir }, run, {
-        command: '/path/to/hapi', args: ['codex-desktop', '_sync'], hapiHome: join(homedir, '.hapi')
+        command: '/path/to/gotchagent', args: ['codex-desktop', '_sync'], gotchagentHome: join(homedir, '.gotchagent')
     })
 
     beforeEach(async () => {
-        homedir = await mkdtemp(join(tmpdir(), `hapi-desktop & O'Brien-`))
+        homedir = await mkdtemp(join(tmpdir(), `gotchagent-desktop & O'Brien-`))
         plistPath = join(homedir, 'Library', 'LaunchAgents', `${label}.plist`)
         loaded = false
         guiEnv.clear()
@@ -67,12 +67,12 @@ describe.skipIf(process.platform === 'win32')('macOS desktop setup', () => {
         expect(plist).toContain('<key>RunAtLoad</key><true/>')
         expect(plist).toContain('<key>LimitLoadToSessionType</key><string>Aqua</string>')
         expect(plist).toContain('<key>AbandonProcessGroup</key><true/>')
-        expect(plist).toContain('hapi-desktop &amp; O\'Brien-')
+        expect(plist).toContain('gotchagent-desktop &amp; O\'Brien-')
         expect(plist).toContain(`/bin/launchctl setenv ${flag} 1 ${ownerFlag} 1`)
         expect(plist).toContain('<key>KeepAlive</key>')
-        expect(plist).toContain('<string>/path/to/hapi</string>')
+        expect(plist).toContain('<string>/path/to/gotchagent</string>')
         expect(plist).toContain('<string>_sync</string>')
-        expect(plist).toContain('unset CLI_API_TOKEN HAPI_API_URL HAPI_EXTRA_HEADERS_JSON')
+        expect(plist).toContain('unset CLI_API_TOKEN GOTCHAGENT_API_URL GOTCHAGENT_EXTRA_HEADERS_JSON')
         expect((await lstat(plistPath)).mode & 0o777).toBe(0o600)
         expect(run.mock.calls).toEqual([
             [launchctl, [...asuser, launchctl, 'managername']],
@@ -84,8 +84,8 @@ describe.skipIf(process.platform === 'win32')('macOS desktop setup', () => {
             [launchctl, [...asuser, '/usr/bin/osascript', '-l', 'JavaScript', '-e', expect.stringContaining('app.terminate')]],
             [launchctl, [...asuser, '/usr/bin/open', '/Applications/ChatGPT.app']]
         ])
-        expect(output).toContain('appear automatically in HAPI')
-        expect(output).not.toContain('hapi attach')
+        expect(output).toContain('appear automatically in GotchAgent')
+        expect(output).not.toContain('gotchagent attach')
     })
 
     it('is repeatable and does not quit the app without --restart', async () => {
@@ -112,7 +112,7 @@ describe.skipIf(process.platform === 'win32')('macOS desktop setup', () => {
             [launchctl, [...asuser, launchctl, 'unsetenv', flag, ownerFlag]]
         ])
         expect(guiEnv.size).toBe(0)
-        expect(await configure('remove')).toContain('No HAPI desktop setup')
+        expect(await configure('remove')).toContain('No GotchAgent desktop setup')
     })
 
     it('can restart ChatGPT after removal, but never restarts if there was nothing to remove', async () => {

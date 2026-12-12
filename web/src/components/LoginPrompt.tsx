@@ -144,21 +144,22 @@ export function LoginPrompt(props: LoginPromptProps) {
     const redirected = displayError === AUTH_PROXY_REDIRECT_MESSAGE
     const hubOrigin = new URL(props.baseUrl || window.location.origin, window.location.href).origin
     const serverSummary = props.serverUrl ?? `${props.baseUrl} ${t('login.server.default')}`
-    const title = isReconnecting ? 'Reconnecting to hub' : isBindMode ? t('login.bind.title') : t('login.title')
-    const subtitle = isReconnecting ? 'Your saved sign-in will be retried automatically.' : t('login.subtitle')
+    const title = isReconnecting ? t('login.reconnecting') : isBindMode ? t('login.bind.title') : t('login.title')
+    const subtitle = isReconnecting ? t('login.retryHint') : t('login.subtitle')
     const submitLabel = isBindMode ? t('login.bind.submit') : t('login.submit')
 
     return (
-        <div className="relative h-full flex items-center justify-center p-4">
+        <div className="login-layout relative flex flex-col items-center">
             {/* Language switcher */}
-            <div className="absolute top-4 right-4">
+            <div className="self-end">
                 <LanguageSwitcher />
             </div>
 
-            <div className="w-full max-w-sm space-y-6">
+            <div className="login-form w-full max-w-md space-y-6">
                 {/* Header */}
                 <div className="text-center space-y-2">
-                    <div className="text-2xl font-semibold">{title}</div>
+                    <img width="52" height="52" src={import.meta.env.BASE_URL + 'icon.svg'} className="mx-auto mb-4" alt="" />
+                    <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
                     <div className="text-sm text-[var(--app-hint)]">
                         {subtitle}
                     </div>
@@ -168,13 +169,14 @@ export function LoginPrompt(props: LoginPromptProps) {
                 {isReconnecting ? (
                     <div className="space-y-4">
                         <p role="status" className="text-sm text-[var(--app-hint)] text-center">{props.error}</p>
-                        <Button type="button" className="w-full" onClick={props.onReconnect}>Retry now</Button>
-                        {props.onChooseHub ? <Button type="button" variant="secondary" className="w-full" onClick={props.onChooseHub}>Sign out and choose hub</Button> : null}
+                        <Button type="button" className="w-full" onClick={props.onReconnect}>{t('login.retryNow')}</Button>
+                        {props.onChooseHub ? <Button type="button" variant="secondary" className="w-full" onClick={props.onChooseHub}>{t('login.signOutAndChoose')}</Button> : null}
                     </div>
                 ) : <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <input
                             type="password"
+                            aria-label={t('login.placeholder')}
                             value={accessToken}
                             onChange={(e) => setAccessToken(e.target.value)}
                             placeholder={t('login.placeholder')}
@@ -242,7 +244,7 @@ export function LoginPrompt(props: LoginPromptProps) {
                 {/* Help links */}
                 {!isBindMode && (
                     <div className="flex items-center justify-between text-xs text-[var(--app-hint)]">
-                        <a href="https://hapi.run/docs" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--app-fg)]">
+                        <a href="https://github.com/wenlong1019/GotchAgent#readme" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--app-fg)]">
                             {t('login.help')}
                         </a>
                         {!isReconnecting && <Dialog open={isServerDialogOpen} onOpenChange={handleServerDialogOpenChange}>
@@ -302,11 +304,7 @@ export function LoginPrompt(props: LoginPromptProps) {
                 )}
             </div>
 
-            {/* Footer */}
-            <div className="absolute bottom-4 left-0 right-0 text-center text-xs text-[var(--app-hint)] space-y-1">
-                <div>{t('login.footer')} <span className="text-red-500">♥</span> {t('login.footer.for')}</div>
-                <div>{t('login.footer.copyright')} {new Date().getFullYear()} HAPI</div>
-            </div>
+            <span className="mt-6 text-xs text-[var(--app-hint)]">GotchAgent · v{__APP_VERSION__}</span>
         </div>
     )
 }

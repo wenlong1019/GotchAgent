@@ -27,7 +27,7 @@ export function getBlockedAlertModeOptions(): ReadonlyArray<{ value: BlockedAler
 }
 
 function storageKey(): string {
-    return 'hapi-blocked-alert-mode'
+    return 'gotchagent-blocked-alert-mode'
 }
 
 function isBrowser(): boolean {

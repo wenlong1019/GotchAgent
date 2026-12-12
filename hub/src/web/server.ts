@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { serveStatic } from 'hono/bun'
 import { getConfiguration } from '../configuration'
-import { FOLLOW_SESSION_REDIRECTS_HEADER, PROTOCOL_VERSION } from '@hapi/protocol'
-import { buildGeminiLiveSetupMessage, QWEN_REALTIME_MODEL } from '@hapi/protocol/voice'
+import { FOLLOW_SESSION_REDIRECTS_HEADER, PROTOCOL_VERSION } from '@gotchagent/protocol'
+import { buildGeminiLiveSetupMessage, QWEN_REALTIME_MODEL } from '@gotchagent/protocol/voice'
 import { getProviderEnvironment } from '../config/providerCredentials'
 import { readTitleProviderConfig } from '../sync/titleSuggestion'
 import { createQwenProxyWebSocketHandler } from './qwenProxyHandler'
@@ -29,7 +29,7 @@ import { createSessionReceiptRoutes } from './routes/sessionReceipts'
 import { createMessagesRoutes } from './routes/messages'
 import { createPermissionsRoutes } from './routes/permissions'
 import { createMachinesRoutes } from './routes/machines'
-import { createFleetRoutes } from '../panefleet/routes'
+import { createFleetRoutes } from '../fleet/routes'
 import { createStorageRoutes } from './routes/storage'
 import { createUsageRoutes } from './routes/usage'
 import { createActivityRoutes } from './routes/activity'
@@ -54,6 +54,7 @@ import { jwtVerify } from 'jose'
 import type { WebSocketData } from '@socket.io/bun-engine'
 import { loadEmbeddedAssetMap, type EmbeddedWebAsset } from './embeddedAssets'
 import { isBunCompiled } from '../utils/bunCompiled'
+import { version as fleetVersion } from '../../../packaging/package.json'
 import type { Store } from '../store'
 
 // Normalise upstream close codes before forwarding to the browser client.
@@ -311,6 +312,19 @@ function serveEmbeddedAsset(
     })
 }
 
+function fleetHealth(engine: SyncEngine | null) {
+    const sessions = engine?.getSessions() ?? []
+    // Only the local supervisor receives this aggregate, across all namespaces.
+    return {
+        supervisor: process.env.GOTCHAGENT_PROBE,
+        fleetVersion,
+        online: engine?.fleetReady(process.env.GOTCHAGENT_MACHINE ?? '') ?? false,
+        busy: !engine || sessions.some(s => s.active || s.thinking || s.derivedToolWork
+            || s.backgroundTasks?.length || Object.keys(s.agentState?.requests ?? {}).length)
+            || engine.getPrimaryAttachedJobsBySessionIds(sessions.map(s => s.id)).size > 0
+    }
+}
+
 export function createWebApp(options: {
     getSyncEngine: () => SyncEngine | null
     getSseManager: () => SSEManager | null
@@ -322,7 +336,7 @@ export function createWebApp(options: {
     embeddedAssetMap: Map<string, EmbeddedWebAsset> | null
     distDir?: string
     relayMode?: boolean
-    officialWebUrl?: string
+    webUrl?: string
     hubId?: string
 }): Hono<WebAppEnv> {
     const app = new Hono<WebAppEnv>()
@@ -374,6 +388,8 @@ export function createWebApp(options: {
     // Capabilities are additive so older clients can ignore unknown fields.
     app.get('/health', (c) => c.json({
         status: 'ok',
+        ...(process.env.GOTCHAGENT_PROBE && c.req.header('X-GotchAgent-Probe') === process.env.GOTCHAGENT_PROBE
+            ? fleetHealth(options.getSyncEngine()) : {}),
         protocolVersion: PROTOCOL_VERSION,
         ...(options.hubId ? { hubId: options.hubId } : {}),
         capabilities: {
@@ -411,7 +427,7 @@ export function createWebApp(options: {
     app.route('/api', createUsageRoutes(options.store, options.getSyncEngine))
     app.route('/api', createActivityRoutes(options.store))
     app.route('/api', createGitRoutes(options.getSyncEngine))
-    // 中文注释：这里提供两类 Codex 辅助能力：扫描本地 transcript 以导入到 Hapi，以及按需重启 Codex Desktop 客户端。
+    // 中文注释：这里提供两类 Codex 辅助能力：扫描本地 transcript 以导入到 GotchAgent，以及按需重启 Codex Desktop 客户端。
     app.route('/api', createCodexDesktopRoutes({
         store: options.store,
         getSyncEngine: options.getSyncEngine
@@ -426,7 +442,7 @@ export function createWebApp(options: {
         sources: [PI_LOCAL_SESSION_SOURCE, OPENCODE_LOCAL_SESSION_SOURCE, CLAUDE_LOCAL_SESSION_SOURCE]
     }))
     // Cursor: same REST pair as the registry flavors, but import runs ACP
-    // prepare/verify then attaches an empty-message HAPI row (resume owns scrollback).
+    // prepare/verify then attaches an empty-message GotchAgent row (resume owns scrollback).
     app.route('/api', createCursorLocalSessionRoutes({
         store: options.store,
         getSyncEngine: options.getSyncEngine
@@ -437,28 +453,9 @@ export function createWebApp(options: {
     // Path is intentionally NOT `/api/events` — that route is the SSE stream.
     app.route('/api', createWorkGraphRoutes(options.store))
 
-    // Skip static serving in relay mode, show helpful message on root
-    if (options.relayMode) {
-        const officialUrl = options.officialWebUrl || 'https://app.hapi.run'
-        app.get('/', (c) => {
-            return c.html(`<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>HAPI Hub</title></head>
-<body style="font-family: system-ui; padding: 2rem; max-width: 600px;">
-<h1>HAPI Hub</h1>
-<p>This hub is running in relay mode. Please use the official web app:</p>
-<p><a href="${officialUrl}">${officialUrl}</a></p>
-<details>
-<summary>Why am I seeing this?</summary>
-<p style="margin-top: 0.5rem; color: #666;">
-When relay mode is enabled, all traffic flows through our relay infrastructure with end-to-end encryption.
-To reduce bandwidth and improve performance, the frontend is served separately
-from GitHub Pages instead of through the relay tunnel.
-</p>
-</details>
-</body>
-</html>`)
-        })
+    if (options.relayMode && options.webUrl) {
+        const webOrigin = new URL(options.webUrl).origin
+        app.get('/', c => c.text(`Open the configured GotchAgent web app at ${webOrigin}`))
         return app
     }
 
@@ -590,7 +587,7 @@ export async function startWebServer(options: {
     socketEngine: SocketEngine
     corsOrigins?: string[]
     relayMode?: boolean
-    officialWebUrl?: string
+    webUrl?: string
     hubId?: string
 }): Promise<BunServer<WebSocketData>> {
     const isCompiled = isBunCompiled()
@@ -605,7 +602,7 @@ export async function startWebServer(options: {
         corsOrigins: options.corsOrigins,
         embeddedAssetMap,
         relayMode: options.relayMode,
-        officialWebUrl: options.officialWebUrl,
+        webUrl: options.webUrl,
         hubId: options.hubId
     })
 

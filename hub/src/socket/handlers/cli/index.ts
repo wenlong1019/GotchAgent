@@ -1,4 +1,4 @@
-import type { BackgroundTask, CodexCollaborationMode, PermissionMode } from '@hapi/protocol/types'
+import type { BackgroundTask, CodexCollaborationMode, PermissionMode } from '@gotchagent/protocol/types'
 import type { Store, StoredMachine, StoredSession } from '../../../store'
 import type { RpcRegistry } from '../../rpcRegistry'
 import type { SyncEvent } from '../../../sync/syncEngine'

@@ -3,7 +3,7 @@
  * plus read-only inspectPeer (GET session + messages, never resume)
  * and setPeerPermissionMode (POST /api/sessions/:id/permission-mode).
  *
- * Shared by `hapi ping-peer` / `hapi inspect-peer` / `hapi set-mode` and MCP
+ * Shared by `gotchagent ping-peer` / `gotchagent inspect-peer` / `gotchagent set-mode` and MCP
  * `ping_peer` / `inspect_peer`. Uses the same hub JWT flow as the web app
  * (`POST /api/auth` with CLI_API_TOKEN), scoped to the token's namespace.
  * Callers must not invent parallel auth or arbitrary hosts.
@@ -18,8 +18,8 @@ import {
     isSteeringSupportedForSession,
     hasActiveSteeringTurn,
     type MessageDeliveryMode,
-} from '@hapi/protocol'
-import { normalizeSessionIdPrefix } from '@hapi/protocol/sessionCitation'
+} from '@gotchagent/protocol'
+import { normalizeSessionIdPrefix } from '@gotchagent/protocol/sessionCitation'
 import { configuration } from '@/configuration'
 import { isPeerToolsDisabled } from '@/modules/common/peerTools'
 import { getAuthToken } from '@/api/auth'
@@ -49,15 +49,15 @@ export class PingPeerError extends Error {
 }
 
 /**
- * Defense-in-depth gate for HAPI_DISABLE_PEER_TOOLS: the MCP server and CLI
+ * Defense-in-depth gate for GOTCHAGENT_DISABLE_PEER_TOOLS: the MCP server and CLI
  * surface refuse earlier, but any other caller (stale --tools bridge, shell
- * `hapi ping-peer` from a wrapped agent) lands here and fails loudly.
+ * `gotchagent ping-peer` from a wrapped agent) lands here and fails loudly.
  */
 function assertPeerToolsEnabled(): void {
     if (isPeerToolsDisabled()) {
         throw new PingPeerError(
             'disabled',
-            'peer session tools are disabled on this machine (HAPI_DISABLE_PEER_TOOLS is set)'
+            'peer session tools are disabled on this machine (GOTCHAGENT_DISABLE_PEER_TOOLS is set)'
         )
     }
 }
@@ -165,8 +165,8 @@ function defaultSleep(ms: number): Promise<void> {
 }
 
 const AUTH_RECOVERY_HINT =
-    'On a remote runner, set HAPI_API_URL to the runner hub, and set CLI_API_TOKEN ' +
-    'or run `hapi auth login` to save the token. Inside a HAPI session prefer MCP ' +
+    'On a remote runner, set GOTCHAGENT_API_URL to the runner hub, and set CLI_API_TOKEN ' +
+    'or run `gotchagent auth login` to save the token. Inside a GotchAgent session prefer MCP ' +
     '`list_peers` / `ping_peer` / `inspect_peer`, which use the session CLI credentials.'
 
 export function resolveApiUrl(apiUrl?: string): string {
@@ -174,7 +174,7 @@ export function resolveApiUrl(apiUrl?: string): string {
     if (!raw) {
         throw new PingPeerError(
             'bad_args',
-            `HAPI API URL is empty. ${AUTH_RECOVERY_HINT}`
+            `GotchAgent API URL is empty. ${AUTH_RECOVERY_HINT}`
         )
     }
     // Peer messaging only targets the configured hub - never accept host overrides
@@ -192,7 +192,7 @@ export function resolveAccessToken(accessToken?: string): string {
     if (!token) {
         throw new PingPeerError(
             'bad_args',
-            `CLI_API_TOKEN is required (run \`hapi auth login\`). ${AUTH_RECOVERY_HINT}`
+            `CLI_API_TOKEN is required (run \`gotchagent auth login\`). ${AUTH_RECOVERY_HINT}`
         )
     }
     return token
@@ -639,7 +639,7 @@ const PEER_LIST_FOOTER =
     'inspect_peer an unfamiliar peer before messaging it, and never broadcast.'
 
 /**
- * Human/agent-readable shortlist for MCP `list_peers` and `hapi ping-peer --list`.
+ * Human/agent-readable shortlist for MCP `list_peers` and `gotchagent ping-peer --list`.
  * Newest `updatedAt` first. Same hub/namespace as the caller credentials.
  */
 export function formatPeerSessionsList(

@@ -11,7 +11,7 @@ describe('withSettingsLock on a fresh data dir', () => {
         // inside the lock. On a data dir that did not exist yet the lock's own
         // mkdir failed with ENOENT and retried the full attempt budget
         // (50 x 100ms), surfacing as an unnamed ~5s test failure.
-        const base = mkdtempSync(join(tmpdir(), 'hapi-settings-lock-'))
+        const base = mkdtempSync(join(tmpdir(), 'gotchagent-settings-lock-'))
         const settingsFile = getSettingsFile(join(base, 'never-created'))
 
         const started = Date.now()

@@ -8,8 +8,8 @@ type CompanionPairingProps = {
     baseUrl: string
 }
 
-const COMPANION_DEEPLINK_SCHEME = 'hapicompanion://bind'
-const ACCESS_TOKEN_PREFIX = 'hapi_access_token::'
+const COMPANION_DEEPLINK_SCHEME = 'gotchagent://bind'
+const ACCESS_TOKEN_PREFIX = 'gotchagent_access_token::'
 
 function readAccessToken(baseUrl: string): string {
     if (typeof window === 'undefined') return ''
@@ -31,14 +31,15 @@ export function CompanionPairing({ baseUrl }: CompanionPairingProps) {
     const [copied, setCopied] = useState(false)
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
+    const supported = /^https:\/\//i.test(baseUrl)
     const accessToken = useMemo(() => readAccessToken(baseUrl), [baseUrl])
 
     const deeplink = useMemo(() => {
         const hub = (baseUrl || '').trim()
         const code = (accessToken || '').trim()
-        if (!hub || !code) return ''
+        if (!supported || !hub || !code) return ''
         return buildDeeplink(hub, code)
-    }, [baseUrl, accessToken])
+    }, [supported, baseUrl, accessToken])
 
     useEffect(() => {
         if (!revealed || !deeplink || !canvasRef.current) return
@@ -71,6 +72,10 @@ export function CompanionPairing({ baseUrl }: CompanionPairingProps) {
         }
     }
 
+    if (!supported) {
+        return <p className="text-sm text-[var(--app-hint)]">{t('settings.companion.https')}</p>
+    }
+
     if (!deeplink) {
         return (
             <p className="text-sm text-[var(--app-hint)]">
@@ -98,7 +103,7 @@ export function CompanionPairing({ baseUrl }: CompanionPairingProps) {
                 <div className="flex flex-col items-center gap-3">
                     <canvas
                         ref={canvasRef}
-                        className="rounded bg-white p-2"
+                        className="h-auto max-w-full rounded-xl bg-white p-2"
                         aria-label={t('settings.companion.qrAriaLabel')}
                     />
                     <div className="flex flex-wrap gap-2">

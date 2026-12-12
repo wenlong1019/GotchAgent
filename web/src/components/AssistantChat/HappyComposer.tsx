@@ -3,7 +3,7 @@ import {
     getCopilotAgentModeOptions,
     getPermissionModeOptionsForFlavor,
     type CopilotAgentMode
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { ComposerPrimitive, useAui, useAuiState } from '@assistant-ui/react'
 import { flushTapSync } from '@assistant-ui/tap'
 import {
@@ -42,8 +42,8 @@ import { useActiveSuggestions } from '@/hooks/useActiveSuggestions'
 import { applySuggestion } from '@/utils/applySuggestion'
 import { usePlatform } from '@/hooks/usePlatform'
 import { usePWAInstall } from '@/hooks/usePWAInstall'
-import { supportsEffort, supportsModelChange, usesModelReasoningEffort, PI_THINKING_LEVEL_LABELS } from '@hapi/protocol'
-import type { PiThinkingLevel } from '@hapi/protocol'
+import { supportsEffort, supportsModelChange, usesModelReasoningEffort, PI_THINKING_LEVEL_LABELS } from '@gotchagent/protocol'
+import type { PiThinkingLevel } from '@gotchagent/protocol'
 import { markSkillUsed } from '@/lib/recent-skills'
 import { useComposerDraft } from '@/hooks/useComposerDraft'
 import type { AttachmentDraftInput } from '@/lib/composer-attachment-drafts'
@@ -73,7 +73,7 @@ import type { ApiClient } from '@/api/client'
 import { useVoiceInputPreferences } from '@/hooks/useVoiceInputPreferences'
 import { useDictation } from '@/hooks/useDictation'
 import { resolveMessageDeliveryMode, type ComposerSendIntent } from '@/lib/messageDelivery'
-import type { MessageDeliveryMode } from '@hapi/protocol'
+import type { MessageDeliveryMode } from '@gotchagent/protocol'
 import { moveAttachmentId, orderItemsById, reconcileAttachmentOrder, replaceAttachmentId, type AttachmentDropPosition } from '@/lib/attachmentOrder'
 import type { AttachmentRetryHandler } from './AttachmentItem'
 
@@ -669,6 +669,9 @@ export function HappyComposer(props: {
         engage: engageRichComposerFue,
         dismiss: dismissRichComposerFue,
     } = useFue('rich-composer-mentions')
+    // A full-screen editor has no space outside it for the explainer. Resume
+    // the hint after collapse unless the user has already acknowledged it.
+    const showMentionHint = richMentionsEnabled && richComposerFueStatus === 'engaging' && !isExpanded
     const prevControlledByUser = useRef(controlledByUser)
 
     // Composer itself is the affordance: open the FUE callout once the rich
@@ -1458,7 +1461,7 @@ export function HappyComposer(props: {
         if (key === 'Escape') {
             // FUE callout also listens on window; dismiss it first so Escape
             // does not also abort a running thread or collapse the editor.
-            if (richComposerFueStatus === 'engaging') {
+            if (showMentionHint) {
                 e.preventDefault()
                 e.stopPropagation()
                 dismissRichComposerFue()
@@ -1509,7 +1512,7 @@ export function HappyComposer(props: {
         composerEnterBehavior,
         shortcuts,
         richMentionsEnabled,
-        richComposerFueStatus,
+        showMentionHint,
         dismissRichComposerFue,
         showSettings,
         dismissSettingsWithFocus,
@@ -1644,7 +1647,7 @@ export function HappyComposer(props: {
         const handleEscape = (event: KeyboardEvent) => {
             // Child inputs and dialogs handle Escape first. The first-use
             // callout also keeps priority over settings and running turns.
-            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || richComposerFueStatus === 'engaging') return
+            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || showMentionHint) return
             if (document.querySelector('[role="dialog"]')) return
             event.preventDefault()
             dismissSettingsWithFocus()
@@ -1655,7 +1658,7 @@ export function HappyComposer(props: {
             document.removeEventListener('pointerdown', handlePointerDown, true)
             window.removeEventListener('keydown', handleEscape)
         }
-    }, [dismissSettings, dismissSettingsWithFocus, showSettings, richComposerFueStatus])
+    }, [dismissSettings, dismissSettingsWithFocus, showSettings, showMentionHint])
 
     const handleSubmit = useCallback((event?: ReactFormEvent<HTMLFormElement>) => {
         event?.preventDefault()
@@ -2423,7 +2426,7 @@ export function HappyComposer(props: {
     return (
         <ComposerParkingContext.Provider value={isParkingScratchlist}>
         <div className={shellClassName} data-testid="composer-shell" data-expanded={isExpanded || undefined}>
-            <div className={innerClassName}>
+            <div className={innerClassName} ref={richComposerFueAnchorRef}>
                 <ComposerPrimitive.Root className={rootClassName} onSubmit={handleSubmit}>
                     {overlays}
 
@@ -2488,7 +2491,7 @@ export function HappyComposer(props: {
                     ) : null}
 
                     <div
-                        className={`flex overflow-hidden rounded-[20px] bg-[var(--app-secondary-bg)] ${
+                        className={`composer-surface flex overflow-hidden rounded-[20px] ${
                             isExpanded ? 'min-h-0 flex-1' : ''
                         } ${
                             sendError ? 'ring-1 ring-red-500' : ''
@@ -2519,7 +2522,6 @@ export function HappyComposer(props: {
                             }`}>
                                 {richMentionsEnabled ? (
                                     <div
-                                        ref={richComposerFueAnchorRef}
                                         className="relative flex min-w-0 flex-1"
                                         data-testid="rich-composer-fue-anchor"
                                     >
@@ -2591,7 +2593,7 @@ export function HappyComposer(props: {
                                     />
                                 )}
                             </div>
-                            {richMentionsEnabled && richComposerFueStatus === 'engaging' ? (
+                            {showMentionHint ? (
                                 <FueCallout
                                     title={t('richComposer.fueTitle')}
                                     body={t('richComposer.fueBody')}

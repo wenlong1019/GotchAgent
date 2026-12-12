@@ -1,6 +1,6 @@
 import type { ApiSessionClient } from '@/api/apiSession'
 import type { AgentBackend, PermissionRequest, PermissionResponse } from '@/agent/types'
-import type { PermissionMode } from '@hapi/protocol/types'
+import type { PermissionMode } from '@gotchagent/protocol/types'
 import { deriveToolInput, deriveToolName } from '@/agent/utils'
 import { logger } from '@/ui/logger'
 import { settleRequestsOfPreviousAgentProcess } from '@/modules/common/permission/settleStaleRequests'
@@ -50,7 +50,7 @@ function mapDecisionToOutcome(
     return optionId ? { outcome: 'selected', optionId } : { outcome: 'cancelled' }
 }
 
-/** Shared HAPI permission bridge for ACP agents with one-shot choices. */
+/** Shared GotchAgent permission bridge for ACP agents with one-shot choices. */
 export class AcpPermissionHandler extends BasePermissionHandler<PermissionResponseMessage, void> {
     private readonly pendingBackendRequests = new Map<string, PermissionRequest>()
     private readonly userWaitEnds = new Map<string, () => void>()
@@ -64,7 +64,7 @@ export class AcpPermissionHandler extends BasePermissionHandler<PermissionRespon
         private readonly getPermissionMode: () => PermissionMode | undefined,
         private readonly options: {
             // Agents that title requests with free text (agy: the command
-            // line) turn off the HAPI tool-name hints, which could match it.
+            // line) turn off the GotchAgent tool-name hints, which could match it.
             autoApprovalRules?: AutoApprovalRuleSet
             // A long-lived agent process outlives mode switches, so automatic
             // approvals must not leave standing grants behind.

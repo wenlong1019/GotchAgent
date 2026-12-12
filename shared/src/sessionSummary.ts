@@ -110,7 +110,7 @@ export function classifyKind(tool: string): PendingRequestKind {
 /** `arguments.isBlocking === false` on Codex's own async question tool.
  *  `arguments` on a PERMISSION request is the generic adapter's pass-
  *  through of the tool's own call input (cli/src/agent/permissionAdapter.ts),
- *  not a hapi-authored signal — an MCP tool with its own `isBlocking`
+ *  not a gotchagent-authored signal — an MCP tool with its own `isBlocking`
  *  parameter called with `false` would otherwise read as non-blocking here
  *  even though the approval still pauses the agent (#1717 cold-review
  *  round 36). Scoped to the one tool this signal actually comes from. */
@@ -138,7 +138,7 @@ export type SessionSummaryMetadata = {
     externalRefs?: ExternalRef[]
     conversationHistory?: ConversationHistoryCapabilities
     /** Loopback MCP URL when session CLI happy server is running (#956). */
-    hapiMcpUrl?: string
+    gotchagentMcpUrl?: string
     lastModelError?: {
         eventId: string
         kind: string
@@ -490,7 +490,7 @@ export function toSessionSummaryMetadata(metadata: Metadata | null | undefined):
         lifecycleState: metadata.lifecycleState,
         externalRefs: metadata.externalRefs,
         conversationHistory: metadata.capabilities?.conversationHistory,
-        hapiMcpUrl: metadata.hapiMcpUrl ?? undefined,
+        gotchagentMcpUrl: metadata.gotchagentMcpUrl ?? undefined,
         // Omit lastUserMessage — bridge recovery text stays in full session
         // metadata only; list/SSE summaries must not ship up to 32 KB of prompt.
         lastModelError: metadata.lastModelError

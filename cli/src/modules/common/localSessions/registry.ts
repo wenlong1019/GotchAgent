@@ -1,5 +1,5 @@
 import type { CliLocalSessionSource } from './types'
-import type { LocalSessionFlavor } from '@hapi/protocol/localTranscript'
+import type { LocalSessionFlavor } from '@gotchagent/protocol/localTranscript'
 
 const sources = new Map<LocalSessionFlavor, CliLocalSessionSource>()
 

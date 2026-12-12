@@ -1,34 +1,34 @@
 /**
- * Configuration for hapi-hub (Direct Connect)
+ * Configuration for gotchagent-hub (Direct Connect)
  *
  * Configuration is loaded with priority: environment variable > settings.json > default
  * When values are read from environment variables and not present in settings.json,
  * they are automatically saved for future use
  *
  * Optional environment variables:
- * - CLI_API_TOKEN: Shared secret for hapi CLI authentication (auto-generated if not set)
+ * - CLI_API_TOKEN: Shared secret for gotchagent CLI authentication (auto-generated if not set)
  * - TELEGRAM_BOT_TOKEN: Telegram Bot API token from @BotFather
  * - TELEGRAM_NOTIFICATION: Enable/disable Telegram notifications (default: true)
  * - SERVERCHAN_SENDKEY: Server酱 SendKey/AppKey for push notifications
  * - SERVERCHAN_NOTIFICATION: Enable/disable Server酱 notifications (default: true)
- * - SERVERCHAN_BACKGROUND_ONLY: Only send Server酱 notifications without visible HAPI clients (default: false)
- * - HAPI_LISTEN_HOST: Host/IP to bind the HTTP service (default: 127.0.0.1)
- * - HAPI_LISTEN_PORT: Port for HTTP service (default: 3006)
- * - HAPI_PUBLIC_URL: Public URL for external access (e.g., Telegram Mini App)
+ * - SERVERCHAN_BACKGROUND_ONLY: Only send Server酱 notifications without visible GotchAgent clients (default: false)
+ * - GOTCHAGENT_LISTEN_HOST: Host/IP to bind the HTTP service (default: 127.0.0.1)
+ * - GOTCHAGENT_LISTEN_PORT: Port for HTTP service (default: 3006)
+ * - GOTCHAGENT_PUBLIC_URL: Public URL for external access (e.g., Telegram Mini App)
  * - CORS_ORIGINS: Comma-separated CORS origins
- * - HAPI_RELAY_API: Relay API domain for tunwg (default: relay.hapi.run)
- * - HAPI_RELAY_AUTH: Relay auth key override (default: per-hub key issued by the relay)
- * - HAPI_RELAY_FORCE_TCP: Force TCP relay mode when UDP is unavailable (true/1)
- * - VAPID_SUBJECT: Contact email or URL for Web Push (defaults to mailto:admin@hapi.run)
+ * - GOTCHAGENT_RELAY_API: Relay API domain for tunwg (default: relay.hapi.run)
+ * - GOTCHAGENT_RELAY_AUTH: Relay auth key override (default: per-hub key issued by the relay)
+ * - GOTCHAGENT_RELAY_FORCE_TCP: Force TCP relay mode when UDP is unavailable (true/1)
+ * - VAPID_SUBJECT: Contact email or URL for Web Push (defaults to https://github.com/wenlong1019/GotchAgent)
  * - FCM_SERVICE_ACCOUNT_PATH: Firebase service-account JSON for Android push (settings: fcmServiceAccountPath;
  *   the project id comes from the JSON itself)
- * - HAPI_IOS_PUSH: iOS push transport apns|relay|off (default: relay; settings: iosPushMode)
- * - HAPI_ANDROID_PUSH: Android push transport auto|relay|fcm|off (default: auto; settings: androidPushMode)
- * - HAPI_PUSH_RELAY_URL: shared native push relay URL (settings: iosPushRelayUrl)
+ * - GOTCHAGENT_IOS_PUSH: iOS push transport apns|relay|off (default: off without a relay URL, settings: iosPushMode)
+ * - GOTCHAGENT_ANDROID_PUSH: Android push transport auto|relay|fcm|off (default: auto; settings: androidPushMode)
+ * - GOTCHAGENT_PUSH_RELAY_URL: shared native push relay URL (settings: iosPushRelayUrl)
  * - APNS_KEY_P8_PATH, APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID, APNS_ENV:
  *   direct-APNs credentials (settings: apnsKeyP8Path, apnsKeyId, apnsTeamId, apnsBundleId, apnsEnv)
- * - HAPI_HOME: Data directory (default: ~/.hapi)
- * - DB_PATH: SQLite database path (default: {HAPI_HOME}/hapi.db)
+ * - GOTCHAGENT_HOME: Data directory (default: ~/.gotchagent)
+ * - DB_PATH: SQLite database path (default: {GOTCHAGENT_HOME}/gotchagent.db)
  */
 
 import { existsSync, mkdirSync } from 'node:fs'
@@ -80,7 +80,7 @@ class Configuration {
     /** Server酱 notifications enabled */
     public readonly serverChanNotification: boolean
 
-    /** Only send Server酱 notifications when no visible HAPI client exists */
+    /** Only send Server酱 notifications when no visible GotchAgent client exists */
     public readonly serverChanBackgroundOnly: boolean
 
     /** CLI auth token (shared secret) */
@@ -115,7 +115,7 @@ class Configuration {
 
     /**
      * Opt-in GitHub PR awareness (session↔PR attach + chip). Mutable via PATCH /api/features
-     * unless pinned by HAPI_GITHUB_PR_AWARENESS. tiann/hapi#1162.
+     * unless pinned by GOTCHAGENT_GITHUB_PR_AWARENESS. tiann/hapi#1162.
      */
     public githubPrAwareness: boolean
 
@@ -186,9 +186,9 @@ class Configuration {
     /** Create configuration asynchronously */
     static async create(): Promise<Configuration> {
         // 1. Determine data directory (env only - not persisted)
-        const dataDir = process.env.HAPI_HOME
-            ? process.env.HAPI_HOME.replace(/^~/, homedir())
-            : join(homedir(), '.hapi')
+        const dataDir = process.env.GOTCHAGENT_HOME
+            ? process.env.GOTCHAGENT_HOME.replace(/^~/, homedir())
+            : join(homedir(), '.gotchagent')
 
         // Ensure data directory exists before loading settings
         if (!existsSync(dataDir)) {
@@ -198,7 +198,7 @@ class Configuration {
         // 2. Determine DB path (env only - not persisted)
         const dbPath = process.env.DB_PATH
             ? process.env.DB_PATH.replace(/^~/, homedir())
-            : join(dataDir, 'hapi.db')
+            : join(dataDir, 'gotchagent.db')
 
         // 3. Load hub settings (with persistence)
         const settingsResult = await loadServerSettings(dataDir)
@@ -236,11 +236,11 @@ class Configuration {
 
     /**
      * Persist githubPrAwareness to settings.json and update in-memory state.
-     * Refuses when the value is pinned by HAPI_GITHUB_PR_AWARENESS.
+     * Refuses when the value is pinned by GOTCHAGENT_GITHUB_PR_AWARENESS.
      */
     async setGithubPrAwareness(enabled: boolean): Promise<void> {
         if (this.sources.githubPrAwareness === 'env') {
-            throw new Error('githubPrAwareness is pinned by HAPI_GITHUB_PR_AWARENESS')
+            throw new Error('githubPrAwareness is pinned by GOTCHAGENT_GITHUB_PR_AWARENESS')
         }
         await updateSettings(this.settingsFile, (settings) => ({
             settings: { ...settings, githubPrAwareness: enabled },

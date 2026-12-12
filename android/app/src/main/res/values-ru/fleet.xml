@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fleet_agents">Агенты · %1$d</string>
+    <string name="fleet_nodes">В сети · %1$d</string>
+    <string name="fleet_refresh">Обновить</string>
+    <string name="fleet_add">Добавить агента</string>
+    <string name="fleet_edit">Изменить агента</string>
+    <string name="fleet_edit_named">Изменить %1$s</string>
+    <string name="fleet_remove">Убрать</string>
+    <string name="fleet_save">Сохранить</string>
+    <string name="fleet_offline">Не в сети</string>
+    <string name="fleet_no_nodes">Выполните gotchagent start на узле.</string>
+    <string name="fleet_empty">Нажмите +, чтобы добавить агента.</string>
+    <string name="fleet_update">Доступно обновление Hub · %1$s</string>
+    <string name="fleet_hint">Выберите разрешённую папку на узле. Для ID и tmux используйте латиницу, цифры, дефисы и подчёркивания.</string>
+    <string name="fleet_bound">После открытия сеанса можно изменить только имя.</string>
+    <string name="fleet_confirm">Убрать агента из списка? Сеансы и файлы сохранятся.</string>
+    <string name="fleet_id">ID агента</string>
+    <string name="fleet_name">Имя</string>
+    <string name="fleet_machine">Узел</string>
+    <string name="fleet_profile">Профиль Codex</string>
+    <string name="fleet_cwd">Рабочая папка</string>
+    <string name="fleet_tmux">Имя tmux</string>
+    <string name="fleet_model">Модель (необязательно)</string>
+    <string name="fleet_no_profiles">Выполните gotchagent login на этом узле.</string>
+    <string name="fleet_conflict">Список изменился. Откройте редактор заново.</string>
+    <string name="fleet_connecting">Подключение к tmux…</string>
+    <string name="fleet_new">Новый чат</string>
+    <string name="fleet_history">История</string>
+    <string name="fleet_no_history">Других сеансов пока нет.</string>
+    <string name="fleet_reconnect">Подключить</string>
+    <string name="fleet_changed">Подключение изменилось. Проверьте активный сеанс перед повторной отправкой.</string>
+</resources>

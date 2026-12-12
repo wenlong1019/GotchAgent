@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { FOLLOW_SESSION_REDIRECTS_HEADER } from '@hapi/protocol'
-import { createPasskeyNativeLoginChallenge, PASSKEY_ORIGIN, PASSKEY_RP_ID, passkeyUserHandleHub } from '@hapi/protocol/passkey'
+import { FOLLOW_SESSION_REDIRECTS_HEADER } from '@gotchagent/protocol'
+import { createPasskeyNativeLoginChallenge, PASSKEY_ORIGIN, PASSKEY_RP_ID, passkeyUserHandleHub } from '@gotchagent/protocol/passkey'
 import { createConfiguration } from '../src/configuration'
 import { Store } from '../src/store'
 import { signWebJwt } from '../src/web/authTokens'
@@ -20,9 +20,9 @@ const hub = 'https://hub.test'
 const webOrigin = 'https://app.test'
 const androidOrigin = 'android:apk-key-hash:browser-integration-test'
 const secret = randomBytes(32)
-const home = await mkdtemp(join(tmpdir(), 'hapi-passkey-browser-'))
-const previousHome = process.env.HAPI_HOME
-process.env.HAPI_HOME = home
+const home = await mkdtemp(join(tmpdir(), 'gotchagent-passkey-browser-'))
+const previousHome = process.env.GOTCHAGENT_HOME
+process.env.GOTCHAGENT_HOME = home
 await createConfiguration()
 const store = new Store(':memory:')
 const deps = {
@@ -42,7 +42,13 @@ let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
 const requests: string[] = []
 let cdp: CDPSession | undefined
 try {
-    browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL, args: ['--no-sandbox'] })
+    browser = await chromium.launch({
+        headless: true,
+        ...(process.env.GOTCHAGENT_CHROMIUM
+            ? { executablePath: process.env.GOTCHAGENT_CHROMIUM }
+            : { channel: process.env.PLAYWRIGHT_CHANNEL }),
+        args: ['--no-sandbox']
+    })
     const context = await browser.newContext()
     context.setDefaultTimeout(15000)
     context.on('page', (p) => {
@@ -81,7 +87,7 @@ try {
         } else if (url.origin === webOrigin && url.pathname === '/') {
             await route.fulfill({ contentType: 'text/html', body: `<body data-token="${token}" data-hub="${hub}"><button id="register">Register</button><button id="login">Login</button><p id="result"></p><script type="module" src="/fixture.js"></script></body>` })
         } else if (url.origin === PASSKEY_ORIGIN && ['/', '/main.js', '/style.css'].includes(url.pathname)) {
-            const file = resolve(import.meta.dir, '../../website/dist/auth', url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
+            const file = resolve(import.meta.dir, '../../dist/auth', url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
             await route.fulfill({
                 contentType: url.pathname.endsWith('.js') ? 'text/javascript' : url.pathname.endsWith('.css') ? 'text/css' : 'text/html',
                 headers: { 'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; form-action https:; frame-ancestors 'none'; base-uri 'none'", 'referrer-policy': 'strict-origin' },
@@ -159,7 +165,7 @@ try {
 } finally {
     await browser?.close()
     store.close()
-    if (previousHome === undefined) delete process.env.HAPI_HOME
-    else process.env.HAPI_HOME = previousHome
+    if (previousHome === undefined) delete process.env.GOTCHAGENT_HOME
+    else process.env.GOTCHAGENT_HOME = previousHome
     await rm(home, { recursive: true, force: true })
 }

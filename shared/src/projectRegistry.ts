@@ -105,12 +105,11 @@ export function githubPrIdentityKey(repo: string, number: number, hostOrUrl: str
 export function loadProjectRegistry(): ProjectRegistry {
     return {
         projects: {
-            hapi: {
-                name: 'HAPI Platform',
+            gotchagent: {
+                name: 'GotchAgent Platform',
                 description: 'Local-first AI agent platform',
                 targets: [
-                    { id: 'upstream', repo: 'tiann/hapi', host: DEFAULT_HOST, control: 'theirs', primary: true },
-                    { id: 'fork', repo: 'heavygee/hapi', host: DEFAULT_HOST, control: 'ours', primary: false }
+                    { id: 'origin', repo: 'wenlong1019/GotchAgent', host: DEFAULT_HOST, control: 'ours', primary: true },
                 ]
             }
         },

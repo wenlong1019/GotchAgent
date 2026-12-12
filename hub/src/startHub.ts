@@ -111,7 +111,7 @@ export interface StartHubOptions {
 }
 
 export async function startHub(options: StartHubOptions = {}): Promise<HubInstance> {
-    console.log('HAPI Hub starting...')
+    console.log('GotchAgent Hub starting...')
 
     let syncEngine: SyncEngine | null = null
     let happyBot: HappyBot | null = null
@@ -122,18 +122,25 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
     let tunnelManager: TunnelManager | null = null
 
     // Load configuration (async - loads from env/file with persistence)
-    const relayApiDomain = process.env.HAPI_RELAY_API || 'relay.hapi.run'
+    const relayApiDomain = process.env.GOTCHAGENT_RELAY_API || 'relay.hapi.run'
     const relayFlag = resolveRelayFlag(options.args ?? process.argv)
-    const officialWebUrl = process.env.HAPI_OFFICIAL_WEB_URL || 'https://app.hapi.run'
+    // The GotchAgent web UI is served by this Hub, including over a tunnel.
+    // An operator can explicitly host a separate build at a trusted HTTPS origin.
+    const webUrl = relayFlag.enabled ? process.env.GOTCHAGENT_WEB_URL?.trim() : undefined
+    if (webUrl && (!webUrl.startsWith('https://') || new URL(webUrl).origin !== webUrl.replace(/\/$/, ''))) {
+        throw new Error('GOTCHAGENT_WEB_URL must be an HTTPS origin')
+    }
     const config = await createConfiguration()
     const baseCorsOrigins = normalizeOrigins(config.corsOrigins)
-    const relayCorsOrigin = normalizeOrigin(officialWebUrl)
+    const relayCorsOrigin = webUrl ? new URL(webUrl).origin : ''
     const corsOrigins = relayFlag.enabled
         ? mergeCorsOrigins(baseCorsOrigins, relayCorsOrigin ? [relayCorsOrigin] : [])
         : baseCorsOrigins
 
     // Display CLI API token information
-    if (config.cliApiTokenIsNew) {
+    if (config.cliApiTokenIsNew && process.env.GOTCHAGENT_PROBE) {
+        console.log('[Hub] Use gotchagent token to show the Web login token.')
+    } else if (config.cliApiTokenIsNew) {
         console.log('')
         console.log('='.repeat(70))
         console.log('  NEW CLI_API_TOKEN GENERATED')
@@ -150,9 +157,9 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
     }
 
     // Display other configuration sources
-    console.log(`[Hub] HAPI_LISTEN_HOST: ${config.listenHost} (${formatSource(config.sources.listenHost)})`)
-    console.log(`[Hub] HAPI_LISTEN_PORT: ${config.listenPort} (${formatSource(config.sources.listenPort)})`)
-    console.log(`[Hub] HAPI_PUBLIC_URL: ${config.publicUrl} (${formatSource(config.sources.publicUrl)})`)
+    console.log(`[Hub] GOTCHAGENT_LISTEN_HOST: ${config.listenHost} (${formatSource(config.sources.listenHost)})`)
+    console.log(`[Hub] GOTCHAGENT_LISTEN_PORT: ${config.listenPort} (${formatSource(config.sources.listenPort)})`)
+    console.log(`[Hub] GOTCHAGENT_PUBLIC_URL: ${config.publicUrl} (${formatSource(config.sources.publicUrl)})`)
 
     if (!config.telegramEnabled) {
         console.log('[Hub] Telegram: disabled (no TELEGRAM_BOT_TOKEN)')
@@ -189,7 +196,7 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
     const hubId = await getOrCreateHubId()
     const jwtSecret = await getOrCreateJwtSecret()
     const vapidKeys = await getOrCreateVapidKeys(config.dataDir)
-    const vapidSubject = process.env.VAPID_SUBJECT ?? 'mailto:admin@hapi.run'
+    const vapidSubject = process.env.VAPID_SUBJECT ?? 'https://github.com/wenlong1019/GotchAgent'
     const pushService = new PushService(vapidKeys, vapidSubject, store)
 
     visibilityTracker = new VisibilityTracker()
@@ -327,7 +334,7 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
         socketEngine: socketServer.engine,
         corsOrigins,
         relayMode: relayFlag.enabled,
-        officialWebUrl,
+        webUrl: relayCorsOrigin,
         hubId
     })
 
@@ -354,7 +361,7 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
                     config.settingsFile,
                     rejectedKey
                 ),
-                useRelay: process.env.HAPI_RELAY_FORCE_TCP === 'true' || process.env.HAPI_RELAY_FORCE_TCP === '1'
+                useRelay: process.env.GOTCHAGENT_RELAY_FORCE_TCP === 'true' || process.env.GOTCHAGENT_RELAY_FORCE_TCP === '1'
             })
             tunnelUrl = await tunnelManager.start()
         } catch (error) {
@@ -380,7 +387,7 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
                 hub: tunnelUrl,
                 token: config.cliApiToken
             })
-            const directAccessUrl = `${officialWebUrl}/#${params.toString()}`
+            const directAccessUrl = `${relayCorsOrigin || tunnelUrl.replace(/\/$/, '')}/#${params.toString()}`
 
             console.log('')
             console.log('Open in browser:')
@@ -407,9 +414,9 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
                 hub: tunnelUrl,
                 code: config.cliApiToken
             })
-            const companionDeeplink = `hapicompanion://bind?${companionParams.toString()}`
+            const companionDeeplink = `gotchagent://bind?${companionParams.toString()}`
             console.log('')
-            console.log('Or pair the HAPI companion app (iOS / Android / Wear OS):')
+            console.log('Or pair the GotchAgent companion app (iOS / Android / Wear OS):')
             console.log(`  ${companionDeeplink}`)
             try {
                 const companionQrString = await QRCode.toString(companionDeeplink, {
@@ -428,7 +435,7 @@ export async function startHub(options: StartHubOptions = {}): Promise<HubInstan
         void announceTunnelAccess()
     }
     console.log('')
-    console.log('HAPI Hub is ready!')
+    console.log('GotchAgent Hub is ready!')
 
     return {
         stop: async () => {

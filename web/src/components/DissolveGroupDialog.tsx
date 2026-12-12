@@ -16,7 +16,7 @@ import { isArchivable } from '@/components/ProjectGroupRow'
  * request still has to be retried. Kept in the browser per hub and namespace so
  * a reload does not lose the retry.
  */
-const UNCONFIRMED_STORAGE_PREFIX = 'hapi.dissolve-unconfirmed.v1:'
+const UNCONFIRMED_STORAGE_PREFIX = 'gotchagent.dissolve-unconfirmed.v1:'
 /** Latest state per scope that could not be written to storage. */
 const unsavedUnconfirmed = new Map<string, Record<string, string[]>>()
 

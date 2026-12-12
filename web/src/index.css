@@ -4,25 +4,25 @@
 
 :root {
     --app-bg: var(--tg-theme-bg-color, #ffffff);
-    --app-fg: var(--tg-theme-text-color, #111827);
-    --app-hint: var(--tg-theme-hint-color, #6b7280);
-    --app-link: var(--tg-theme-link-color, #111827);
-    --app-button: var(--tg-theme-button-color, #111827);
+    --app-fg: var(--tg-theme-text-color, #162927);
+    --app-hint: var(--tg-theme-hint-color, #5f706e);
+    --app-link: var(--tg-theme-link-color, #09695e);
+    --app-button: var(--tg-theme-button-color, #09695e);
     --app-button-text: var(--tg-theme-button-text-color, #ffffff);
-    --app-banner-bg: var(--tg-theme-button-color, #111827);
+    --app-banner-bg: var(--tg-theme-button-color, #09695e);
     --app-banner-text: var(--tg-theme-button-text-color, #ffffff);
-    --app-secondary-bg: var(--tg-theme-secondary-bg-color, #f3f4f6);
+    --app-secondary-bg: var(--tg-theme-secondary-bg-color, #f1f6f5);
 
     --app-dialog-bg: #ffffff;
-    --app-chat-user-bg: #f2f4f6;
+    --app-chat-user-bg: #e6f5f0;
     --app-chat-user-surface-bg: var(--app-chat-user-bg);
-    --app-chat-user-fg: #24292f;
+    --app-chat-user-fg: #163e38;
     --app-chat-user-chip-bg: #DBEAFE;
     --app-chat-user-chip-fg: #1447E6;
     --app-chat-user-chip-action-bg: #1d4ed8;
     --app-chat-user-chip-action-fg: #bfdbfe;
     --app-chat-user-chip-action-hover-fg: #fecaca;
-    --app-tool-card-bg: #f2f4f6;
+    --app-tool-card-bg: #f4f7f6;
     --app-tool-group-bg: var(--app-tool-card-bg);
     --app-tool-card-hover-bg: #e9edf2;
     --app-tool-card-accent: #7b8491;
@@ -51,13 +51,13 @@
     --app-search-match-outline: #d97706;
 
     /* Theme-aware colors (light mode defaults) */
-    --app-border: rgba(15, 23, 42, 0.08);
+    --app-border: rgba(21, 54, 49, 0.14);
     --app-divider: rgba(15, 23, 42, 0.08);
     --app-subtle-bg: rgba(15, 23, 42, 0.04);
     --app-code-bg: #f5f6f7;
     --app-inline-code-bg: #ebecef;
 
-    /* Diff colors (light) - from hapi-app */
+    /* Diff colors (light) - from gotchagent-app */
     --app-diff-added-bg: #e6ffed;
     --app-diff-added-text: #24292e;
     --app-diff-removed-bg: #ffeef0;
@@ -89,18 +89,18 @@
 
 [data-theme="dark"] {
     /* Primary colors - override fallbacks for non-Telegram browsers */
-    --app-bg: var(--tg-theme-bg-color, #1c1c1e);
-    --app-fg: var(--tg-theme-text-color, #ffffff);
-    --app-hint: var(--tg-theme-hint-color, #8e8e93);
-    --app-link: var(--tg-theme-link-color, #ffffff);
-    --app-button: var(--tg-theme-button-color, #ffffff);
-    --app-button-text: var(--tg-theme-button-text-color, #111827);
+    --app-bg: var(--tg-theme-bg-color, #111918);
+    --app-fg: var(--tg-theme-text-color, #e7f1ee);
+    --app-hint: var(--tg-theme-hint-color, #9dafab);
+    --app-link: var(--tg-theme-link-color, #72dbc3);
+    --app-button: var(--tg-theme-button-color, #78dfc5);
+    --app-button-text: var(--tg-theme-button-text-color, #0e3029);
     --app-banner-bg: var(--tg-theme-button-color, #3A3A3C);
     --app-banner-text: var(--tg-theme-button-text-color, #ffffff);
-    --app-secondary-bg: var(--tg-theme-secondary-bg-color, #2C2C2E);
+    --app-secondary-bg: var(--tg-theme-secondary-bg-color, #1b2624);
 
-    --app-dialog-bg: #202226;
-    --app-chat-user-bg: #2b2f34;
+    --app-dialog-bg: #192421;
+    --app-chat-user-bg: #1c3b34;
     --app-chat-user-surface-bg: var(--app-chat-user-bg);
     --app-chat-user-fg: #f5f7fa;
     --app-chat-user-chip-bg: rgba(37, 99, 235, 0.22);
@@ -108,9 +108,9 @@
     --app-chat-user-chip-action-bg: #171f32;
     --app-chat-user-chip-action-fg: #7088aa;
     --app-chat-user-chip-action-hover-fg: #f87171;
-    --app-tool-card-bg: #2b2f34;
+    --app-tool-card-bg: #1d2927;
     --app-tool-group-bg: var(--app-tool-card-bg);
-    --app-tool-card-hover-bg: #343a41;
+    --app-tool-card-hover-bg: #253632;
     --app-tool-card-accent: #b8c0cb;
     --app-tool-card-muted-action-fg: #7f8792;
     --app-tool-card-subtitle: #b3bac5;
@@ -142,7 +142,7 @@
     --app-code-bg: #2a2f35;
     --app-inline-code-bg: #383e47;
 
-    /* Diff colors (dark) - from hapi-app */
+    /* Diff colors (dark) - from gotchagent-app */
     --app-diff-added-bg: #0d2e1f;
     --app-diff-added-text: #c9d1d9;
     --app-diff-removed-bg: #3f1b23;
@@ -475,7 +475,8 @@ html:has(.chat-scroll-y) #root {
 }
 
 .session-list-row:has(> .session-list-item[aria-current="page"]) {
-    background-color: color-mix(in srgb, var(--app-fg) 16%, var(--app-bg));
+    background-color: color-mix(in srgb, var(--app-link) 11%, var(--app-bg));
+    box-shadow: inset 3px 0 var(--app-link);
     --app-hint: color-mix(in srgb, var(--app-fg) 75%, var(--app-bg));
 }
 
@@ -603,7 +604,7 @@ html:has(.chat-scroll-y) #root {
 .sidebar-resize-handle {
     width: 4px;
     cursor: col-resize;
-    background: var(--app-divider);
+    background: linear-gradient(to right, var(--app-divider) 1px, transparent 1px);
     transition: background-color 0.15s;
 }
 
@@ -660,17 +661,17 @@ html:has(.chat-scroll-y) #root {
 
 /* Keep the message selected from a session-content search result identifiable
  * until the in-chat search navigation is dismissed or another match is chosen. */
-.hapi-message-search-target {
+.gotchagent-message-search-target {
     background-color: var(--app-chat-user-chip-bg);
     border-radius: 0.35rem;
 }
 
-.hapi-message-pending-target {
+.gotchagent-message-pending-target {
     border-radius: 0.5rem;
-    animation: hapi-pending-target-highlight 1.8s ease-out both;
+    animation: gotchagent-pending-target-highlight 1.8s ease-out both;
 }
 
-@keyframes hapi-pending-target-highlight {
+@keyframes gotchagent-pending-target-highlight {
     0% {
         background-color: rgba(255, 149, 0, 0.18);
         box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.55);
@@ -681,7 +682,7 @@ html:has(.chat-scroll-y) #root {
     }
 }
 
-mark.hapi-message-search-target {
+mark.gotchagent-message-search-target {
     color: var(--app-search-match-fg);
     background-color: var(--app-search-match-bg);
     border-radius: 0.2em;
@@ -952,20 +953,20 @@ html[data-theme="oled"] .shiki span:not([data-line-number]) {
 /* Composer attachment controls stay discoverable on touch, but stay quiet
    until the attachment is targeted on mouse-driven layouts. */
 @media (hover: hover) and (pointer: fine) {
-  .hapi-composer-attachment-control {
+  .gotchagent-composer-attachment-control {
     opacity: 0;
     pointer-events: none;
     transition: opacity 150ms ease;
   }
 
-  [data-hapi-composer-attachment-id]:hover .hapi-composer-attachment-control,
-  [data-hapi-composer-attachment-id]:focus-within .hapi-composer-attachment-control,
-  [data-hapi-composer-attachment-dragging] .hapi-composer-attachment-control {
+  [data-gotchagent-composer-attachment-id]:hover .gotchagent-composer-attachment-control,
+  [data-gotchagent-composer-attachment-id]:focus-within .gotchagent-composer-attachment-control,
+  [data-gotchagent-composer-attachment-dragging] .gotchagent-composer-attachment-control {
     opacity: 1;
     pointer-events: auto;
   }
 
-  .hapi-composer-attachment-control.hapi-composer-attachment-file-control {
+  .gotchagent-composer-attachment-control.gotchagent-composer-attachment-file-control {
     opacity: 1;
     pointer-events: auto;
     transition: none;
@@ -987,4 +988,42 @@ html[data-theme="oled"] .shiki span:not([data-line-number]) {
 @media (prefers-reduced-motion: reduce) {
     /* Keep the colour change, drop the movement. */
     .animate-blocked-alert { animation: none; }
+}
+
+/* Keep the application chrome in the user's active palette. */
+.workspace-sidebar {
+    background-color: color-mix(in srgb, var(--app-secondary-bg) 58%, var(--app-bg));
+}
+.session-topbar {
+    box-shadow: inset 0 -1px var(--app-divider);
+}
+.composer-surface {
+    border: 1px solid var(--app-border);
+    background: color-mix(in srgb, var(--app-bg) 68%, var(--app-secondary-bg));
+    box-shadow: 0 2px 10px #071e1910;
+    transition: border-color .15s, box-shadow .15s;
+}
+.composer-surface:focus-within {
+    border-color: color-mix(in srgb, var(--app-link) 52%, var(--app-border));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-link) 9%, transparent);
+}
+.composer-surface.ring-red-500 { border-color: var(--color-red-500); }
+.login-layout {
+    height: 100%;
+    overflow-y: auto;
+    padding: calc(1.25rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom));
+    gap: 1.5rem;
+    background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--app-link) 9%, transparent), transparent 70%), var(--app-secondary-bg);
+}
+.login-form {
+    margin-block: auto;
+    padding: clamp(1.4rem, 5vw, 2.4rem);
+    border: 1px solid var(--app-border);
+    border-radius: 1.5rem;
+    background: var(--app-bg);
+    box-shadow: 0 10px 40px #041f1810;
+}
+.login-form input, .login-form button[type="submit"] { min-height: 2.875rem; border-radius: .8rem; }
+@media (prefers-reduced-motion: reduce) {
+    .composer-surface, .fleet-card { transition: none; }
 }

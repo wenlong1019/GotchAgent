@@ -11,7 +11,7 @@ const {
 } = vi.hoisted(() => ({
   spawnMock: vi.fn((..._args: any[]) => ({ pid: 12345 }) as any),
   spawnSyncMock: vi.fn((..._args: any[]) => ({ status: 0, stdout: '1048576\n' }) as any),
-  existsSyncMock: vi.fn((path: string) => !path.includes('missing-hapi.exe')),
+  existsSyncMock: vi.fn((path: string) => !path.includes('missing-gotchagent.exe')),
   isBunCompiledMock: vi.fn(() => false),
   projectPathMock: vi.fn(() => process.cwd()),
   canDisclaimForChildrenMock: vi.fn(() => false)
@@ -44,9 +44,9 @@ vi.mock('@/projectPath', () => ({
 }));
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform');
-const originalInvokedCwd = process.env.HAPI_INVOKED_CWD;
-const originalCliExecutable = process.env.HAPI_CLI_EXECUTABLE;
-const originalBunExec = process.env.HAPI_BUN_EXEC;
+const originalInvokedCwd = process.env.GOTCHAGENT_INVOKED_CWD;
+const originalCliExecutable = process.env.GOTCHAGENT_CLI_EXECUTABLE;
+const originalBunExec = process.env.GOTCHAGENT_BUN_EXEC;
 
 function setPlatform(value: string) {
   Object.defineProperty(process, 'platform', {
@@ -75,25 +75,25 @@ describe('spawnHappyCLI windowsHide behavior', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
-    existsSyncMock.mockImplementation((path: string) => !path.includes('missing-hapi.exe'));
+    existsSyncMock.mockImplementation((path: string) => !path.includes('missing-gotchagent.exe'));
     isBunCompiledMock.mockReturnValue(false);
     projectPathMock.mockReturnValue(process.cwd());
     canDisclaimForChildrenMock.mockReturnValue(false);
     spawnSyncMock.mockImplementation(() => ({ status: 0, stdout: '1048576\n' }) as any);
     if (originalInvokedCwd === undefined) {
-      delete process.env.HAPI_INVOKED_CWD;
+      delete process.env.GOTCHAGENT_INVOKED_CWD;
     } else {
-      process.env.HAPI_INVOKED_CWD = originalInvokedCwd;
+      process.env.GOTCHAGENT_INVOKED_CWD = originalInvokedCwd;
     }
     if (originalCliExecutable === undefined) {
-      delete process.env.HAPI_CLI_EXECUTABLE;
+      delete process.env.GOTCHAGENT_CLI_EXECUTABLE;
     } else {
-      process.env.HAPI_CLI_EXECUTABLE = originalCliExecutable;
+      process.env.GOTCHAGENT_CLI_EXECUTABLE = originalCliExecutable;
     }
     if (originalBunExec === undefined) {
-      delete process.env.HAPI_BUN_EXEC;
+      delete process.env.GOTCHAGENT_BUN_EXEC;
     } else {
-      process.env.HAPI_BUN_EXEC = originalBunExec;
+      process.env.GOTCHAGENT_BUN_EXEC = originalBunExec;
     }
   });
 
@@ -146,7 +146,7 @@ describe('spawnHappyCLI windowsHide behavior', () => {
   });
 
   describe('macOS responsibility disclaim', () => {
-    const exe = '/Users/me/.local/bin/hapi-local';
+    const exe = '/Users/me/.local/bin/gotchagent-local';
 
     function spawnCall(): { command: string; args: string[]; env: NodeJS.ProcessEnv | undefined } {
       expect(spawnMock).toHaveBeenCalledTimes(1);
@@ -156,13 +156,13 @@ describe('spawnHappyCLI windowsHide behavior', () => {
 
     beforeEach(() => {
       isBunCompiledMock.mockReturnValue(true);
-      process.env.HAPI_CLI_EXECUTABLE = exe;
+      process.env.GOTCHAGENT_CLI_EXECUTABLE = exe;
       existsSyncMock.mockImplementation(() => true);
       canDisclaimForChildrenMock.mockReturnValue(true);
     });
 
     afterEach(() => {
-      delete process.env.HAPI_DISCLAIM_RESPONSIBILITY;
+      delete process.env.GOTCHAGENT_DISCLAIM_RESPONSIBILITY;
     });
 
     it('requests the disclaim for this spawner through the environment, leaving the command unchanged', async () => {
@@ -174,21 +174,21 @@ describe('spawnHappyCLI windowsHide behavior', () => {
       const call = spawnCall();
       expect(call.command).toBe(exe);
       expect(call.args).toEqual(['claude', '--started-by', 'runner']);
-      expect(call.env?.HAPI_DISCLAIM_RESPONSIBILITY).toBe(String(process.pid));
+      expect(call.env?.GOTCHAGENT_DISCLAIM_RESPONSIBILITY).toBe(String(process.pid));
       expect(getSpawnOptionsOrThrow().detached).toBe(true);
     });
 
     it('does not request it when the spawner cannot hand its responsibility on (Terminal, SSH)', async () => {
       setPlatform('darwin');
       canDisclaimForChildrenMock.mockReturnValue(false);
-      process.env.HAPI_DISCLAIM_RESPONSIBILITY = '1';
+      process.env.GOTCHAGENT_DISCLAIM_RESPONSIBILITY = '1';
       const { spawnHappyCLI } = await import('./spawnHappyCLI');
 
       spawnHappyCLI(['runner', 'start-sync'], { detached: true, stdio: 'ignore' });
 
       const call = spawnCall();
       expect(call.args).toEqual(['runner', 'start-sync']);
-      expect(call.env && 'HAPI_DISCLAIM_RESPONSIBILITY' in call.env).toBe(false);
+      expect(call.env && 'GOTCHAGENT_DISCLAIM_RESPONSIBILITY' in call.env).toBe(false);
     });
 
     it('does not request it for a non-detached darwin spawn', async () => {
@@ -199,7 +199,7 @@ describe('spawnHappyCLI windowsHide behavior', () => {
 
       const call = spawnCall();
       expect(call.args).toEqual(['hub']);
-      expect(call.env && 'HAPI_DISCLAIM_RESPONSIBILITY' in call.env).toBe(false);
+      expect(call.env && 'GOTCHAGENT_DISCLAIM_RESPONSIBILITY' in call.env).toBe(false);
     });
 
     it.each(['linux', 'win32'])('does not request it for a detached %s spawn', async (platform) => {
@@ -210,13 +210,13 @@ describe('spawnHappyCLI windowsHide behavior', () => {
 
       const call = spawnCall();
       expect(call.args).toEqual(['runner', 'start-sync']);
-      expect(call.env && 'HAPI_DISCLAIM_RESPONSIBILITY' in call.env).toBe(false);
+      expect(call.env && 'GOTCHAGENT_DISCLAIM_RESPONSIBILITY' in call.env).toBe(false);
     });
   });
 
   it('forces Bun child processes to run with the cli project root as cwd', async () => {
     // Clear the test-isolation override so we test the pure runtime behaviour
-    delete process.env.HAPI_BUN_EXEC;
+    delete process.env.GOTCHAGENT_BUN_EXEC;
     const { getHappyCliCommand } = await import('./spawnHappyCLI');
 
     const command = getHappyCliCommand(['mcp', '--url', 'http://127.0.0.1:1234/']);
@@ -234,21 +234,21 @@ describe('spawnHappyCLI windowsHide behavior', () => {
 
   it('uses an inherited compiled CLI executable override when it points to an existing binary', async () => {
     isBunCompiledMock.mockReturnValue(true);
-    process.env.HAPI_CLI_EXECUTABLE = 'C:\\Users\\Administrator\\.hapi\\patched\\hapi.exe';
+    process.env.GOTCHAGENT_CLI_EXECUTABLE = 'C:\\Users\\Administrator\\.gotchagent\\patched\\gotchagent.exe';
     const { getHappyCliCommand, resolveHappyCliExecutable } = await import('./spawnHappyCLI');
 
     const command = getHappyCliCommand(['mcp', '--url', 'http://127.0.0.1:1234/']);
 
-    expect(resolveHappyCliExecutable()).toBe(process.env.HAPI_CLI_EXECUTABLE);
-    expect(command.command).toBe(process.env.HAPI_CLI_EXECUTABLE);
+    expect(resolveHappyCliExecutable()).toBe(process.env.GOTCHAGENT_CLI_EXECUTABLE);
+    expect(command.command).toBe(process.env.GOTCHAGENT_CLI_EXECUTABLE);
   });
 
   it('falls back to a real argv0 executable before process.execPath in compiled mode', async () => {
     isBunCompiledMock.mockReturnValue(true);
-    const previousCliExecutable = process.env.HAPI_CLI_EXECUTABLE;
-    delete process.env.HAPI_CLI_EXECUTABLE;
+    const previousCliExecutable = process.env.GOTCHAGENT_CLI_EXECUTABLE;
+    delete process.env.GOTCHAGENT_CLI_EXECUTABLE;
     const previousArgv0 = process.argv[0];
-    process.argv[0] = 'C:\\Users\\Administrator\\.hapi\\patched\\resume-recovery-0.17.2\\hapi.exe';
+    process.argv[0] = 'C:\\Users\\Administrator\\.gotchagent\\patched\\resume-recovery-0.17.2\\gotchagent.exe';
     const { resolveHappyCliExecutable } = await import('./spawnHappyCLI');
 
     try {
@@ -256,16 +256,16 @@ describe('spawnHappyCLI windowsHide behavior', () => {
     } finally {
       process.argv[0] = previousArgv0;
       if (previousCliExecutable === undefined) {
-        delete process.env.HAPI_CLI_EXECUTABLE;
+        delete process.env.GOTCHAGENT_CLI_EXECUTABLE;
       } else {
-        process.env.HAPI_CLI_EXECUTABLE = previousCliExecutable;
+        process.env.GOTCHAGENT_CLI_EXECUTABLE = previousCliExecutable;
       }
     }
   });
 
   it('ignores an inherited compiled CLI executable override when the binary is missing', async () => {
     isBunCompiledMock.mockReturnValue(true);
-    process.env.HAPI_CLI_EXECUTABLE = 'C:\\Users\\Administrator\\.hapi\\patched\\missing-hapi.exe';
+    process.env.GOTCHAGENT_CLI_EXECUTABLE = 'C:\\Users\\Administrator\\.gotchagent\\patched\\missing-gotchagent.exe';
     const { getHappyCliCommand } = await import('./spawnHappyCLI');
 
     const command = getHappyCliCommand(['mcp', '--url', 'http://127.0.0.1:1234/']);
@@ -273,9 +273,9 @@ describe('spawnHappyCLI windowsHide behavior', () => {
     expect(command.command).toBe(process.execPath);
   });
 
-  it('passes the resolved compiled executable to child HAPI processes', async () => {
+  it('passes the resolved compiled executable to child GotchAgent processes', async () => {
     isBunCompiledMock.mockReturnValue(true);
-    process.env.HAPI_CLI_EXECUTABLE = 'C:\\Users\\Administrator\\.hapi\\patched\\hapi.exe';
+    process.env.GOTCHAGENT_CLI_EXECUTABLE = 'C:\\Users\\Administrator\\.gotchagent\\patched\\gotchagent.exe';
     const { spawnHappyCLI } = await import('./spawnHappyCLI');
 
     spawnHappyCLI(['mcp', '--url', 'http://127.0.0.1:1234/'], {
@@ -283,8 +283,8 @@ describe('spawnHappyCLI windowsHide behavior', () => {
     });
 
     const [command, _args, options] = spawnMock.mock.calls[0] as unknown[] | undefined ?? [];
-    expect(command).toBe(process.env.HAPI_CLI_EXECUTABLE);
-    expect((options as SpawnOptions | undefined)?.env?.HAPI_CLI_EXECUTABLE).toBe(process.env.HAPI_CLI_EXECUTABLE);
+    expect(command).toBe(process.env.GOTCHAGENT_CLI_EXECUTABLE);
+    expect((options as SpawnOptions | undefined)?.env?.GOTCHAGENT_CLI_EXECUTABLE).toBe(process.env.GOTCHAGENT_CLI_EXECUTABLE);
   });
 
   it('passes invoked workspace cwd to child processes when cwd is provided', async () => {
@@ -297,10 +297,10 @@ describe('spawnHappyCLI windowsHide behavior', () => {
     });
 
     const options = getSpawnOptionsOrThrow();
-    expect(options.env?.HAPI_INVOKED_CWD).toBe(childCwd);
+    expect(options.env?.GOTCHAGENT_INVOKED_CWD).toBe(childCwd);
   });
 
-  it('prefers the explicit child cwd over an inherited HAPI_INVOKED_CWD', async () => {
+  it('prefers the explicit child cwd over an inherited GOTCHAGENT_INVOKED_CWD', async () => {
     const { spawnHappyCLI } = await import('./spawnHappyCLI');
     const inheritedInvokedCwd = 'C:\\workspace\\other-project';
     const childCwd = 'C:\\workspace\\project';
@@ -308,28 +308,28 @@ describe('spawnHappyCLI windowsHide behavior', () => {
     spawnHappyCLI(['runner', 'start-sync'], {
       cwd: childCwd,
       env: {
-        HAPI_INVOKED_CWD: inheritedInvokedCwd
+        GOTCHAGENT_INVOKED_CWD: inheritedInvokedCwd
       },
       stdio: 'ignore'
     });
 
     const options = getSpawnOptionsOrThrow();
-    expect(options.env?.HAPI_INVOKED_CWD).toBe(childCwd);
+    expect(options.env?.GOTCHAGENT_INVOKED_CWD).toBe(childCwd);
   });
 
-  it('keeps an existing absolute HAPI_INVOKED_CWD when no child cwd is provided', async () => {
+  it('keeps an existing absolute GOTCHAGENT_INVOKED_CWD when no child cwd is provided', async () => {
     const { spawnHappyCLI } = await import('./spawnHappyCLI');
     const inheritedInvokedCwd = 'C:\\workspace\\other-project';
 
     spawnHappyCLI(['runner', 'start-sync'], {
       env: {
-        HAPI_INVOKED_CWD: inheritedInvokedCwd
+        GOTCHAGENT_INVOKED_CWD: inheritedInvokedCwd
       },
       stdio: 'ignore'
     });
 
     const options = getSpawnOptionsOrThrow();
-    expect(options.env?.HAPI_INVOKED_CWD).toBe(inheritedInvokedCwd);
+    expect(options.env?.GOTCHAGENT_INVOKED_CWD).toBe(inheritedInvokedCwd);
   });
 });
 
@@ -342,7 +342,7 @@ describe('applyNofileBump', () => {
   it('wraps a low-soft-limit spawn in a ulimit-raising /bin/sh exec', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude', '--started-by', 'runner'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude', '--started-by', 'runner'], {
       platform: 'darwin',
       softLimit: 10240
     });
@@ -352,7 +352,7 @@ describe('applyNofileBump', () => {
     expect(result.args[1]).toBe('ulimit -n 1048576 2>/dev/null; exec "$@"');
     // $0 placeholder so `exec "$@"` starts at the real command.
     expect(result.args[2]).toBe('sh');
-    expect(result.args[3]).toBe('/usr/local/bin/hapi');
+    expect(result.args[3]).toBe('/usr/local/bin/gotchagent');
     expect(result.args.slice(4)).toEqual(['claude', '--started-by', 'runner']);
   });
 
@@ -378,45 +378,45 @@ describe('applyNofileBump', () => {
   it('leaves the command unchanged when the soft limit is already comfortable', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], {
       platform: 'darwin',
       softLimit: 1048576
     });
 
-    expect(result).toEqual({ command: '/usr/local/bin/hapi', args: ['claude'] });
+    expect(result).toEqual({ command: '/usr/local/bin/gotchagent', args: ['claude'] });
   });
 
   it('leaves the command unchanged when the soft limit is exactly at the threshold', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], {
       platform: 'darwin',
       softLimit: 65536
     });
 
-    expect(result).toEqual({ command: '/usr/local/bin/hapi', args: ['claude'] });
+    expect(result).toEqual({ command: '/usr/local/bin/gotchagent', args: ['claude'] });
   });
 
   it('leaves the command unchanged on win32 regardless of the soft limit', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('C:\\hapi\\hapi.exe', ['claude'], {
+    const result = applyNofileBump('C:\\gotchagent\\gotchagent.exe', ['claude'], {
       platform: 'win32',
       softLimit: 10240
     });
 
-    expect(result).toEqual({ command: 'C:\\hapi\\hapi.exe', args: ['claude'] });
+    expect(result).toEqual({ command: 'C:\\gotchagent\\gotchagent.exe', args: ['claude'] });
   });
 
   it('leaves the command unchanged when the soft limit cannot be determined', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], {
       platform: 'darwin',
       softLimit: Number.NaN
     });
 
-    expect(result).toEqual({ command: '/usr/local/bin/hapi', args: ['claude'] });
+    expect(result).toEqual({ command: '/usr/local/bin/gotchagent', args: ['claude'] });
   });
 
   it('reads the inherited soft and hard limits via /bin/sh ulimit probes when not injected', async () => {
@@ -427,7 +427,7 @@ describe('applyNofileBump', () => {
     );
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], { platform: 'darwin' });
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], { platform: 'darwin' });
 
     expect(spawnSyncMock).toHaveBeenCalledWith('/bin/sh', ['-c', 'ulimit -Sn'], expect.anything());
     expect(spawnSyncMock).toHaveBeenCalledWith('/bin/sh', ['-c', 'ulimit -Hn'], expect.anything());
@@ -440,7 +440,7 @@ describe('applyNofileBump', () => {
     // Non-root processes cannot raise the soft limit past the hard cap; a
     // fixed 1048576 target would fail with "Operation not permitted" and
     // silently leave the crashing low limit in place.
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], {
       platform: 'darwin',
       softLimit: 10240,
       hardLimit: 65536
@@ -453,7 +453,7 @@ describe('applyNofileBump', () => {
   it('keeps the fixed target when the hard limit cannot be probed', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], {
       platform: 'darwin',
       softLimit: 10240,
       hardLimit: Number.NaN
@@ -466,13 +466,13 @@ describe('applyNofileBump', () => {
   it('does not wrap when the hard limit leaves no room to raise the soft limit', async () => {
     const { applyNofileBump } = await import('./spawnHappyCLI');
 
-    const result = applyNofileBump('/usr/local/bin/hapi', ['claude'], {
+    const result = applyNofileBump('/usr/local/bin/gotchagent', ['claude'], {
       platform: 'darwin',
       softLimit: 10240,
       hardLimit: 10240
     });
 
-    expect(result).toEqual({ command: '/usr/local/bin/hapi', args: ['claude'] });
+    expect(result).toEqual({ command: '/usr/local/bin/gotchagent', args: ['claude'] });
   });
 
   it('does not wrap dev-mode spawns even when the soft limit is low', async () => {
@@ -491,7 +491,7 @@ describe('applyNofileBump', () => {
     expect(command).not.toBe('/bin/sh');
   });
 
-  it('wraps compiled-mode spawns when the soft limit is low, keeping HAPI_CLI_EXECUTABLE on the real binary', async () => {
+  it('wraps compiled-mode spawns when the soft limit is low, keeping GOTCHAGENT_CLI_EXECUTABLE on the real binary', async () => {
     setPlatform('darwin');
     spawnSyncMock.mockImplementation((cmd: string, args: string[]) =>
       (args?.[1] === 'ulimit -Sn'
@@ -511,8 +511,8 @@ describe('applyNofileBump', () => {
       'sh'
     ]);
     const env = (options as SpawnOptions).env as Record<string, string | undefined>;
-    expect(env?.HAPI_CLI_EXECUTABLE).not.toBe('/bin/sh');
-    expect(typeof env?.HAPI_CLI_EXECUTABLE).toBe('string');
+    expect(env?.GOTCHAGENT_CLI_EXECUTABLE).not.toBe('/bin/sh');
+    expect(typeof env?.GOTCHAGENT_CLI_EXECUTABLE).toBe('string');
   });
 
   it('does not wrap compiled-mode spawns when the soft limit is comfortable', async () => {

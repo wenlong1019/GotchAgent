@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { Hono } from 'hono'
-import type { LocalTranscript, LocalTranscriptSummary } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript, LocalTranscriptSummary } from '@gotchagent/protocol/localTranscript'
 import type { Machine, SyncEngine } from '../../../sync/syncEngine'
 import type { WebAppEnv } from '../../middleware/auth'
 import { Store } from '../../../store'
@@ -133,7 +133,7 @@ describe('generic local session routes', () => {
         expect(body.sessions[0]).not.toHaveProperty('extra')
     })
 
-    it('annotates anchored lists with hapiSessionId and import state', async () => {
+    it('annotates anchored lists with gotchagentSessionId and import state', async () => {
         const { app, store } = harness()
         const created = store.sessions.getOrCreateSession('tag-1', {
             flavor: 'pi',
@@ -143,10 +143,10 @@ describe('generic local session routes', () => {
         }, {}, 'default')
         const response = await app.request('/api/pi/sessions')
         const body = await response.json() as { sessions: Array<Record<string, unknown>> }
-        expect(body.sessions[0]).toMatchObject({ hapiSessionId: created.id, importState: 'diverged' })
+        expect(body.sessions[0]).toMatchObject({ gotchagentSessionId: created.id, importState: 'diverged' })
     })
 
-    it('does not annotate contentPrefix lists with hapiSessionId', async () => {
+    it('does not annotate contentPrefix lists with gotchagentSessionId', async () => {
         const { app, store } = harness()
         store.sessions.getOrCreateSession('tag-codex', {
             flavor: 'codex',
@@ -156,7 +156,7 @@ describe('generic local session routes', () => {
         const response = await app.request('/api/codex/sessions')
         const body = await response.json() as { success: boolean; sessions: Array<Record<string, unknown>> }
         expect(body.success).toBe(true)
-        expect(body.sessions[0]).not.toHaveProperty('hapiSessionId')
+        expect(body.sessions[0]).not.toHaveProperty('gotchagentSessionId')
     })
 
     it('returns 503 when no machine is online', async () => {

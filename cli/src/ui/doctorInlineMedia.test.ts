@@ -8,7 +8,7 @@ const {
 } = vi.hoisted(() => ({
     isBunCompiledMock: vi.fn(() => false),
     // A directory that is not a repo checkout: no scripts/tooling helper, no bundled MCP SDK.
-    projectPathMock: vi.fn(() => join(tmpdir(), 'hapi-doctor-inline-media-test', 'cli')),
+    projectPathMock: vi.fn(() => join(tmpdir(), 'gotchagent-doctor-inline-media-test', 'cli')),
 }));
 
 vi.mock('@/projectPath', async () => {
@@ -54,7 +54,7 @@ describe('doctorInlineMedia', () => {
             throw new Error('expected a repo checkout path when not running a compiled binary')
         }
         expect(formatInlineMediaCommand(script, '341fe421')).toContain(
-            "bun scripts/tooling/hapi-display-image.mjs '341fe421'"
+            "bun scripts/tooling/gotchagent-display-image.mjs '341fe421'"
         )
     })
 
@@ -66,7 +66,7 @@ describe('doctorInlineMedia', () => {
         )
         // scriptPath is cli/src/ui/... → repo root is three levels up (cli).
         // Separators are platform-specific, so assert on the shape instead of a POSIX literal.
-        expect(cmd).toMatch(/^cd '.+my repo[\\/]cli' && bun scripts\/tooling\/hapi-display-image\.mjs /)
+        expect(cmd).toMatch(/^cd '.+my repo[\\/]cli' && bun scripts\/tooling\/gotchagent-display-image\.mjs /)
         expect(cmd).toContain("'abc12345'")
         expect(cmd).toContain("'/tmp/my pics/shot.png'")
     })
@@ -85,7 +85,7 @@ describe('doctorInlineMedia', () => {
 })
 
 describe('runDoctorInlineMedia output', () => {
-    const originalSessionId = process.env.HAPI_SESSION_ID
+    const originalSessionId = process.env.GOTCHAGENT_SESSION_ID
     const originalCliToken = process.env.CLI_API_TOKEN
     let logSpy: ReturnType<typeof vi.spyOn>
     let output: string[]
@@ -102,7 +102,7 @@ describe('runDoctorInlineMedia output', () => {
         logSpy = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
             output.push(args.map((value) => String(value)).join(' '))
         })
-        process.env.HAPI_SESSION_ID = '89ed118d-1111-2222-3333-444455556666'
+        process.env.GOTCHAGENT_SESSION_ID = '89ed118d-1111-2222-3333-444455556666'
         delete process.env.CLI_API_TOKEN
         // Hub reachable with no active sessions, so the doctor prints its full report.
         vi.stubGlobal('fetch', vi.fn(async (input: unknown) => {
@@ -122,9 +122,9 @@ describe('runDoctorInlineMedia output', () => {
         vi.unstubAllGlobals()
         isBunCompiledMock.mockReturnValue(false)
         if (originalSessionId === undefined) {
-            delete process.env.HAPI_SESSION_ID
+            delete process.env.GOTCHAGENT_SESSION_ID
         } else {
-            process.env.HAPI_SESSION_ID = originalSessionId
+            process.env.GOTCHAGENT_SESSION_ID = originalSessionId
         }
         if (originalCliToken === undefined) {
             delete process.env.CLI_API_TOKEN

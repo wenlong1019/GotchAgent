@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@hapi/protocol'
+import type { SessionSummary } from '@gotchagent/protocol'
 
 import { isAttachedJobStale } from './attachedJob'
 

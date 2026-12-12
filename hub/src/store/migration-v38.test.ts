@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { Store } from '.'
 
 it('adds preferences_json to fcm_devices when upgrading a v37 database', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'hapi-push-prefs-v38-migration-'))
+    const dir = mkdtempSync(join(tmpdir(), 'gotchagent-push-prefs-v38-migration-'))
     const log = spyOn(console, 'log').mockImplementation(() => {})
     try {
         const path = join(dir, 'hub.db')

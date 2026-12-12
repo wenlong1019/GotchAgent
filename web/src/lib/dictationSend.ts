@@ -1,5 +1,5 @@
 import type { ApiClient } from '@/api/client'
-import type { MessageDeliveryMode } from '@hapi/protocol'
+import type { MessageDeliveryMode } from '@gotchagent/protocol'
 import { makeClientSideId } from '@/lib/messages'
 
 /**

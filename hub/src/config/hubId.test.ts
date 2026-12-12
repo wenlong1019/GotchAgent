@@ -6,8 +6,8 @@ import { getOrCreateHubId } from './hubId'
 
 describe('getOrCreateHubId', () => {
     it('generates and persists a stable UUID per data directory', async () => {
-        const dirA = mkdtempSync(join(tmpdir(), 'hapi-hub-id-a-'))
-        const dirB = mkdtempSync(join(tmpdir(), 'hapi-hub-id-b-'))
+        const dirA = mkdtempSync(join(tmpdir(), 'gotchagent-hub-id-a-'))
+        const dirB = mkdtempSync(join(tmpdir(), 'gotchagent-hub-id-b-'))
         try {
             const first = await getOrCreateHubId(dirA)
             expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
@@ -27,7 +27,7 @@ describe('getOrCreateHubId', () => {
     })
 
     it('reads an existing pre-seeded hub-id.json', async () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-hub-id-seed-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-hub-id-seed-'))
         try {
             writeFileSync(join(dir, 'hub-id.json'), JSON.stringify({ hubId: 'hub-uuid-custom' }), 'utf8')
             expect(await getOrCreateHubId(dir)).toBe('hub-uuid-custom')

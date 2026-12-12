@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Hono } from 'hono'
-import { STOCK_PEER_SPAWN_DEFAULTS } from '@hapi/protocol/peerSpawnDefaults'
+import { STOCK_PEER_SPAWN_DEFAULTS } from '@gotchagent/protocol/peerSpawnDefaults'
 import type { WebAppEnv } from '../middleware/auth'
 import { createHubSettingsRoutes } from './hubSettings'
 import { writeAutoBridgeTransientModelErrorsEnabled } from '../../config/autoBridgeTransientModelErrors'
@@ -24,7 +24,7 @@ afterEach(async () => {
 
 describe('GET/PUT /api/hub-settings', () => {
     async function createApp(namespace = 'default') {
-        const dataDir = await mkdtemp(join(tmpdir(), 'hapi-hub-settings-'))
+        const dataDir = await mkdtemp(join(tmpdir(), 'gotchagent-hub-settings-'))
         directories.push(dataDir)
         const app = new Hono<WebAppEnv>()
         app.use('*', async (c, next) => {
@@ -339,7 +339,7 @@ describe('GET/PUT /api/hub-settings', () => {
     })
 
     it('refuses to turn the translation default on without a provider', async () => {
-        const dataDir = await mkdtemp(join(tmpdir(), 'hapi-hub-settings-'))
+        const dataDir = await mkdtemp(join(tmpdir(), 'gotchagent-hub-settings-'))
         directories.push(dataDir)
         const app = new Hono<WebAppEnv>()
         app.use('*', async (c, next) => {

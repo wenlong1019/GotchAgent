@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCliArgs } from '@/runner/run';
 import { parseRemoteAgentCommandOptions } from '@/commands/agentCommandOptions';
-import { Flavors } from '@hapi/protocol/modes';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
+import { Flavors } from '@gotchagent/protocol/modes';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
 import { createLocalHistoryPublisher, type LocalHistoryPublisher } from './localHistory';
 import type { Metadata } from '@/api/types';
 import type { MessageQueue2 } from '@/utils/MessageQueue2';
@@ -1010,7 +1010,7 @@ describe('runOpencode set-session-config handler', () => {
         }
 
         const messages = harness.session.sendAgentMessage.mock.calls.map((call) => (call[0] as { message: string }).message);
-        expect(messages).toEqual(['/compact is not yet supported in HAPI OpenCode sessions.']);
+        expect(messages).toEqual(['/compact is not yet supported in GotchAgent OpenCode sessions.']);
 
         const messageQueue = harness.opencodeLoopArgs[0]?.messageQueue as { queue: unknown[] };
         expect(messageQueue.queue).toEqual([]);
@@ -1046,7 +1046,7 @@ describe('runOpencode set-session-config handler', () => {
         }
 
         const messages = harness.session.sendAgentMessage.mock.calls.map((call) => (call[0] as { message: string }).message);
-        expect(messages).toEqual(['/compact is not yet supported in HAPI OpenCode sessions.']);
+        expect(messages).toEqual(['/compact is not yet supported in GotchAgent OpenCode sessions.']);
 
         const messageQueue = harness.opencodeLoopArgs[0]?.messageQueue as { queue: unknown[] };
         expect(messageQueue.queue).toEqual([]);

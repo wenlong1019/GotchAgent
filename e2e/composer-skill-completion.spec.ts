@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 for (const rich of [true, false]) {
     test(`completes two skills without overwriting draft prose (${rich ? 'rich' : 'textarea'})`, async ({ page }) => {
-        await page.addInitScript(enabled => localStorage.setItem('hapi.composer.richMentions', enabled ? '1' : '0'), rich)
+        await page.addInitScript(enabled => localStorage.setItem('gotchagent.composer.richMentions', enabled ? '1' : '0'), rich)
         await page.route('**/api/sessions/fixture/skills', route => route.fulfill({
             json: { success: true, skills: [
                 'review', 'list', 'review.docs', 'review.next', 'review.nextjs', 'review.text', 'review—docs', 'review—docs—v2', 'review—docs.next',

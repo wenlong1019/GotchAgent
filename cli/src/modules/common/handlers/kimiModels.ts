@@ -1,6 +1,6 @@
 import { logger } from '@/ui/logger'
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods'
-import type { ListKimiModelsResponse } from '@hapi/protocol/apiTypes'
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods'
+import type { ListKimiModelsResponse } from '@gotchagent/protocol/apiTypes'
 import type { RpcHandlerManager } from '@/api/rpc/RpcHandlerManager'
 import {
     listKimiModelsForCwd,

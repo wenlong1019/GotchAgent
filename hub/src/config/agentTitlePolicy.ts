@@ -1,4 +1,4 @@
-import type { AgentTitlePolicy } from '@hapi/protocol'
+import type { AgentTitlePolicy } from '@gotchagent/protocol'
 import {
     getSettingsFile,
     readSettingsOrThrowCached,

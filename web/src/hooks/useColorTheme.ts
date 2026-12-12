@@ -46,10 +46,10 @@ type ThemePalette = {
     buttonText: string
 }
 
-const COLOR_THEME_KEY = 'hapi-color-theme'
+const COLOR_THEME_KEY = 'gotchagent-color-theme'
 
 const COLOR_THEME_OPTIONS: ReadonlyArray<ColorThemeOption> = [
-    { value: 'default', labelKey: 'settings.display.colorTheme.default', preview: { light: '#ffffff', dark: '#1c1c1e', accent: '#111827' } },
+    { value: 'default', labelKey: 'settings.display.colorTheme.default', preview: { light: '#ffffff', dark: '#111918', accent: '#09695e' } },
     { value: 'notion', labelKey: 'settings.display.colorTheme.notion', preview: { light: '#fafafa', dark: '#191919', accent: '#3183d8' } },
     { value: 'one', labelKey: 'settings.display.colorTheme.one', preview: { light: '#fbfbff', dark: '#1f2433', accent: '#526fff' } },
     { value: 'proof', labelKey: 'settings.display.colorTheme.proof', preview: { light: '#f8f7f2', dark: '#18231f', accent: '#2f7d5b' } },
@@ -311,7 +311,7 @@ export function useColorTheme(): { colorTheme: ColorThemePreset; setColorTheme: 
             const nextTheme = parseColorTheme(event.newValue)
             setColorThemeState(nextTheme)
             applyColorTheme(nextTheme, getDocumentColorScheme())
-            window.dispatchEvent(new CustomEvent('hapi-color-theme-change', { detail: nextTheme }))
+            window.dispatchEvent(new CustomEvent('gotchagent-color-theme-change', { detail: nextTheme }))
         }
         window.addEventListener('storage', onStorage)
         return () => window.removeEventListener('storage', onStorage)
@@ -325,7 +325,7 @@ export function useColorTheme(): { colorTheme: ColorThemePreset; setColorTheme: 
         } else {
             safeSetItem(COLOR_THEME_KEY, theme)
         }
-        window.dispatchEvent(new CustomEvent('hapi-color-theme-change', { detail: theme }))
+        window.dispatchEvent(new CustomEvent('gotchagent-color-theme-change', { detail: theme }))
     }, [])
 
     return { colorTheme, setColorTheme }

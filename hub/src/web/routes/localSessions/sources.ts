@@ -1,12 +1,12 @@
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@hapi/protocol'
-import { MACHINE_CAPABILITIES } from '@hapi/protocol/runnerCapabilities'
-import { stripNotifySummaryFooter } from '@hapi/protocol/messages'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@gotchagent/protocol'
+import { MACHINE_CAPABILITIES } from '@gotchagent/protocol/runnerCapabilities'
+import { stripNotifySummaryFooter } from '@gotchagent/protocol/messages'
 import type {
     OpencodeLocalSessionSummary,
     OpencodeLocalSessionWithMessages,
     PiLocalSessionSummary,
     PiLocalSessionWithMessages
-} from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol/apiTypes'
 import {
     codexToTranscript,
     codexToTranscriptSummary,
@@ -14,15 +14,15 @@ import {
     opencodeToTranscriptSummary,
     piToTranscript,
     piToTranscriptSummary
-} from '@hapi/protocol/localTranscript'
+} from '@gotchagent/protocol/localTranscript'
 import type {
     CodexLocalSessionSummary,
     CodexLocalSessionWithMessages,
     LocalSessionFlavor,
     LocalTranscript,
     LocalTranscriptSummary
-} from '@hapi/protocol/localTranscript'
-import type { MachineCapability } from '@hapi/protocol/runnerCapabilities'
+} from '@gotchagent/protocol/localTranscript'
+import type { MachineCapability } from '@gotchagent/protocol/runnerCapabilities'
 import type { SyncEngine } from '../../../sync/syncEngine'
 import { truncateOversizedMessageContent } from '../../../store/contentCodec'
 import { normalizeComparableText, stableSerializeContent } from './compare'
@@ -48,7 +48,7 @@ export type HubLocalSessionSource = {
     routeBase: string
     /** First key is primary; the rest are aliases matched on lookup. */
     nativeIdKeys: LocalSessionNativeIdKey[]
-    /** How the target HAPI session and the delta are found. */
+    /** How the target GotchAgent session and the delta are found. */
     match: {
         strategy: 'anchored'
         cursorKey?: 'piHistoryLeafEntryId'
@@ -103,7 +103,7 @@ export function machineSupportsLocalSessionImport(source: HubLocalSessionSource,
 
 /**
  * Codex compare key: only user text and assistant reply text are compared, so
- * live HAPI rows and re-converted transcripts compare equal; user text is
+ * live GotchAgent rows and re-converted transcripts compare equal; user text is
  * trailing-whitespace insensitive. Stored rows are truncated at ingest
  * (contentCodec) while transcripts arrive in full; truncation is idempotent,
  * so applying it here keeps both sides canonical. Duplicate handling
@@ -130,13 +130,13 @@ export function codexCompareKey(content: unknown): string | null {
         const data = body.data !== null && typeof body.data === 'object' && !Array.isArray(body.data)
             ? body.data as Record<string, unknown>
             : null
-        // Only reply text is compared: a live HAPI session and the rollout record
+        // Only reply text is compared: a live GotchAgent session and the rollout record
         // tools, usage and turn metadata in different shapes (#2044).
         if (data?.type !== 'message' || typeof data.message !== 'string') return null
-        // Live HAPI records a failed turn as a reply the rollout never has; its stable
+        // Live GotchAgent records a failed turn as a reply the rollout never has; its stable
         // id names the task_failed event it came from.
         if (typeof data.id === 'string' && data.id.startsWith('codex:') && data.id.endsWith(':task_failed')) return null
-        // Live HAPI drops the summary footer from interim replies; the rollout keeps it.
+        // Live GotchAgent drops the summary footer from interim replies; the rollout keeps it.
         const message = normalizeComparableText(stripNotifySummaryFooter(data.message))
         return message ? stableSerializeContent({ role: 'agent', message }) : null
     }

@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import type { ApiClient } from '@/api/client'
 import { apiErrorMessage } from '@/api/client'
 import type { CodexDuplicateSessionGroup, CodexLocalSessionSummary, Machine, OpencodeLocalSessionSummary, PiLocalSessionSummary } from '@/types/api'
-import { CREATABLE_AGENT_FLAVORS, usesNativePermissionSelect, usesSharedPermissionModeState, getEffortRequestWireField, isEffortLaunchGatedBySelectedModel, getAgyModelChoices, splitAgyModelSelection, getClaudeEffortLevelsForModel, resolveClaudeEffortForModel } from '@hapi/protocol'
-import type { AgentAvailabilityEntry, CodexCollaborationMode, PermissionModeOf, Flavors, PermissionMode, CopilotAgentMode } from '@hapi/protocol'
+import { CREATABLE_AGENT_FLAVORS, usesNativePermissionSelect, usesSharedPermissionModeState, getEffortRequestWireField, isEffortLaunchGatedBySelectedModel, getAgyModelChoices, splitAgyModelSelection, getClaudeEffortLevelsForModel, resolveClaudeEffortForModel } from '@gotchagent/protocol'
+import type { AgentAvailabilityEntry, CodexCollaborationMode, PermissionModeOf, Flavors, PermissionMode, CopilotAgentMode } from '@gotchagent/protocol'
 import { codexModelAdvertisesFastTier } from '@/components/AssistantChat/codexFastMode'
 import { usePlatform } from '@/hooks/usePlatform'
 import { useMachinePathsExists } from '@/hooks/useMachinePathsExists'
@@ -83,7 +83,7 @@ import {
     seedNewSessionFromPeerSpawnDefaults,
     isYoloStylePermissionMode,
 } from './preferences'
-import { resolvePermissionModeForFlavor } from '@hapi/protocol/peerSpawnDefaults'
+import { resolvePermissionModeForFlavor } from '@gotchagent/protocol/peerSpawnDefaults'
 import { SessionTypeSelector } from './SessionTypeSelector'
 import { PermissionField } from './PermissionField'
 import { CodexSessionSyncDialog } from '@/components/CodexSessionSyncDialog'
@@ -135,8 +135,8 @@ export function NewSession(props: {
     const [initialStickyPreferences] = useState(() => {
         try {
             return {
-                hasStickyAgent: localStorage.getItem('hapi:newSession:agent') !== null,
-                hasStickyYolo: localStorage.getItem('hapi:newSession:yolo') !== null
+                hasStickyAgent: localStorage.getItem('gotchagent:newSession:agent') !== null,
+                hasStickyYolo: localStorage.getItem('gotchagent:newSession:yolo') !== null
             }
         } catch {
             return { hasStickyAgent: false, hasStickyYolo: false }
@@ -245,7 +245,7 @@ export function NewSession(props: {
     const [isBulkImportingCodexSessions, setIsBulkImportingCodexSessions] = useState(false)
     const [isRestartingCodexDesktop, setIsRestartingCodexDesktop] = useState(false)
     const [pendingDuplicateSessionIds, setPendingDuplicateSessionIds] = useState<string[]>([])
-    const [pendingDuplicateHapiSessionIds, setPendingDuplicateHapiSessionIds] = useState<string[]>([])
+    const [pendingDuplicateGotchAgentSessionIds, setPendingDuplicateGotchAgentSessionIds] = useState<string[]>([])
     const [duplicateSessionGroups, setDuplicateSessionGroups] = useState<CodexDuplicateSessionGroup[]>([])
     const [isDuplicateMergeConfirmOpen, setIsDuplicateMergeConfirmOpen] = useState(false)
     const [isMergingDuplicateSessions, setIsMergingDuplicateSessions] = useState(false)
@@ -1324,7 +1324,7 @@ export function NewSession(props: {
 
     const formatPiImportError = useCallback((code?: string, message?: string): string => {
         if (code === 'transcript_diverged') return t('piImport.error.diverged')
-        if (code === 'already_in_hapi') return t('piImport.error.alreadyImported')
+        if (code === 'already_in_gotchagent') return t('piImport.error.alreadyImported')
         if (code === 'session_active') return t('piImport.error.active')
         return message?.trim() || t('piImport.failed.body')
     }, [t])
@@ -1347,7 +1347,7 @@ export function NewSession(props: {
 
     const formatClaudeImportError = useCallback((code?: string, message?: string): string => {
         if (code === 'transcript_diverged') return t('claudeImport.error.diverged')
-        if (code === 'already_in_hapi') return t('claudeImport.error.alreadyImported')
+        if (code === 'already_in_gotchagent') return t('claudeImport.error.alreadyImported')
         if (code === 'session_active') return t('claudeImport.error.active')
         return message?.trim() || t('claudeImport.failed.body')
     }, [t])
@@ -1362,7 +1362,7 @@ export function NewSession(props: {
 
     const formatOpencodeImportError = useCallback((code?: string, message?: string): string => {
         if (code === 'transcript_diverged') return t('opencodeSync.error.diverged')
-        if (code === 'already_in_hapi') return t('opencodeSync.error.alreadyImported')
+        if (code === 'already_in_gotchagent') return t('opencodeSync.error.alreadyImported')
         if (code === 'session_active') return t('opencodeSync.error.active')
         return message?.trim() || t('opencodeSync.failed.body')
     }, [t])
@@ -1371,7 +1371,7 @@ export function NewSession(props: {
         const raw = (message ?? '').trim()
         if (!raw) return fallback
         if (/执行超时|timed\s*out|timeout/i.test(raw)) return t('codexSync.error.timeout')
-        if (/当前会话仍处于活跃状态，请等待会话结束后重试|Active Hapi process already has this Codex thread/i.test(raw)) {
+        if (/当前会话仍处于活跃状态，请等待会话结束后重试|Active GotchAgent process already has this Codex thread/i.test(raw)) {
             return t('codexSync.error.active')
         }
         if (/未安装\/找不到codex客户端|unable to find codex launcher|找不到.*codex/i.test(raw)) {
@@ -1425,7 +1425,7 @@ export function NewSession(props: {
     const closeDuplicateMergeDialog = useCallback(() => {
         setIsDuplicateMergeConfirmOpen(false)
         setPendingDuplicateSessionIds([])
-        setPendingDuplicateHapiSessionIds([])
+        setPendingDuplicateGotchAgentSessionIds([])
         setDuplicateSessionGroups([])
     }, [])
 
@@ -1457,7 +1457,7 @@ export function NewSession(props: {
             await refetchSessions()
 
             closeDuplicateMergeDialog()
-            setPendingDuplicateHapiSessionIds(result.hapiSessionIds ?? [])
+            setPendingDuplicateGotchAgentSessionIds(result.gotchagentSessionIds ?? [])
             try {
                 const duplicateResult = await props.api.getCodexDuplicateSessions({ sessionIds })
                 if (!duplicateResult.success) {
@@ -1468,7 +1468,7 @@ export function NewSession(props: {
                 }
                 if (duplicateResult.duplicates.length > 0) {
                     setPendingDuplicateSessionIds(sessionIds)
-                    setPendingDuplicateHapiSessionIds(result.hapiSessionIds ?? [])
+                    setPendingDuplicateGotchAgentSessionIds(result.gotchagentSessionIds ?? [])
                     setDuplicateSessionGroups(duplicateResult.duplicates)
                     setIsDuplicateMergeConfirmOpen(true)
                 }
@@ -1529,7 +1529,7 @@ export function NewSession(props: {
             })
             const redirectSessionId = resolveCodexImportRedirectSessionId(
                 result.merged,
-                pendingDuplicateHapiSessionIds
+                pendingDuplicateGotchAgentSessionIds
             )
             closeDuplicateMergeDialog()
             await refetchSessions()
@@ -1553,7 +1553,7 @@ export function NewSession(props: {
         closeDuplicateMergeDialog,
         isMergingDuplicateSessions,
         normalizeCodexScriptError,
-        pendingDuplicateHapiSessionIds,
+        pendingDuplicateGotchAgentSessionIds,
         pendingDuplicateSessionIds,
         props.api,
         props.onSuccess,
@@ -1570,7 +1570,7 @@ export function NewSession(props: {
                 cwd: trimmedDirectory || null,
                 machineId: piImport.machineId ?? machineId
             })
-            const importedCount = result.results.filter((item) => item.hapiSessionId && !item.error).length
+            const importedCount = result.results.filter((item) => item.gotchagentSessionId && !item.error).length
             const failed = result.results.filter((item) => item.error)
             if (importedCount > 0) {
                 addToast({
@@ -1630,7 +1630,7 @@ export function NewSession(props: {
                 cwd: trimmedDirectory || null,
                 machineId: opencodeImport.machineId ?? machineId
             })
-            const importedCount = result.results.filter((item) => item.hapiSessionId && !item.error && (item.action === 'created' || (item.appended ?? 0) > 0)).length
+            const importedCount = result.results.filter((item) => item.gotchagentSessionId && !item.error && (item.action === 'created' || (item.appended ?? 0) > 0)).length
             const failed = result.results.filter((item) => item.error)
             if (importedCount > 0) {
                 addToast({
@@ -1690,7 +1690,7 @@ export function NewSession(props: {
                 cwd: trimmedDirectory || null,
                 machineId: claudeImport.machineId ?? machineId
             })
-            const importedCount = result.results.filter((item) => item.hapiSessionId && !item.error && (item.action === 'created' || (item.appended ?? 0) > 0)).length
+            const importedCount = result.results.filter((item) => item.gotchagentSessionId && !item.error && (item.action === 'created' || (item.appended ?? 0) > 0)).length
             const failed = result.results.filter((item) => item.error)
             if (importedCount > 0) {
                 addToast({
@@ -1750,7 +1750,7 @@ export function NewSession(props: {
                 cwd: trimmedDirectory || null,
                 machineId: cursorImport.machineId ?? machineId
             })
-            const importedCount = result.results.filter((item) => item.hapiSessionId && !item.error && item.action === 'created').length
+            const importedCount = result.results.filter((item) => item.gotchagentSessionId && !item.error && item.action === 'created').length
             const failed = result.results.filter((item) => item.error)
             if (importedCount > 0) {
                 addToast({
@@ -2101,11 +2101,11 @@ export function NewSession(props: {
                     yolo: nativePermissionMode === 'yolo'
                 })
                 if (result.success) {
-                    const importedSessionId = result.hapiSessionIds?.[0]
+                    const importedSessionId = result.gotchagentSessionIds?.[0]
                     if (!importedSessionId) {
                         throw new Error('Imported session id missing')
                     }
-                    // 中文注释：Codex transcript 导入只会创建 Hapi 记录，不会自动启动 agent。
+                    // 中文注释：Codex transcript 导入只会创建 GotchAgent 记录，不会自动启动 agent。
                     // 这里立刻 resume，避免进入会话页时先看到离线，等首条消息才触发启动。
                     const resumedSessionId = await props.api.resumeSession(
                         importedSessionId,
@@ -2142,8 +2142,8 @@ export function NewSession(props: {
                     setError(formatPiImportError(imported.error.code, imported.error.message))
                     return
                 }
-                if (!imported?.hapiSessionId) throw new Error(result.error || t('piImport.failed.body'))
-                const reopened = await props.api.reopenSession(imported.hapiSessionId)
+                if (!imported?.gotchagentSessionId) throw new Error(result.error || t('piImport.failed.body'))
+                const reopened = await props.api.reopenSession(imported.gotchagentSessionId)
                 haptic.notification('success')
                 savePreferredLaunchSettings(machineId, agent, preferredLaunchSettings)
                 clearNewSessionFormDraft()
@@ -2170,8 +2170,8 @@ export function NewSession(props: {
                     setError(formatOpencodeImportError(imported.error.code, imported.error.message))
                     return
                 }
-                if (!imported?.hapiSessionId) throw new Error(result.error || t('opencodeSync.failed.body'))
-                const reopened = await props.api.reopenSession(imported.hapiSessionId)
+                if (!imported?.gotchagentSessionId) throw new Error(result.error || t('opencodeSync.failed.body'))
+                const reopened = await props.api.reopenSession(imported.gotchagentSessionId)
                 haptic.notification('success')
                 savePreferredLaunchSettings(machineId, agent, preferredLaunchSettings)
                 clearNewSessionFormDraft()
@@ -2200,8 +2200,8 @@ export function NewSession(props: {
                     setError(formatClaudeImportError(imported.error.code, imported.error.message))
                     return
                 }
-                if (!imported?.hapiSessionId) throw new Error(result.error || t('claudeImport.failed.body'))
-                const reopened = await props.api.reopenSession(imported.hapiSessionId)
+                if (!imported?.gotchagentSessionId) throw new Error(result.error || t('claudeImport.failed.body'))
+                const reopened = await props.api.reopenSession(imported.gotchagentSessionId)
                 haptic.notification('success')
                 savePreferredLaunchSettings(machineId, agent, preferredLaunchSettings)
                 clearNewSessionFormDraft()
@@ -2225,8 +2225,8 @@ export function NewSession(props: {
                     setError(formatCursorImportError(imported.error.code, imported.error.message))
                     return
                 }
-                if (!imported?.hapiSessionId) throw new Error(result.error || t('cursorImport.failed.body'))
-                const reopened = await props.api.reopenSession(imported.hapiSessionId)
+                if (!imported?.gotchagentSessionId) throw new Error(result.error || t('cursorImport.failed.body'))
+                const reopened = await props.api.reopenSession(imported.gotchagentSessionId)
                 haptic.notification('success')
                 savePreferredLaunchSettings(machineId, agent, preferredLaunchSettings)
                 clearNewSessionFormDraft()

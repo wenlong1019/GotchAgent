@@ -1,8 +1,8 @@
 import chalk from 'chalk'
 import { existsSync } from 'node:fs'
-import type { LocalResumeTarget, ResumableSession } from '@hapi/protocol'
-import type { AgentFlavor, PermissionMode } from '@hapi/protocol/types'
-import { Flavors, type LaunchPermissionTraits } from '@hapi/protocol/modes'
+import type { LocalResumeTarget, ResumableSession } from '@gotchagent/protocol'
+import type { AgentFlavor, PermissionMode } from '@gotchagent/protocol/types'
+import { Flavors, type LaunchPermissionTraits } from '@gotchagent/protocol/modes'
 import { ApiClient } from '@/api/api'
 import type { ReasoningEffort } from '@/codex/appServerTypes'
 import { authAndSetupMachineIfNeeded } from '@/ui/auth'
@@ -286,14 +286,14 @@ async function resolveSessionId(api: ApiClient, machineId: string, args: string[
         for (const [index, session] of sessions.entries()) {
             console.log(formatSessionLine(session, index))
         }
-        throw new Error('Run: hapi resume <session-id>')
+        throw new Error('Run: gotchagent resume <session-id>')
     }
 
     return await selectResumableSession(sessions)
 }
 
 /**
- * Checks and control handoff shared by `hapi resume` and `hapi claude --resume`
+ * Checks and control handoff shared by `gotchagent resume` and `gotchagent claude --resume`
  * before the local launcher reopens `target.sessionId`. Rejects targets that
  * cannot be reopened here; hands an active remote session over to this
  * terminal so only one process ever drives the conversation.

@@ -5,14 +5,14 @@ import { join } from 'node:path'
 import { Hono } from 'hono'
 import { Store } from '../../store'
 import type { Machine, SyncEngine } from '../../sync/syncEngine'
-import type { LocalTranscript } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript } from '@gotchagent/protocol/localTranscript'
 import type { WebAppEnv } from '../middleware/auth'
 import { createCodexDesktopRoutes, importSelectedCodexSessions, type CodexImportedMessageContent } from './codexDesktop'
 
 /**
  * Pinning tests for the generic-route Codex import semantics: transcripts
  * always come from the runner's ListLocalSessions RPC (the hub never reads
- * its own CODEX_HOME), persistence is atomic, syncs serialize, a HAPI-side
+ * its own CODEX_HOME), persistence is atomic, syncs serialize, a GOTCHAGENT-side
  * rename and the runner machine host survive re-syncs, launch config goes
  * through applySessionConfig, and transcript list/sync work in every
  * namespace.
@@ -159,7 +159,7 @@ describe('Codex generic import', () => {
     })
 
     it('never reads the hub\'s own CODEX_HOME', async () => {
-        const codexHome = mkdtempSync(join(tmpdir(), 'hapi-codex-x1-hub-disk-'))
+        const codexHome = mkdtempSync(join(tmpdir(), 'gotchagent-codex-x1-hub-disk-'))
         process.env.CODEX_HOME = codexHome
         // A transcript exists on the hub's own disk; without runner sessions
         // the import must fail instead of reading it.
@@ -251,7 +251,7 @@ describe('Codex generic import', () => {
         expect(secondOutput).toContain('Appended messages: 0')
     })
 
-    it('preserves a renamed HAPI Codex session on re-sync and records the runner machine host', async () => {
+    it('preserves a renamed GotchAgent Codex session on re-sync and records the runner machine host', async () => {
         const store = new Store(':memory:')
         stores.push(store)
         const engine = createImportSyncEngine(store, [machine('m-1')])
@@ -270,7 +270,7 @@ describe('Codex generic import', () => {
         expect(session.metadata).toMatchObject({ host: 'm-1.host', machineId: 'm-1' })
         store.sessions.updateSessionMetadata(session.id, {
             ...(session.metadata as Record<string, unknown>),
-            name: 'My custom HAPI title'
+            name: 'My custom GotchAgent title'
         }, session.metadataVersion, 'default')
 
         legacySessions[0] = codexThreadFixture(CODex_SESSION_ID, [
@@ -289,7 +289,7 @@ describe('Codex generic import', () => {
         expect(second.success).toBe(true)
         const renamed = store.sessions.getSessionsByNamespace('default')[0]!
         expect(renamed.id).toBe(session.id)
-        expect((renamed.metadata as Record<string, unknown>).name).toBe('My custom HAPI title')
+        expect((renamed.metadata as Record<string, unknown>).name).toBe('My custom GotchAgent title')
         expect(store.messages.getAllMessages(session.id)).toHaveLength(3)
     })
 
@@ -319,12 +319,12 @@ describe('Codex generic import', () => {
 
         expect(diverged.success).toBe(false)
         if (diverged.success) throw new Error('Expected the diverged sync to fail')
-        expect(diverged.error).toContain('no longer matches the existing HAPI session')
+        expect(diverged.error).toContain('no longer matches the existing GotchAgent session')
         expect(store.sessions.getSessionsByNamespace('default').map((session) => session.id)).toEqual([original.id])
         expect(store.messages.getAllMessages(original.id)).toHaveLength(2)
     })
 
-    it('appends a fork sync to the live HAPI session once, despite differently shaped tool and usage rows (#2044)', async () => {
+    it('appends a fork sync to the live GotchAgent session once, despite differently shaped tool and usage rows (#2044)', async () => {
         const store = new Store(':memory:')
         stores.push(store)
         const engine = createImportSyncEngine(store, [machine('m-1')])
@@ -358,7 +358,7 @@ describe('Codex generic import', () => {
         })
 
         const first = await sync()
-        expect(first.success && first.output).toContain(`Hapi session: ${live.id}`)
+        expect(first.success && first.output).toContain(`GotchAgent session: ${live.id}`)
         expect(first.success && first.output).toContain('Appended messages: 2')
         const second = await sync()
         expect(second.success && second.output).toContain('Appended messages: 0')
@@ -386,7 +386,7 @@ describe('Codex generic import', () => {
         })
 
         expect(result.success).toBe(true)
-        const importedSessionId = result.success ? result.hapiSessionIds?.[0] : undefined
+        const importedSessionId = result.success ? result.gotchagentSessionIds?.[0] : undefined
         expect(importedSessionId).toBeDefined()
         expect(applied).toEqual([{
             sessionId: importedSessionId!,

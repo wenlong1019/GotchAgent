@@ -1,11 +1,11 @@
 /**
  * When agents were working, from the hub's GET /api/activity, for
- * `hapi usage`. Other tools (e.g. time trackers) read the `--json` output, so
+ * `gotchagent usage`. Other tools (e.g. time trackers) read the `--json` output, so
  * its shape is versioned by `ACTIVITY_REPORT_SCHEMA`.
  */
 
 import axios, { type AxiosInstance } from 'axios'
-import type { AgentActivitySession } from '@hapi/protocol/apiTypes'
+import type { AgentActivitySession } from '@gotchagent/protocol/apiTypes'
 import { readSettings } from '@/persistence'
 import {
     PingPeerError,
@@ -16,7 +16,7 @@ import {
 } from '@/modules/pingPeer/pingPeer'
 
 /** Bump when the JSON output changes incompatibly. */
-export const ACTIVITY_REPORT_SCHEMA = 'hapi.activity.v1'
+export const ACTIVITY_REPORT_SCHEMA = 'gotchagent.activity.v1'
 
 export type ActivityReport = {
     schema: typeof ACTIVITY_REPORT_SCHEMA

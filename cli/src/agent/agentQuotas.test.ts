@@ -29,7 +29,7 @@ describe('agentQuotas parsers and probes', () => {
     })
 
     function createFakeAgy(): { directory: string; eventLog: string; usageDone: string; env: NodeJS.ProcessEnv } {
-        const directory = mkdtempSync(join(tmpdir(), 'hapi-agy-fake-'))
+        const directory = mkdtempSync(join(tmpdir(), 'gotchagent-agy-fake-'))
         const eventLog = join(directory, 'events.log')
         const usageDone = join(directory, 'usage-done')
         const script = join(directory, 'fake-agy.cjs')
@@ -404,7 +404,7 @@ process.exit(2)
 
     agyFixtureIt('stops a hung credits child and its grandchild without a tree scan on timeout', async () => {
         const fakeAgy = createFakeAgy()
-        const pgrepDir = mkdtempSync(join(tmpdir(), 'hapi-agy-pgrep-'))
+        const pgrepDir = mkdtempSync(join(tmpdir(), 'gotchagent-agy-pgrep-'))
         writeFileSync(join(pgrepDir, 'pgrep'), '#!/bin/sh\nsleep 3.5\nexit 1\n', { mode: 0o755 })
         const creditsPidFile = join(fakeAgy.directory, 'credits.pid')
         const grandchildPidFile = join(fakeAgy.directory, 'grandchild.pid')
@@ -633,7 +633,7 @@ process.exit(2)
             type: 'control_response',
             response: {
                 subtype: 'success',
-                request_id: 'hapi-claude-quota-init',
+                request_id: 'gotchagent-claude-quota-init',
                 response: {
                     account: {
                         email: 'dev@example.com',
@@ -652,7 +652,7 @@ process.exit(2)
             type: 'control_response',
             response: {
                 subtype: 'success',
-                request_id: 'hapi-claude-quota-status',
+                request_id: 'gotchagent-claude-quota-status',
                 response: {
                     sections: [
                         {
@@ -689,7 +689,7 @@ process.exit(2)
             type: 'control_response',
             response: {
                 subtype: 'success',
-                request_id: 'hapi-claude-quota-usage',
+                request_id: 'gotchagent-claude-quota-usage',
                 response: { subscription_type: 'pro', rate_limits_available: true, rate_limits: rateLimits }
             }
         }), target)
@@ -700,7 +700,7 @@ process.exit(2)
             type: 'control_response',
             response: {
                 subtype: 'error',
-                request_id: 'hapi-claude-quota-usage',
+                request_id: 'gotchagent-claude-quota-usage',
                 error: 'Unsupported control request subtype: get_usage'
             }
         }), target)
@@ -739,9 +739,9 @@ process.exit(2)
     })
 
     it('prefers get_usage windows over live rate_limit_event observations and keeps the rest', async () => {
-        const hapiHome = mkdtempSync(join(tmpdir(), 'hapi-usage-probe-'))
+        const gotchagentHome = mkdtempSync(join(tmpdir(), 'gotchagent-usage-probe-'))
         try {
-            const env = { HAPI_HOME: hapiHome }
+            const env = { GOTCHAGENT_HOME: gotchagentHome }
             const resetSec = Math.floor(Date.now() / 1000) + 3600
             recordClaudeRateLimitEvent({
                 status: 'allowed_warning',
@@ -778,7 +778,7 @@ process.exit(2)
                 ['claude-seven_day_opus', 50]
             ])
         } finally {
-            rmSync(hapiHome, { recursive: true, force: true })
+            rmSync(gotchagentHome, { recursive: true, force: true })
         }
     })
 
@@ -866,14 +866,14 @@ process.exit(2)
     })
 
     it('shares live quota observations across process boundaries, isolates session credentials, and binds to the producing session account across switches', async () => {
-        const hapiHome = mkdtempSync(join(tmpdir(), 'hapi-live-quotas-'))
+        const gotchagentHome = mkdtempSync(join(tmpdir(), 'gotchagent-live-quotas-'))
         try {
-            const runnerEnv = { HOME: hapiHome, HAPI_HOME: hapiHome }
+            const runnerEnv = { HOME: gotchagentHome, GOTCHAGENT_HOME: gotchagentHome }
             const resetSec = Math.floor(Date.now() / 1000) + 3600
 
-            // Write HOME/.claude.json for userA while HAPI_HOME is also configured
+            // Write HOME/.claude.json for userA while GOTCHAGENT_HOME is also configured
             writeFileSync(
-                join(hapiHome, '.claude.json'),
+                join(gotchagentHome, '.claude.json'),
                 JSON.stringify({ oauthAccount: { emailAddress: 'userA@example.com' } }),
                 'utf8'
             )
@@ -899,8 +899,8 @@ process.exit(2)
                 cwd: process.cwd(),
                 env: {
                     PATH: process.env.PATH,
-                    HOME: hapiHome,
-                    HAPI_HOME: hapiHome
+                    HOME: gotchagentHome,
+                    GOTCHAGENT_HOME: gotchagentHome
                 },
                 encoding: 'utf8'
             })
@@ -920,8 +920,8 @@ process.exit(2)
                 cwd: process.cwd(),
                 env: {
                     PATH: process.env.PATH,
-                    HOME: hapiHome,
-                    HAPI_HOME: hapiHome,
+                    HOME: gotchagentHome,
+                    GOTCHAGENT_HOME: gotchagentHome,
                     CLAUDE_CODE_OAUTH_TOKEN: 'session-specific-oauth-token-b'
                 },
                 encoding: 'utf8'
@@ -1001,8 +1001,8 @@ process.exit(2)
                 cwd: process.cwd(),
                 env: {
                     PATH: process.env.PATH,
-                    HOME: hapiHome,
-                    HAPI_HOME: hapiHome
+                    HOME: gotchagentHome,
+                    GOTCHAGENT_HOME: gotchagentHome
                 },
                 encoding: 'utf8'
             })
@@ -1026,14 +1026,14 @@ process.exit(2)
             expect(afterLateEventA.buckets).toHaveLength(1)
             expect(afterLateEventA.buckets[0]?.usedPercent).toBe(75)
         } finally {
-            rmSync(hapiHome, { recursive: true, force: true })
+            rmSync(gotchagentHome, { recursive: true, force: true })
         }
     })
 
     it('preserves concurrent live quota writes across simultaneous OS processes', async () => {
-        const hapiHome = mkdtempSync(join(tmpdir(), 'hapi-concurrent-quotas-'))
+        const gotchagentHome = mkdtempSync(join(tmpdir(), 'gotchagent-concurrent-quotas-'))
         try {
-            const env = { HAPI_HOME: hapiHome }
+            const env = { GOTCHAGENT_HOME: gotchagentHome }
             const resetSec = Math.floor(Date.now() / 1000) + 3600
 
             const runChildProcess = (script: string): Promise<void> =>
@@ -1042,8 +1042,8 @@ process.exit(2)
                         cwd: process.cwd(),
                         env: {
                             PATH: process.env.PATH,
-                            HOME: hapiHome,
-                            HAPI_HOME: hapiHome
+                            HOME: gotchagentHome,
+                            GOTCHAGENT_HOME: gotchagentHome
                         },
                         stdio: 'ignore'
                     })
@@ -1099,14 +1099,14 @@ process.exit(2)
                 { id: 'claude-seven_day', usedPercent: 50 }
             ])
         } finally {
-            rmSync(hapiHome, { recursive: true, force: true })
+            rmSync(gotchagentHome, { recursive: true, force: true })
         }
     })
 
     it('marks Claude window as exhausted when a rejected rate_limit_event omits utilization after a warning', async () => {
-        const hapiHome = mkdtempSync(join(tmpdir(), 'hapi-rejected-quota-'))
+        const gotchagentHome = mkdtempSync(join(tmpdir(), 'gotchagent-rejected-quota-'))
         try {
-            const env = { HAPI_HOME: hapiHome }
+            const env = { GOTCHAGENT_HOME: gotchagentHome }
             const resetSec = Math.floor(Date.now() / 1000) + 3600
 
             recordClaudeRateLimitEvent({
@@ -1145,14 +1145,14 @@ process.exit(2)
                 }
             ])
         } finally {
-            rmSync(hapiHome, { recursive: true, force: true })
+            rmSync(gotchagentHome, { recursive: true, force: true })
         }
     })
 
     it('bounds a stalled Codex initialization within probeTimeoutMs while preserving other provider results', async () => {
-        const hapiHome = mkdtempSync(join(tmpdir(), 'hapi-stalled-codex-'))
+        const gotchagentHome = mkdtempSync(join(tmpdir(), 'gotchagent-stalled-codex-'))
         try {
-            const env = { HAPI_HOME: hapiHome }
+            const env = { GOTCHAGENT_HOME: gotchagentHome }
             vi.spyOn(agentAvailability, 'getAgentAvailability').mockImplementation((agent) => ({
                 agent,
                 available: agent === 'codex' || agent === 'claude'
@@ -1187,12 +1187,12 @@ process.exit(2)
             expect(claude?.status).toBe('ok')
             expect(claude?.accountLabel).toBe('userA@example.com')
         } finally {
-            rmSync(hapiHome, { recursive: true, force: true })
+            rmSync(gotchagentHome, { recursive: true, force: true })
         }
     })
 
     it('preserves credential isolation across two distinct OAuth tokens when initialize returns only tokenSource through getAccountIdentity and updateAccountIdentity', async () => {
-        const hapiHome = mkdtempSync(join(tmpdir(), 'hapi-token-source-isolation-'))
+        const gotchagentHome = mkdtempSync(join(tmpdir(), 'gotchagent-token-source-isolation-'))
         try {
             const resetSec = Math.floor(Date.now() / 1000) + 3600
 
@@ -1232,8 +1232,8 @@ process.exit(2)
                     cwd: process.cwd(),
                     env: {
                         PATH: process.env.PATH,
-                        HOME: hapiHome,
-                        HAPI_HOME: hapiHome,
+                        HOME: gotchagentHome,
+                        GOTCHAGENT_HOME: gotchagentHome,
                         CLAUDE_CODE_OAUTH_TOKEN: token
                     },
                     encoding: 'utf8'
@@ -1260,29 +1260,29 @@ process.exit(2)
             }))
 
             const alphaQuota = await probeClaudeQuota({
-                HOME: hapiHome,
-                HAPI_HOME: hapiHome,
+                HOME: gotchagentHome,
+                GOTCHAGENT_HOME: gotchagentHome,
                 CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-alpha'
             })
             expect(alphaQuota.buckets).toHaveLength(1)
             expect(alphaQuota.buckets[0]?.usedPercent).toBe(30)
 
             const betaQuota = await probeClaudeQuota({
-                HOME: hapiHome,
-                HAPI_HOME: hapiHome,
+                HOME: gotchagentHome,
+                GOTCHAGENT_HOME: gotchagentHome,
                 CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-beta'
             })
             expect(betaQuota.buckets).toHaveLength(1)
             expect(betaQuota.buckets[0]?.usedPercent).toBe(85)
 
             const gammaQuota = await probeClaudeQuota({
-                HOME: hapiHome,
-                HAPI_HOME: hapiHome,
+                HOME: gotchagentHome,
+                GOTCHAGENT_HOME: gotchagentHome,
                 CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-gamma'
             })
             expect(gammaQuota.buckets).toEqual([])
         } finally {
-            rmSync(hapiHome, { recursive: true, force: true })
+            rmSync(gotchagentHome, { recursive: true, force: true })
         }
     })
 

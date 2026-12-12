@@ -1,6 +1,6 @@
-import type { LocalTranscript, LocalTranscriptSummary } from '@hapi/protocol/localTranscript'
-import { claudeToTranscript, claudeToTranscriptSummary } from '@hapi/protocol/localTranscript'
-import type { ClaudeLocalSessionSummary, ClaudeLocalSessionWithMessages } from '@hapi/protocol/apiTypes'
+import type { LocalTranscript, LocalTranscriptSummary } from '@gotchagent/protocol/localTranscript'
+import { claudeToTranscript, claudeToTranscriptSummary } from '@gotchagent/protocol/localTranscript'
+import type { ClaudeLocalSessionSummary, ClaudeLocalSessionWithMessages } from '@gotchagent/protocol/apiTypes'
 import { listLocalClaudeSessionSummaries, listLocalClaudeSessionsWithMessagesByIds } from '../../claudeSessions'
 import type { CliLocalSessionSource, LocalSessionSourceListItem } from '../types'
 

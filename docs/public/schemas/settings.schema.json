@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://hapi.run/docs/schemas/settings.schema.json",
-  "title": "HAPI Settings",
-  "description": "Configuration file for HAPI (~/.hapi/settings.json, or $HAPI_HOME/settings.json). Shared by the hub and the CLI on the same machine. See https://hapi.run/docs/guide/configuration",
+  "$id": "https://raw.githubusercontent.com/wenlong1019/GotchAgent/main/docs/public/schemas/settings.schema.json",
+  "title": "GotchAgent Settings",
+  "description": "Configuration file for GotchAgent (~/.gotchagent/settings.json, or $GOTCHAGENT_HOME/settings.json). Shared by the hub and the CLI on the same machine. See https://github.com/wenlong1019/GotchAgent/blob/main/docs/guide/configuration.md",
   "type": "object",
   "properties": {
     "cliApiToken": {
@@ -13,14 +13,14 @@
       "type": "string",
       "format": "uri",
       "default": "http://localhost:3006",
-      "description": "Hub URL for CLI connections. ENV: HAPI_API_URL"
+      "description": "Hub URL for CLI connections. ENV: GOTCHAGENT_API_URL"
     },
     "extraHeaders": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
       },
-      "description": "Extra headers for CLI to hub HTTP and WebSocket requests. ENV: HAPI_EXTRA_HEADERS_JSON"
+      "description": "Extra headers for CLI to hub HTTP and WebSocket requests. ENV: GOTCHAGENT_EXTRA_HEADERS_JSON"
     },
     "serverUrl": {
       "type": "string",
@@ -29,19 +29,19 @@
     "listenHost": {
       "type": "string",
       "default": "127.0.0.1",
-      "description": "Hub HTTP bind address. ENV: HAPI_LISTEN_HOST"
+      "description": "Hub HTTP bind address. ENV: GOTCHAGENT_LISTEN_HOST"
     },
     "listenPort": {
       "type": "integer",
       "default": 3006,
       "minimum": 1,
       "maximum": 65535,
-      "description": "Hub HTTP port. ENV: HAPI_LISTEN_PORT"
+      "description": "Hub HTTP port. ENV: GOTCHAGENT_LISTEN_PORT"
     },
     "publicUrl": {
       "type": "string",
       "format": "uri",
-      "description": "Public URL for external access. Must be the hub's canonical HTTPS origin (no path) for passkeys; also used for the Telegram Mini App and to derive default CORS origins. Default: http://localhost:<listenPort>. ENV: HAPI_PUBLIC_URL"
+      "description": "Public URL for external access. Must be the hub's canonical HTTPS origin (no path) for passkeys; also used for the Telegram Mini App and to derive default CORS origins. Default: http://localhost:<listenPort>. ENV: GOTCHAGENT_PUBLIC_URL"
     },
     "corsOrigins": {
       "type": "array",
@@ -71,7 +71,7 @@
     "serverChanBackgroundOnly": {
       "type": "boolean",
       "default": false,
-      "description": "Only send ServerChan notifications when no visible HAPI connection exists in the namespace. ENV: SERVERCHAN_BACKGROUND_ONLY"
+      "description": "Only send ServerChan notifications when no visible GotchAgent connection exists in the namespace. ENV: SERVERCHAN_BACKGROUND_ONLY"
     },
     "androidPushMode": {
       "type": "string",
@@ -82,7 +82,7 @@
         "off"
       ],
       "default": "auto",
-      "description": "Android push transport. auto: direct FCM when fcmServiceAccountPath is set, otherwise the official push relay. ENV: HAPI_ANDROID_PUSH"
+      "description": "Android push transport. auto: direct FCM when fcmServiceAccountPath is set, otherwise the configured push relay or off. ENV: GOTCHAGENT_ANDROID_PUSH"
     },
     "fcmServiceAccountPath": {
       "type": "string",
@@ -95,14 +95,12 @@
         "apns",
         "off"
       ],
-      "default": "relay",
-      "description": "iOS push transport. apns requires apnsKeyP8Path, apnsKeyId, apnsTeamId and apnsBundleId. ENV: HAPI_IOS_PUSH"
+      "description": "iOS push transport. Off without a configured relay or explicit mode. apns requires apnsKeyP8Path, apnsKeyId, apnsTeamId and apnsBundleId. ENV: GOTCHAGENT_IOS_PUSH"
     },
     "iosPushRelayUrl": {
       "type": "string",
       "format": "uri",
-      "default": "https://push.hapi.run",
-      "description": "Shared Android/iOS native push relay URL (independent of the --relay network tunnel). ENV: HAPI_PUSH_RELAY_URL"
+      "description": "Shared Android/iOS native push relay URL (independent of the --relay network tunnel). ENV: GOTCHAGENT_PUSH_RELAY_URL"
     },
     "apnsKeyP8Path": {
       "type": "string",
@@ -131,7 +129,7 @@
     },
     "relayAuthKey": {
       "type": "string",
-      "description": "Per-hub relay auth key issued by the relay server. Auto-obtained if not set. ENV: HAPI_RELAY_AUTH"
+      "description": "Per-hub relay auth key issued by the relay server. Auto-obtained if not set. ENV: GOTCHAGENT_RELAY_AUTH"
     },
     "vapidKeys": {
       "type": "object",
@@ -159,12 +157,12 @@
     },
     "runnerAutoStartWhenRunningHappy": {
       "type": "boolean",
-      "description": "Legacy field; currently not read by HAPI."
+      "description": "Legacy field; currently not read by GotchAgent."
     },
     "sessionSummaryContract": {
       "type": "boolean",
       "default": false,
-      "description": "Inject the AGENT_NOTIFY_SUMMARY trailing-line contract into supported agents' instructions. Editable in web Settings. CLI env HAPI_SESSION_SUMMARY_CONTRACT overrides per process."
+      "description": "Inject the AGENT_NOTIFY_SUMMARY trailing-line contract into supported agents' instructions. Editable in web Settings. CLI env GOTCHAGENT_SESSION_SUMMARY_CONTRACT overrides per process."
     },
     "sessionSummaryInChat": {
       "type": "boolean",
@@ -184,7 +182,7 @@
     },
     "peerSpawnDefaults": {
       "type": "object",
-      "description": "Hub-wide defaults for spawn_peer / hapi spawn-peer. Unset fields fall back to agent=claude, permissionMode=yolo, models={claude: sonnet}. Editable in web Settings.",
+      "description": "Hub-wide defaults for spawn_peer / gotchagent spawn-peer. Unset fields fall back to agent=claude, permissionMode=yolo, models={claude: sonnet}. Editable in web Settings.",
       "properties": {
         "agent": {
           "type": "string",

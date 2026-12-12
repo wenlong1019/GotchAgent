@@ -118,7 +118,7 @@ function parseTarget(target: string): { platform: string; arch: string } {
 
 function getFeatureFlag(platform: string, arch: string): string {
     const platformToken = platform === 'win32' ? 'WIN32' : platform.toUpperCase();
-    return `HAPI_TARGET_${platformToken}_${arch.toUpperCase()}`;
+    return `GOTCHAGENT_TARGET_${platformToken}_${arch.toUpperCase()}`;
 }
 
 function getPlatformDir(platform: string, arch: string): string {
@@ -204,7 +204,7 @@ function ensureEmbeddedAssetsManifest(workspaceRoot: string, includeWebAssets: b
     writeStubEmbeddedAssets(workspaceRoot);
 }
 
-async function buildTarget(projectRoot: string, target: string, outdir: string, name: string): Promise<void> {
+async function buildTarget(projectRoot: string, target: string, outdir: string, name: string, withoutTunnel: boolean): Promise<void> {
     const { platform, arch } = parseTarget(target);
     assertArchivesExist(projectRoot, platform, arch);
     const outputName = platform === 'win32' ? `${name}.exe` : name;
@@ -224,6 +224,7 @@ async function buildTarget(projectRoot: string, target: string, outdir: string, 
         '--bytecode',
         '--format=esm',
         `--feature=${featureFlag}`,
+        ...(withoutTunnel ? ['--feature=GOTCHAGENT_WITHOUT_TUNNEL'] : []),
         `--target=${target}`,
         `--outfile=${outfile}`,
         join(projectRoot, 'src', 'bootstrap.ts')
@@ -249,13 +250,13 @@ async function main(): Promise<void> {
     const args = process.argv.slice(2);
     const target = getArg(args, '--target');
     const outdirArg = getArg(args, '--outdir') ?? 'dist-exe';
-    const name = getArg(args, '--name') ?? 'hapi';
+    const name = getArg(args, '--name') ?? 'gotchagent';
     const buildAll = args.includes('--all');
     const includeWebAssets = args.includes('--with-web-assets');
 
     if (args.includes('--target') && !target) {
-        console.error('Usage: bun run scripts/build-executable.ts [--target <bun-platform[-arch[-variant]]>] [--outdir dist-exe] [--name hapi] [--with-web-assets]');
-        console.error('   or: bun run scripts/build-executable.ts --all [--outdir dist-exe] [--name hapi] [--with-web-assets]');
+        console.error('Usage: bun run scripts/build-executable.ts [--target <bun-platform[-arch[-variant]]>] [--outdir dist-exe] [--name gotchagent] [--with-web-assets]');
+        console.error('   or: bun run scripts/build-executable.ts --all [--outdir dist-exe] [--name gotchagent] [--with-web-assets]');
         process.exit(1);
     }
 
@@ -273,7 +274,7 @@ async function main(): Promise<void> {
     ensureEmbeddedAssetsManifest(workspaceRoot, includeWebAssets);
 
     for (const targetName of targets) {
-        await buildTarget(projectRoot, targetName, outdir, name);
+        await buildTarget(projectRoot, targetName, outdir, name, args.includes('--without-tunnel'));
     }
 }
 

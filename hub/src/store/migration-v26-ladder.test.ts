@@ -11,7 +11,7 @@ describe('v26 fast-path upgrade (#1717)', () => {
         // a step added to the ladder but not copied here was skipped while the
         // row was still stamped at SCHEMA_VERSION. The database then claimed a
         // version whose columns it did not have and the hub failed to start.
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-v26-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-v26-'))
         const path = join(dir, 'hub.db')
         new Store(path).close()
 

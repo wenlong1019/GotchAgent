@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { zstdCompressSync } from 'node:zlib'
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@hapi/protocol'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@gotchagent/protocol'
 import { archiveLocalCodexSession, listLocalCodexSessionSummaries, listLocalCodexSessionsWithMessages, listLocalCodexSessionsWithMessagesByIds } from './codexSessions'
 
 vi.mock('node:fs', async (importOriginal) => {
@@ -97,7 +97,7 @@ describe('listLocalCodexSessionSummaries', () => {
                 payload: {
                     id: 'fork-session-id',
                     cwd: '/tmp/project',
-                    originator: 'hapi-codex-client',
+                    originator: 'gotchagent-codex-client',
                     cli_version: '0.142.3',
                     source: 'vscode',
                     forked_from_id: 'original-session-id'

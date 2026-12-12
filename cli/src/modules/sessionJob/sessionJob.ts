@@ -4,7 +4,7 @@
  */
 
 import axios, { type AxiosInstance } from 'axios'
-import type { AttachedJob, AttachedJobPatch, AttachedJobUpsert } from '@hapi/protocol'
+import type { AttachedJob, AttachedJobPatch, AttachedJobUpsert } from '@gotchagent/protocol'
 import { configuration } from '@/configuration'
 import { getAuthToken } from '@/api/auth'
 import { buildHubRequestHeaders } from '@/api/hubExtraHeaders'
@@ -30,7 +30,7 @@ export class SessionJobError extends Error {
     }
 }
 
-/** When a session job may be attached. Shared by the MCP tool description and `hapi job --help`. */
+/** When a session job may be attached. Shared by the MCP tool description and `gotchagent job --help`. */
 export const SESSION_JOB_GATE =
     'Default is NOT to attach a job. Only for a process that must keep running after this agent goes idle'
     + ' and that the operator would reopen the chat to ask about (hours-long batch, nohup script, daemon you own).'
@@ -39,11 +39,11 @@ export const SESSION_JOB_GATE =
 
 /** Exact Shell recipe agents should run instead of MCP set or update-before-create. */
 export const SESSION_JOB_RUN_RECIPE =
-    'hapi job run <session-id> <job-key> --label "<label>" --progress unknown|fraction|until … -- <cmd>…'
+    'gotchagent job run <session-id> <job-key> --label "<label>" --progress unknown|fraction|until … -- <cmd>…'
     + ' (required --progress: unknown=stripes; fraction=remaining+total|done+total;'
     + ' until=--until <iso> with auto remaining on heartbeats).'
     + ' Fraction without a continuous updater freezes — keep updating done/remaining.'
-    + ' (use "$HAPI_SESSION_ID" only when it matches the operator /sessions/<id> chat row;'
+    + ' (use "$GOTCHAGENT_SESSION_ID" only when it matches the operator /sessions/<id> chat row;'
     + ' remote Cursor: pass the URL uuid explicitly)'
 
 export function formatSessionJobNotFoundHint(action: 'update' | 'clear'): string {
@@ -75,23 +75,23 @@ export function isSessionJobNotFoundError(error: unknown): boolean {
 
 /** Shown after update when progress reads done but status is still running. */
 export const SESSION_JOB_REMAINING_ZERO_HINT =
-    'remaining is 0 but status is still running — pass --status completed when work is finished, or hapi job clear to drop the meter.'
+    'remaining is 0 but status is still running — pass --status completed when work is finished, or gotchagent job clear to drop the meter.'
 
-/** Shown on every `hapi job set` — idle agents cannot heartbeat. */
+/** Shown on every `gotchagent job set` — idle agents cannot heartbeat. */
 export const SESSION_JOB_SET_STALE_WARNING =
     'job set does not heartbeat. An idle agent cannot refresh the meter — the UI goes amber '
-    + 'after ~15m without updates. Prefer `hapi job run` (or `hapi job attach --pid`) so the '
-    + 'supervisor heartbeats until exit. If you must use set, keep `hapi job update`ing from a '
+    + 'after ~15m without updates. Prefer `gotchagent job run` (or `gotchagent job attach --pid`) so the '
+    + 'supervisor heartbeats until exit. If you must use set, keep `gotchagent job update`ing from a '
     + 'live process for the whole run.'
 
 const AUTH_RECOVERY_HINT =
-    'On a remote runner, set HAPI_API_URL to the runner hub, and set CLI_API_TOKEN ' +
-    'or run `hapi auth login`. Prefer `hapi job` over raw JWT+curl.'
+    'On a remote runner, set GOTCHAGENT_API_URL to the runner hub, and set CLI_API_TOKEN ' +
+    'or run `gotchagent auth login`. Prefer `gotchagent job` over raw JWT+curl.'
 
 function resolveApiUrl(apiUrl?: string): string {
     const raw = (apiUrl ?? configuration.apiUrl).trim().replace(/\/+$/, '')
     if (!raw) {
-        throw new SessionJobError('bad_args', `HAPI API URL is empty. ${AUTH_RECOVERY_HINT}`)
+        throw new SessionJobError('bad_args', `GotchAgent API URL is empty. ${AUTH_RECOVERY_HINT}`)
     }
     return raw
 }
@@ -106,7 +106,7 @@ function resolveAccessToken(accessToken?: string): string {
     if (!token) {
         throw new SessionJobError(
             'bad_args',
-            `CLI_API_TOKEN is required (run \`hapi auth login\`). ${AUTH_RECOVERY_HINT}`
+            `CLI_API_TOKEN is required (run \`gotchagent auth login\`). ${AUTH_RECOVERY_HINT}`
         )
     }
     return token

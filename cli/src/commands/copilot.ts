@@ -3,9 +3,9 @@ import { authAndSetupMachineIfNeeded } from '@/ui/auth'
 import { initializeToken } from '@/ui/tokenInit'
 import { maybeAutoStartServer } from '@/utils/autoStartServer'
 import type { CommandDefinition } from './types'
-import { Flavors } from '@hapi/protocol/modes'
-import type { PermissionModeOf } from '@hapi/protocol/types'
-import { isCopilotAgentMode, type CopilotAgentMode } from '@hapi/protocol'
+import { Flavors } from '@gotchagent/protocol/modes'
+import type { PermissionModeOf } from '@gotchagent/protocol/types'
+import { isCopilotAgentMode, type CopilotAgentMode } from '@gotchagent/protocol'
 import { parseFlavorPermissionMode, permissionModeForFlag } from './agentCommandOptions'
 
 export const copilotCommand: CommandDefinition = {
@@ -32,18 +32,18 @@ export const copilotCommand: CommandDefinition = {
                 const flagMode = hasExplicitPermissionMode ? undefined : permissionModeForFlag(arg, Flavors.copilot)
                 if (arg === '--started-by') {
                     options.startedBy = commandArgs[++i] as 'runner' | 'terminal'
-                } else if (arg === '--hapi-starting-mode') {
+                } else if (arg === '--gotchagent-starting-mode') {
                     const value = commandArgs[++i]
                     if (value === 'local' || value === 'remote') {
                         options.startingMode = value
                     } else {
-                        throw new Error('Invalid --hapi-starting-mode (expected local or remote)')
+                        throw new Error('Invalid --gotchagent-starting-mode (expected local or remote)')
                     }
-                } else if (arg === '--hapi-session-id') {
+                } else if (arg === '--gotchagent-session-id') {
                     // Adopt-stub: create bootstrap with reserved id (not reopen).
                     const sessionId = commandArgs[++i]
                     if (!sessionId) {
-                        throw new Error('Missing --hapi-session-id value')
+                        throw new Error('Missing --gotchagent-session-id value')
                     }
                     options.reservedSessionId = sessionId
                 } else if (arg === '--existing-session-id') {

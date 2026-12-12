@@ -1,6 +1,6 @@
-# hapi-push-relay
+# gotchagent-push-relay
 
-The official HAPI push relay forwards end-to-end encrypted notifications
+The official GotchAgent push relay forwards end-to-end encrypted notifications
 from self-hosted hubs to APNs (iOS) and Firebase Cloud Messaging (Android).
 
 ## Why it exists
@@ -10,9 +10,9 @@ The relay holds their **sending credentials** centrally. Users install the
 app, pair a current hub, and allow notifications; they do not need an Apple
 developer account, a Firebase project, or a service-account key.
 
-Android hubs default to `HAPI_ANDROID_PUSH=auto`: an existing
+Android hubs default to `GOTCHAGENT_ANDROID_PUSH=auto`: an existing
 `FCM_SERVICE_ACCOUNT_PATH` keeps direct FCM; otherwise they use the relay.
-iOS defaults to `HAPI_IOS_PUSH=relay`; developers can choose direct `apns`.
+iOS defaults to `GOTCHAGENT_IOS_PUSH=relay`; developers can choose direct `apns`.
 Push relay delivery is independent of the hub's `--relay` network tunnel.
 
 ## Threat model and privacy
@@ -21,7 +21,7 @@ Push relay delivery is independent of the hub's `--relay` network tunnel.
 the hub with AES-256-GCM under a per-device key that only the hub and the
 device know. The relay, Apple and Google forward opaque bytes; the iOS
 Notification Service Extension decrypts locally on the device
-(`mutable-content: 1` with a fixed placeholder alert of "HAPI / New
+(`mutable-content: 1` with a fixed placeholder alert of "GotchAgent / New
 activity" that the extension rewrites). Android decrypts in its FCM service
 before posting a local notification. What the relay *can* observe is
 metadata: the platform and device token, the connecting hub/proxy IP, request timing,
@@ -38,7 +38,7 @@ are unguessable. Someone who obtains one can consume its rate-limit budget
 and trigger iOS generic alerts, but cannot encrypt valid content without
 the AES key. Android drops undecryptable messages; iOS keeps its generic
 placeholder. Requiring accounts would force self-hosters to register with
-the relay, which is exactly what HAPI avoids. Mitigations instead:
+the relay, which is exactly what GotchAgent avoids. Mitigations instead:
 
 - per-device-token rate limit: 30 pushes/minute (token bucket, burst 30)
 - per-client-IP rate limit: 300 pushes/minute (token bucket, burst 300)
@@ -69,7 +69,7 @@ provider-token JWT (cached, re-signed after 45 minutes), `apns-push-type:
 alert`, `apns-expiration: 0`, and the body:
 
 ```json
-{"aps":{"mutable-content":1,"alert":{"title":"HAPI","body":"New activity"},"sound":"default"},"hapi":{"v":1,"e":"<envelope>"}}
+{"aps":{"mutable-content":1,"alert":{"title":"GotchAgent","body":"New activity"},"sound":"default"},"gotchagent":{"v":1,"e":"<envelope>"}}
 ```
 
 For Android use `platform: "android"` and an opaque, case-sensitive FCM token
@@ -78,7 +78,7 @@ fields have the same format. The relay calls FCM HTTP v1 for its configured
 project, using cached OAuth credentials and the following data-only message:
 
 ```json
-{"message":{"token":"<FCM token>","data":{"hapi_v":"1","hapi_e":"<envelope>"},"android":{"priority":"HIGH","restricted_package_name":"run.hapi.companion"}}}
+{"message":{"token":"<FCM token>","data":{"hapi_v":"1","hapi_e":"<envelope>"},"android":{"priority":"HIGH","restricted_package_name":"app.gotchagent.companion"}}}
 ```
 
 Priority `5` maps to `NORMAL`, `10` to `HIGH`. No `notification` or
@@ -101,7 +101,7 @@ Responses:
 
 ### `GET /health`
 
-`{"status":"ok","service":"hapi-push-relay","version":"<version>"}`
+`{"status":"ok","service":"gotchagent-push-relay","version":"<version>"}`
 
 ## Running
 
@@ -112,7 +112,7 @@ bun install
 RELAY_APNS_KEY_P8_PATH=/path/AuthKey_XXXXXXXXXX.p8 \
 RELAY_APNS_KEY_ID=XXXXXXXXXX \
 RELAY_APNS_TEAM_ID=YYYYYYYYYY \
-RELAY_APNS_BUNDLE_ID=run.hapi.app \
+RELAY_APNS_BUNDLE_ID=run.gotchagent.app \
 bun run relay/src/index.ts
 ```
 
@@ -140,94 +140,26 @@ service-account JSON in the APK, repository, or user hub configuration.
 | `RELAY_APNS_BUNDLE_ID`   | for iOS      | —            | iOS app bundle id (`apns-topic`)                            |
 | `RELAY_APNS_ENV`         | no       | `production` | `production` or `sandbox`                                   |
 | `RELAY_FCM_SERVICE_ACCOUNT_PATH` | for Android | — | service-account JSON with `project_id`, `client_email`, `private_key` |
-| `RELAY_FCM_PACKAGE_NAME` | no | `run.hapi.companion` | restrict FCM sends to this Android application ID |
+| `RELAY_FCM_PACKAGE_NAME` | no | `app.gotchagent.companion` | restrict FCM sends to this Android application ID |
 | `RELAY_PORT`             | no       | `8790`       | listen port                                                 |
 | `RELAY_TRUST_PROXY`      | no       | off          | `1`/`true`: rate-limit by first `x-forwarded-for` hop. Only behind a proxy that overwrites the header. |
 
 ## Deploying
 
-Any container host works — the relay is a single stateless process (rate
-limits are in-memory, so run one instance, which is plenty: it only moves
-~4 KB messages).
+Build the image locally from the repository root and configure credentials for the same application IDs used by the clients.
 
-Use the prebuilt image `ghcr.io/tiann/hapi-push-relay`, available for Linux
-AMD64 and ARM64. The server needs only Docker and the provider keys/configuration;
-no HAPI source checkout or Bun installation is required.
-
-```sh
-docker pull ghcr.io/tiann/hapi-push-relay:latest
-docker run -d --name hapi-push-relay --restart unless-stopped \
-    -p 127.0.0.1:8790:8790 \
-    -v /secrets/AuthKey_XXXXXXXXXX.p8:/keys/apns.p8:ro \
-    -v /secrets/firebase-service-account.json:/keys/fcm.json:ro \
-    -e RELAY_FCM_SERVICE_ACCOUNT_PATH=/keys/fcm.json \
-    -e RELAY_APNS_KEY_P8_PATH=/keys/apns.p8 \
-    -e RELAY_APNS_KEY_ID=XXXXXXXXXX \
-    -e RELAY_APNS_TEAM_ID=YYYYYYYYYY \
-    -e RELAY_APNS_BUNDLE_ID=run.hapi.app \
-    -e RELAY_APNS_ENV=production \
-    ghcr.io/tiann/hapi-push-relay:latest
+```bash
+docker build -t gotchagent-push-relay:local relay/
 ```
 
-The mounted `.p8` and service-account files must be readable by the container's `bun` user (UID 1000).
-Use `production` for TestFlight/App Store and `sandbox` for development-signed
-apps. For a pinned deployment, replace `latest` with a published
-`sha-<full-commit-sha>` tag or image digest from the workflow output.
-
-Terminate TLS in front of it (for example, Caddy on the same host) — hubs POST
-envelopes over the public internet. If the proxy overwrites `X-Forwarded-For`
-and is the only way in, set `RELAY_TRUST_PROXY=1` so per-IP rate limiting sees
-real client IPs. The example exposes HTTP on host loopback only.
-
-For deployment alongside tunwg on the same server, use the
-[tunwg + Caddy + Push Compose example](https://github.com/tiann/tunwg/tree/master/examples/push-relay).
-It shares public TCP 443 and preserves client IPs for rate limiting.
-
-Check readiness with `curl -fsS http://127.0.0.1:8790/health`. This checks the
-service, not provider authorization or device delivery. Verify an iOS and
-an Android notification using the official builds before releasing the hub
-and app updates. Deploy relay first, then hub, then Android. Watch logs for
-`upstream`/`rate-limited` results and monitor FCM quota usage in Google Cloud.
-FCM itself is [no-cost](https://firebase.google.com/pricing), subject to
-[project/device quotas](https://firebase.google.com/docs/cloud-messaging/throttling-and-quotas);
-relay hosting and bandwidth are separate costs.
-
-### Publishing images
-
-The [Push Relay Image workflow](../.github/workflows/push-relay-image.yml)
-runs the relay type check and tests, then builds both architectures. Pushes to
-`main` affecting `relay/`, the workflow, or its dependency/type-check inputs
-publish `latest` and `sha-<full-commit-sha>`. Pull requests build without
-publishing. To publish manually, run **Actions → Push Relay Image → Run
-workflow** on `main`; dispatches on other branches only validate and build.
-
-Publishing uses the repository's `GITHUB_TOKEN` with `packages: write`; no
-registry credential needs to be added. After the first successful run, set
-the `hapi-push-relay` package visibility to **Public** in GitHub Packages so
-servers can pull without logging in. Forks publish under their own owner.
-
-For local development, building from source remains available from the repo
-root:
-
-```sh
-docker build -t hapi-push-relay:local relay/
-```
+Place the service behind HTTPS. Keep private keys in a read-only secret mount outside the image.
 
 ## Pointing a hub at the relay
 
-Both platforms default to `https://push.hapi.run`; override with
-`HAPI_PUSH_RELAY_URL=https://push.example.com`. The existing persisted key
-`iosPushRelayUrl` supplies this shared URL. Select `HAPI_ANDROID_PUSH=relay`
-to override local Firebase credentials, `fcm` for direct Android/Wear, or
-`off` to disable it. A configured but broken private Firebase account never
-falls back to the official project. Select `HAPI_IOS_PUSH=apns` for direct
-iOS delivery or `off` to disable iOS push.
-
-The common hub client lives in `hub/src/push-native/`. Android relay delivery
-requires an upgraded phone client that registers `pushKey`; old phone and
-Wear clients continue to work with direct FCM. A hub selects one Android
-project/transport, so private-project builds and official-project builds
-cannot be mixed on that hub.
+Set `GOTCHAGENT_PUSH_RELAY_URL=https://push.example.com` to the service you operate.
+The persisted key `iosPushRelayUrl` supplies this shared URL. Set `GOTCHAGENT_ANDROID_PUSH=relay`
+or `GOTCHAGENT_IOS_PUSH=relay` to use it. Android can use direct FCM and iOS can use direct APNs.
+No public push service is selected by default.
 
 ## Implementation notes
 

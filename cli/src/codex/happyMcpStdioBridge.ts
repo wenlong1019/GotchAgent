@@ -1,11 +1,11 @@
 /**
- * HAPI MCP STDIO Bridge
+ * GotchAgent MCP STDIO Bridge
  *
- * Minimal STDIO MCP server exposing HAPI tools such as `change_title`, `display_image`, `display_video`, `display_media`, `list_peers`, `ping_peer`, `inspect_peer`, and `spawn_peer`.
- * On invocation it forwards the tool call to an existing HAPI HTTP MCP server
+ * Minimal STDIO MCP server exposing GotchAgent tools such as `change_title`, `display_image`, `display_video`, `display_media`, `list_peers`, `ping_peer`, `inspect_peer`, and `spawn_peer`.
+ * On invocation it forwards the tool call to an existing GotchAgent HTTP MCP server
  * using the StreamableHTTPClientTransport.
  *
- * Configure the target HTTP MCP URL via env var `HAPI_HTTP_MCP_URL` or
+ * Configure the target HTTP MCP URL via env var `GOTCHAGENT_HTTP_MCP_URL` or
  * via CLI flag `--url <http://127.0.0.1:PORT>`.
  *
  * Note: This process must not print to stdout as it would break MCP STDIO.
@@ -30,10 +30,10 @@ import {
   PING_PEER_TOOL_DESCRIPTION,
   SESSION_ID_PREFIX_PARAM_DESCRIPTION,
   SPAWN_PEER_TOOL_DESCRIPTION,
-} from '@hapi/protocol/sessionCitation';
-import { SESSION_NAME_MAX_LENGTH } from '@hapi/protocol';
-import { CREATABLE_AGENT_FLAVORS } from '@hapi/protocol/modes';
-import { PermissionModeSchema } from '@hapi/protocol/schemas';
+} from '@gotchagent/protocol/sessionCitation';
+import { SESSION_NAME_MAX_LENGTH } from '@gotchagent/protocol';
+import { CREATABLE_AGENT_FLAVORS } from '@gotchagent/protocol/modes';
+import { PermissionModeSchema } from '@gotchagent/protocol/schemas';
 import { isPeerToolsDisabled, PEER_TOOL_NAMES } from '@/modules/common/peerTools';
 import {
   SESSION_JOB_TOOL_DESCRIPTION,
@@ -71,11 +71,11 @@ function parseArgs(argv: string[]): { url: string | null; toolNames: Set<string>
     } else if (a === '--tools' && i + 1 < argv.length) {
       toolNames = new Set(argv[i + 1].split(',').map((name) => name.trim()).filter(Boolean));
       i++;
-    } else if (a === '--hapi-session-id' && i + 1 < argv.length) {
+    } else if (a === '--gotchagent-session-id' && i + 1 < argv.length) {
       // Orphan-reap stamp only (#2003); consume so the value is not left as a stray argv token.
       i++;
-    } else if (a.startsWith('--hapi-session-id=')) {
-      // `--hapi-session-id=<uuid>` form — nothing further to consume.
+    } else if (a.startsWith('--gotchagent-session-id=')) {
+      // `--gotchagent-session-id=<uuid>` form — nothing further to consume.
     }
   }
   return { url, toolNames };
@@ -86,18 +86,18 @@ export async function runHappyMcpStdioBridge(argv: string[]): Promise<void> {
     // Resolve target HTTP MCP URL
     const { url: urlFromArgs, toolNames } = parseArgs(argv);
 
-    // HAPI_DISABLE_PEER_TOOLS=1: drop peer tools even when explicitly listed,
+    // GOTCHAGENT_DISABLE_PEER_TOOLS=1: drop peer tools even when explicitly listed,
     // so a wrapped agent cannot re-enable them via a stale --tools value.
     if (isPeerToolsDisabled()) {
       for (const name of PEER_TOOL_NAMES) toolNames.delete(name);
     }
 
-    const baseUrl = urlFromArgs || process.env.HAPI_HTTP_MCP_URL || '';
+    const baseUrl = urlFromArgs || process.env.GOTCHAGENT_HTTP_MCP_URL || '';
 
     if (!baseUrl) {
       // Write to stderr; never stdout.
       process.stderr.write(
-        '[hapi-mcp] Missing target URL. Set HAPI_HTTP_MCP_URL or pass --url <http://127.0.0.1:PORT>\n'
+        '[gotchagent-mcp] Missing target URL. Set GOTCHAGENT_HTTP_MCP_URL or pass --url <http://127.0.0.1:PORT>\n'
       );
       process.exit(2);
     }
@@ -107,7 +107,7 @@ export async function runHappyMcpStdioBridge(argv: string[]): Promise<void> {
     async function ensureHttpClient(): Promise<Client> {
       if (httpClient) return httpClient;
       const client = new Client(
-        { name: 'hapi-stdio-bridge', version: '1.0.0' },
+        { name: 'gotchagent-stdio-bridge', version: '1.0.0' },
         { capabilities: {} }
       );
 
@@ -119,7 +119,7 @@ export async function runHappyMcpStdioBridge(argv: string[]): Promise<void> {
 
     // Create STDIO MCP server
     const server = new McpServer({
-      name: 'HAPI MCP Bridge',
+      name: 'GotchAgent MCP Bridge',
       version: '1.0.0',
     });
 
@@ -165,7 +165,7 @@ export async function runHappyMcpStdioBridge(argv: string[]): Promise<void> {
       const linkPrTool = server.registerTool<any, any>(
         'link_pr',
         {
-          description: 'Attach the current HAPI session to a GitHub pull request',
+          description: 'Attach the current GotchAgent session to a GitHub pull request',
           title: 'Link Pull Request',
           inputSchema: linkPrInputSchema,
         },
@@ -519,14 +519,14 @@ export async function runHappyMcpStdioBridge(argv: string[]): Promise<void> {
     }
 
     const skillLookupInputSchema: z.ZodTypeAny = z.object({
-      name: z.string().trim().min(1).max(128).describe('Exact skill name shown by HAPI skill autocomplete'),
+      name: z.string().trim().min(1).max(128).describe('Exact skill name shown by GotchAgent skill autocomplete'),
     });
 
     if (toolNames.has('skill_lookup')) {
       server.registerTool<any, any>(
         'skill_lookup',
         {
-          description: 'Load a HAPI skill by exact name. When a user message starts with $name, call this tool with that name before acting.',
+          description: 'Load a GotchAgent skill by exact name. When a user message starts with $name, call this tool with that name before acting.',
           title: 'Look Up Skill',
           inputSchema: skillLookupInputSchema,
         },
@@ -552,7 +552,7 @@ export async function runHappyMcpStdioBridge(argv: string[]): Promise<void> {
     await server.connect(stdio);
   } catch (err) {
     try {
-      process.stderr.write(`[hapi-mcp] Fatal: ${err instanceof Error ? err.message : String(err)}\n`);
+      process.stderr.write(`[gotchagent-mcp] Fatal: ${err instanceof Error ? err.message : String(err)}\n`);
     } finally {
       process.exit(1);
     }

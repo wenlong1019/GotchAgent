@@ -136,7 +136,7 @@ export function useAppBadge(options: UseAppBadgeOptions): void {
         // Only count sessions the sidebar can actually surface: the "Unread"
         // filter and "mark all read" both exclude empty stub sessions via
         // shouldShowSessionInSidebar, so the badge must use the same set or
-        // it can show a count nothing in the UI is able to clear (hapi#1845).
+        // it can show a count nothing in the UI is able to clear (gotchagent#1845).
         const eligibleSessions = options.sessions.filter(session => shouldShowSessionInSidebar(session))
 
         // Reconcile the shared read state before deriving the icon badge.

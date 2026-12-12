@@ -1,7 +1,7 @@
 /**
  * Reply receipts: what `ping_peer` and `spawn_peer` ask the hub for when the
  * reply is to be awaited there (`replyVia: 'hub'`, `--receipt hub`). Instead
- * of this session's hapi process watching the peer, the hub posts the reply
+ * of this session's gotchagent process watching the peer, the hub posts the reply
  * back into this session when the peer's turn ends. That outlives a runner
  * restart and works for every agent that reports `thinking`.
  *
@@ -10,7 +10,7 @@
 
 import { z } from 'zod'
 import axios, { type AxiosInstance } from 'axios'
-import { RegisterSessionReceiptRequestSchema, SessionReceiptSchema, type SessionReceipt } from '@hapi/protocol'
+import { RegisterSessionReceiptRequestSchema, SessionReceiptSchema, type SessionReceipt } from '@gotchagent/protocol'
 import { buildHubRequestHeaders } from '@/api/hubExtraHeaders'
 import { isPeerToolsDisabled } from '@/modules/common/peerTools'
 import { exchangeJwt, resolveAccessToken, resolveApiUrl } from './pingPeer'
@@ -82,7 +82,7 @@ export async function registerSessionReceipt(childSessionId: string, options: Re
     // Same defense-in-depth gate as pingPeer / spawnPeer: a receipt is a peer
     // message's shadow and must not outlive the switch that forbids the message.
     if (isPeerToolsDisabled()) {
-        throw new SessionReceiptError('disabled', 'peer session tools are disabled (disabled by your hub administrator, or HAPI_DISABLE_PEER_TOOLS is set)')
+        throw new SessionReceiptError('disabled', 'peer session tools are disabled (disabled by your hub administrator, or GOTCHAGENT_DISABLE_PEER_TOOLS is set)')
     }
     const child = (childSessionId ?? '').trim()
     const body = RegisterSessionReceiptRequestSchema.safeParse({ parentSessionId: options.parentSessionId, taskLocalId: options.taskLocalId, kind: 'turn_end' })

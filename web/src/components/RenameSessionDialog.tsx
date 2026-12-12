@@ -128,15 +128,23 @@ export function RenameSessionDialog(props: RenameSessionDialogProps) {
         }
     }
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Escape') {
-            handleClose()
-        }
+    const dismissTitleLockHint = () => {
+        titleLockFue.dismiss()
+        titleLockButtonRef.current?.focus()
     }
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="max-w-sm">
+            <DialogContent
+                className="max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto"
+                onEscapeKeyDown={(event) => {
+                    if (titleLockFue.status !== 'engaging' || !(event.target instanceof Element)) return
+                    if (event.target === titleLockButtonRef.current || event.target.closest('[data-fue-callout]')) {
+                        event.preventDefault()
+                        dismissTitleLockHint()
+                    }
+                }}
+            >
                 <DialogHeader className="pr-0">
                     <DialogTitle className="min-h-6 px-10 text-center leading-6">
                         {t('dialog.rename.title')}
@@ -152,7 +160,6 @@ export function RenameSessionDialog(props: RenameSessionDialogProps) {
                                 setDraftSource('manual')
                                 setDraftEdited(true)
                             }}
-                            onKeyDown={handleKeyDown}
                             placeholder={t('dialog.rename.placeholder')}
                             className="w-full pl-3 pr-12 py-2.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-fg)] placeholder:text-[var(--app-hint)] focus:outline-none focus:ring-2 focus:ring-[var(--app-button)] focus:border-transparent"
                             disabled={busy}
@@ -185,17 +192,19 @@ export function RenameSessionDialog(props: RenameSessionDialogProps) {
                                 />
                             ) : null}
                         </button>
-                        {titleLockFue.status === 'engaging' ? (
-                            <FueCallout
-                                title={t('dialog.rename.titleLock.fueTitle')}
-                                body={t('dialog.rename.titleLock.fueBody')}
-                                onDismiss={titleLockFue.dismiss}
-                                dismissLabel={t('fue.gotIt')}
-                                closeAriaLabel={t('fue.closeAriaLabel')}
-                                anchorRef={titleLockButtonRef}
-                            />
-                        ) : null}
                     </div>
+
+                    {titleLockFue.status === 'engaging' ? (
+                        <FueCallout
+                            inline
+                            title={t('dialog.rename.titleLock.fueTitle')}
+                            body={t('dialog.rename.titleLock.fueBody')}
+                            onDismiss={dismissTitleLockHint}
+                            dismissLabel={t('fue.gotIt')}
+                            closeAriaLabel={t('fue.closeAriaLabel')}
+                            anchorRef={titleLockButtonRef}
+                        />
+                    ) : null}
 
                     {error ? (
                         <div className="rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">

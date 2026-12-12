@@ -1,5 +1,5 @@
-import { isPermissionModeAllowedForFlavor } from '@hapi/protocol'
-import { PermissionModeSchema } from '@hapi/protocol/schemas'
+import { isPermissionModeAllowedForFlavor } from '@gotchagent/protocol'
+import { PermissionModeSchema } from '@gotchagent/protocol/schemas'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { PermissionRequestNotFoundError, PermissionResponseRejectedError } from '../../sync/rpcGateway'

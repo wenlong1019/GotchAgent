@@ -10,7 +10,7 @@ import {
     type CodexImportedMessageContent,
     type CodexImportedMessageEntry,
     type CodexImportedMessageSource
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { isCodexSubagentSource } from '@/codex/utils/codexSessionMetadata'
 import { logger } from '@/ui/logger'
 

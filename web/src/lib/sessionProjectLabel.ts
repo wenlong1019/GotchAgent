@@ -39,10 +39,10 @@ function normalizeProjectPath(raw: string): string | null {
 
 /**
  * Compute concise project group titles matching the iOS session list:
- * - Unique basenames on a machine display only the leaf directory name (`hapi`).
+ * - Unique basenames on a machine display only the leaf directory name (`gotchagent`).
  * - Colliding basenames on the same machine expand the shortest distinguishing
- *   parent suffix (`work/hapi` vs `oss/hapi`).
- * - Identical basenames on different machines stay compact (`hapi`) because
+ *   parent suffix (`work/gotchagent` vs `oss/gotchagent`).
+ * - Identical basenames on different machines stay compact (`gotchagent`) because
  *   machine labels distinguish them.
  */
 export function disambiguateProjectGroupTitles(

@@ -34,7 +34,7 @@ export type ComposerDraftHydration = {
  *   unmount — an in-app remount (switching sessions) reliably runs React's
  *   cleanup, but a real top-level page navigation (e.g. an installed PWA's
  *   own out-of-scope-link overlay closing) does not guarantee cleanup runs
- *   before the state is gone (hapi#1882).
+ *   before the state is gone (gotchagent#1882).
  * - The `draftReady` guard prevents saving before the initial restore completes,
  *   avoiding the case where the runtime's empty initial text overwrites a real draft.
  *

@@ -12,13 +12,13 @@ describe('useSessionListView', () => {
     })
 
     it('falls back to defaults for unknown stored values', () => {
-        localStorage.setItem('hapi-session-list-sort', 'activity')
-        localStorage.setItem('hapi-session-list-status', 'bogus')
+        localStorage.setItem('gotchagent-session-list-sort', 'activity')
+        localStorage.setItem('gotchagent-session-list-status', 'bogus')
         expect(readSessionListView()).toEqual({ sort: 'last-message', status: 'all', activeFirst: true, unreadOnly: false })
     })
 
     it('carries the legacy active-only setting over as the Active status', () => {
-        localStorage.setItem('hapi-show-active-sessions-only', 'true')
+        localStorage.setItem('gotchagent-show-active-sessions-only', 'true')
         expect(readSessionListView().status).toBe('active')
     })
 
@@ -36,7 +36,7 @@ describe('useSessionListView', () => {
         expect(readSessionListView().unreadOnly).toBe(false)
         const { result } = renderHook(() => useSessionListView())
         act(() => result.current.setView({ unreadOnly: true }))
-        expect(localStorage.getItem('hapi-session-list-unread-only')).toBe('true')
+        expect(localStorage.getItem('gotchagent-session-list-unread-only')).toBe('true')
         expect(readSessionListView().unreadOnly).toBe(true)
         act(() => result.current.setView({ unreadOnly: false }))
         expect(localStorage.length).toBe(0)

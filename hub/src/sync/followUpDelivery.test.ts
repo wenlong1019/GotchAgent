@@ -15,7 +15,7 @@ let steer: ReturnType<typeof spyOn<RpcGateway, 'steerQueuedMessage'>>
 async function createSession(options: { thinking?: boolean; followUpDefault?: 'queue' | 'steer'; flavor?: string; requests?: Record<string, unknown>; automaticSteer?: boolean } = {}) {
     store = new Store(':memory:')
     engine = new SyncEngine(store, io as never, new RpcRegistry(), { broadcast() {} } as never)
-    const dataDir = await mkdtemp(join(tmpdir(), 'hapi-follow-up-'))
+    const dataDir = await mkdtemp(join(tmpdir(), 'gotchagent-follow-up-'))
     if (options.followUpDefault) {
         await writeFile(join(dataDir, 'settings.json'), JSON.stringify({ followUpDefault: options.followUpDefault }))
     }

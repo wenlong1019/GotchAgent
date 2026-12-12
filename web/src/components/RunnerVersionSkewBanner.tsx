@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isMachineCapabilitySkewed, cliBinaryUpdatedOnDisk } from '@hapi/protocol/runnerCapabilities'
+import { isMachineCapabilitySkewed, cliBinaryUpdatedOnDisk } from '@gotchagent/protocol/runnerCapabilities'
 import { apiErrorMessage } from '@/api/client'
 import type { Machine } from '@/types/api'
 import { useMachines } from '@/hooks/queries/useMachines'
@@ -33,7 +33,7 @@ export function listSkewedMachines(machines: Machine[]): Machine[] {
  * Compact, minimizable skew banner (#1084 dogfood).
  * Temp-dismiss (1h, sessionStorage) or minimize so sessions stay clickable.
  * Manual Restart asks hub to stop-runner (escape hatch when version handoff
- * is stuck or HAPI_DISABLE_VERSION_HANDOFF=1). Normal upgrades self-restart.
+ * is stuck or GOTCHAGENT_DISABLE_VERSION_HANDOFF=1). Normal upgrades self-restart.
  */
 export function RunnerVersionSkewBanner({ inStatusStack = false }: { inStatusStack?: boolean } = {}) {
     const { api } = useAppContext()

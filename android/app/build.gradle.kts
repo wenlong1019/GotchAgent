@@ -15,16 +15,15 @@ plugins {
     // repo must build green without any Firebase project configured.
 }
 
-// FCM (B-M4a): official builds inject google-services.json in CI; self-builders
-// drop in their own (see ../README.md "Firebase / push"); everyone else builds
-// without it — Firebase then never initializes and PushBinding reports push as
-// unavailable, so every push code path no-ops cleanly.
-val officialBuild = providers.gradleProperty("hapiOfficialBuild").map(String::toBooleanStrict).orElse(false).get()
+// The APK on GitHub uses foreground sync without a Firebase project.
+// A distribution with its own relay can opt into stricter FCM checks with
+// -PgotchagentOfficialBuild=true and supply a matching google-services.json.
+val officialBuild = providers.gradleProperty("gotchagentOfficialBuild").map(String::toBooleanStrict).orElse(false).get()
 val googleServicesFile = file("google-services.json")
 if (officialBuild) {
     require(googleServicesFile.isFile) { "Official builds require app/google-services.json" }
-    val expectedProject = providers.gradleProperty("hapiFirebaseProjectId").orNull?.trim()
-    require(!expectedProject.isNullOrBlank()) { "Official builds require -PhapiFirebaseProjectId=<official relay project>" }
+    val expectedProject = providers.gradleProperty("gotchagentFirebaseProjectId").orNull?.trim()
+    require(!expectedProject.isNullOrBlank()) { "Official builds require -PgotchagentFirebaseProjectId=<official relay project>" }
     val firebase = JsonSlurper().parse(googleServicesFile) as? Map<*, *>
     val project = firebase?.get("project_info") as? Map<*, *>
     require(project?.get("project_id") == expectedProject) { "Firebase project must match the official relay project" }
@@ -32,23 +31,23 @@ if (officialBuild) {
     require(clients?.any { client ->
         val info = (client as? Map<*, *>)?.get("client_info") as? Map<*, *>
         val android = info?.get("android_client_info") as? Map<*, *>
-        android?.get("package_name") == "run.hapi.companion"
-    } == true) { "Official Firebase configuration must include run.hapi.companion" }
+        android?.get("package_name") == "app.gotchagent.companion"
+    } == true) { "Official Firebase configuration must include app.gotchagent.companion" }
 }
 if (googleServicesFile.exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// Release signing: an UPLOAD key only — Play App Signing holds the real
-// distribution key, so a lost upload key is recoverable via Play Console.
+// For APKs distributed directly via GitHub, this is the release signing key.
+// Back it up privately and reuse it for upgrades.
 // Resolved from gradle properties (user-global ~/.gradle/gradle.properties
 // or -P), environment (CI secrets), or android/local.properties (the
 // conventional gitignored home for machine-local secrets — NOT part of
 // gradle's own property chain, hence loaded explicitly):
-//   hapiUploadKeystore          / HAPI_UPLOAD_KEYSTORE           keystore path (~ ok)
-//   hapiUploadKeystorePassword  / HAPI_UPLOAD_KEYSTORE_PASSWORD
-//   hapiUploadKeyAlias          / HAPI_UPLOAD_KEY_ALIAS          default "upload"
-//   hapiUploadKeyPassword       / HAPI_UPLOAD_KEY_PASSWORD       default: store password
+//   gotchagentUploadKeystore          / GOTCHAGENT_UPLOAD_KEYSTORE           keystore path (~ ok)
+//   gotchagentUploadKeystorePassword  / GOTCHAGENT_UPLOAD_KEYSTORE_PASSWORD
+//   gotchagentUploadKeyAlias          / GOTCHAGENT_UPLOAD_KEY_ALIAS          default "upload"
+//   gotchagentUploadKeyPassword       / GOTCHAGENT_UPLOAD_KEY_PASSWORD       default: store password
 // All unset → release builds unsigned; the repo needs no secrets to build.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
@@ -60,12 +59,12 @@ fun signingSecret(property: String, env: String): String? =
         ?: System.getenv(env)?.takeIf { it.isNotBlank() }
         ?: localProperties.getProperty(property)?.takeIf { it.isNotBlank() }
 
-val uploadKeystorePath = signingSecret("hapiUploadKeystore", "HAPI_UPLOAD_KEYSTORE")
+val uploadKeystorePath = signingSecret("gotchagentUploadKeystore", "GOTCHAGENT_UPLOAD_KEYSTORE")
     ?.replaceFirst(Regex("^~"), System.getProperty("user.home"))
 
 if (officialBuild) {
     require(uploadKeystorePath != null && file(uploadKeystorePath).isFile) { "Official builds require a release signing keystore" }
-    require(signingSecret("hapiUploadKeystorePassword", "HAPI_UPLOAD_KEYSTORE_PASSWORD") != null) {
+    require(signingSecret("gotchagentUploadKeystorePassword", "GOTCHAGENT_UPLOAD_KEYSTORE_PASSWORD") != null) {
         "Official builds require a release signing password"
     }
 }
@@ -92,16 +91,21 @@ if (officialBuild) {
 }
 
 android {
-    namespace = "app.hapi.companion"
+    namespace = "app.gotchagent.companion"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "run.hapi.companion"
+        applicationId = "app.gotchagent.companion"
         minSdk = 26
         targetSdk = 36
         versionCode = gitCommitCount ?: 1
-        // Tracks the hapi CLI/hub release train.
-        versionName = providers.gradleProperty("hapiVersionName").orElse("0.37.3").get()
+        // Tracks the gotchagent CLI/hub release train.
+        versionName = providers.gradleProperty("gotchagentVersionName").orElse("0.10.0").get()
+        // Credential Manager requires a verified association with the signing certificate.
+        buildConfigField(
+            "boolean", "NATIVE_PASSKEYS",
+            providers.gradleProperty("gotchagentNativePasskeys").orNull.toBoolean().toString(),
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -109,10 +113,10 @@ android {
         if (uploadKeystorePath != null) {
             create("release") {
                 storeFile = File(uploadKeystorePath)
-                storePassword = signingSecret("hapiUploadKeystorePassword", "HAPI_UPLOAD_KEYSTORE_PASSWORD")
-                keyAlias = signingSecret("hapiUploadKeyAlias", "HAPI_UPLOAD_KEY_ALIAS") ?: "upload"
-                keyPassword = signingSecret("hapiUploadKeyPassword", "HAPI_UPLOAD_KEY_PASSWORD")
-                    ?: signingSecret("hapiUploadKeystorePassword", "HAPI_UPLOAD_KEYSTORE_PASSWORD")
+                storePassword = signingSecret("gotchagentUploadKeystorePassword", "GOTCHAGENT_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = signingSecret("gotchagentUploadKeyAlias", "GOTCHAGENT_UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword = signingSecret("gotchagentUploadKeyPassword", "GOTCHAGENT_UPLOAD_KEY_PASSWORD")
+                    ?: signingSecret("gotchagentUploadKeystorePassword", "GOTCHAGENT_UPLOAD_KEYSTORE_PASSWORD")
             }
         }
     }
@@ -139,7 +143,7 @@ android {
         }
     }
 
-    testBuildType = providers.gradleProperty("hapiTestBuildType").orElse("debug").get()
+    testBuildType = providers.gradleProperty("gotchagentTestBuildType").orElse("debug").get()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -159,7 +163,7 @@ android {
             // Chat pipeline smoke tests replay golden fixtures from the repo
             // root (same wiring as :core:protocol / :core:data).
             test.systemProperty(
-                "hapi.fixtures.dir",
+                "gotchagent.fixtures.dir",
                 rootDir.parentFile.resolve("shared/fixtures").absolutePath,
             )
         }

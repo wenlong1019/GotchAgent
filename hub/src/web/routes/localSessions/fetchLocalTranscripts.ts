@@ -1,4 +1,4 @@
-import type { LocalTranscript, LocalTranscriptSummary } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript, LocalTranscriptSummary } from '@gotchagent/protocol/localTranscript'
 import type { Machine, SyncEngine } from '../../../sync/syncEngine'
 import { machineSupportsLocalSessionImport, type HubLocalSessionSource } from './sources'
 

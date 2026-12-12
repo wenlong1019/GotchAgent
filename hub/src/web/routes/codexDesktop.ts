@@ -1,7 +1,7 @@
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@hapi/protocol'
-import type { CodexCollaborationMode } from '@hapi/protocol/types'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@gotchagent/protocol'
+import type { CodexCollaborationMode } from '@gotchagent/protocol/types'
 import { Hono, type Context } from 'hono'
-import type { LocalTranscript, LocalTranscriptSummary } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript, LocalTranscriptSummary } from '@gotchagent/protocol/localTranscript'
 import type { Machine, SyncEngine } from '../../sync/syncEngine'
 import type { Store } from '../../store'
 import type { WebAppEnv } from '../middleware/auth'
@@ -316,9 +316,9 @@ function createImportErrorResponse(
     }
 }
 
-function parseImportedHapiSessionId(output?: string): string | null {
+function parseImportedGotchAgentSessionId(output?: string): string | null {
     if (!output) return null
-    const match = /^Hapi session:\s*(.+)$/m.exec(output)
+    const match = /^GotchAgent session:\s*(.+)$/m.exec(output)
     return match?.[1]?.trim() || null
 }
 
@@ -334,13 +334,13 @@ function createImportSuccessResponse(
     )
     return {
         success: true,
-        message: `Imported ${results.length} Codex session(s) into Hapi`,
+        message: `Imported ${results.length} Codex session(s) into GotchAgent`,
         pid: 0,
         command: DIRECT_IMPORT_COMMAND,
         cwd: workspace,
         output: combineSyncOutputs(results),
         sessionIds: codexSessionIds,
-        hapiSessionIds: results.map((result) => parseImportedHapiSessionId(result.output)).filter((id): id is string => Boolean(id)),
+        gotchagentSessionIds: results.map((result) => parseImportedGotchAgentSessionId(result.output)).filter((id): id is string => Boolean(id)),
         syncedCount: results.length
     }
 }
@@ -460,8 +460,8 @@ export async function importSelectedCodexSessions(options: {
             }
         })
 
-        if (outcome.error || !outcome.hapiSessionId) {
-            const message = outcome.error?.message ?? `Failed to determine target Hapi session for Codex thread: ${codexSessionId}`
+        if (outcome.error || !outcome.gotchagentSessionId) {
+            const message = outcome.error?.message ?? `Failed to determine target GotchAgent session for Codex thread: ${codexSessionId}`
             const failure: ScriptLaunchResponse = {
                 ...createImportErrorResponse([codexSessionId], message),
                 output: `Codex thread: ${codexSessionId}\n${message}`
@@ -480,24 +480,24 @@ export async function importSelectedCodexSessions(options: {
         const created = outcome.action === 'created'
         const output = [
             `Codex thread: ${codexSessionId}`,
-            `Hapi session: ${outcome.hapiSessionId}`,
+            `GotchAgent session: ${outcome.gotchagentSessionId}`,
             `Action: ${created ? 'created' : 'updated'}`,
             `Appended messages: ${outcome.appended ?? 0}`
         ].join('\n')
         appendScriptLog(
             getDirectImportRouteContext().workspace,
             'sync',
-            `SUCCESS: codexSessionId=${codexSessionId}; hapiSessionId=${outcome.hapiSessionId}; created=${created}; appended=${outcome.appended ?? 0}`
+            `SUCCESS: codexSessionId=${codexSessionId}; gotchagentSessionId=${outcome.gotchagentSessionId}; created=${created}; appended=${outcome.appended ?? 0}`
         )
         results.push({
             success: true,
-            message: created ? 'Codex session imported into a new Hapi session' : 'Codex session appended to existing Hapi session',
+            message: created ? 'Codex session imported into a new GotchAgent session' : 'Codex session appended to existing GotchAgent session',
             pid: 0,
             command: DIRECT_IMPORT_COMMAND,
             cwd: getDirectImportRouteContext().workspace,
             output,
             sessionIds: [codexSessionId],
-            hapiSessionIds: [outcome.hapiSessionId],
+            gotchagentSessionIds: [outcome.gotchagentSessionId],
             syncedCount: 1
         })
     }
@@ -681,7 +681,7 @@ export function createCodexDesktopRoutes(options: {
             options.getSyncEngine
         ).map((group) => ({
             codexSessionId: group.codexSessionId,
-            hapiSessionIds: group.sessions.map((session) => session.sessionId)
+            gotchagentSessionIds: group.sessions.map((session) => session.sessionId)
         }))
 
         return c.json({
@@ -719,7 +719,7 @@ export function createCodexDesktopRoutes(options: {
             appendScriptLog(
                 workspace,
                 'sync',
-                `SUCCESS: merged duplicate Hapi sessions for selected codexSessionIds=${parsed.sessionIds.join(',')}`
+                `SUCCESS: merged duplicate GotchAgent sessions for selected codexSessionIds=${parsed.sessionIds.join(',')}`
             )
             return c.json(result satisfies CodexMergeDuplicateSessionsResponse)
         } catch (error) {

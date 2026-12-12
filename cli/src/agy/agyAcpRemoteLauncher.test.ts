@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
 import { MessageQueue2 } from '@/utils/MessageQueue2';
 import { hashObject } from '@/utils/deterministicJson';
 import type { ApiSessionClient } from '@/api/apiSession';
@@ -24,7 +24,7 @@ import {
     agyAcpModeForPermission,
     agyRoundSummary,
     resolveAgyAcpModelId,
-    resolveAgyHapiMcpAutoApproval
+    resolveAgyGotchAgentMcpAutoApproval
 } from './agyAcpRemoteLauncher';
 import { generationTimeMs } from '@/agent/generationClock';
 import { cleanupUploadDir, registerUploadHandlers } from '@/modules/common/handlers/uploads';
@@ -33,15 +33,15 @@ const mcpBridgeHarness = vi.hoisted(() => ({
     calls: [] as Array<{ client: unknown; options: unknown }>,
     stop: vi.fn(),
     mcpServers: {
-        hapi: {
-            command: 'hapi',
+        gotchagent: {
+            command: 'gotchagent',
             args: ['mcp', '--url', 'http://127.0.0.1:0/mcp']
         }
     } as Record<string, { command: string; args: string[] }>
 }));
 
-vi.mock('@/codex/utils/buildHapiMcpBridge', () => ({
-    buildHapiMcpBridge: vi.fn(async (client: unknown, options: unknown) => {
+vi.mock('@/codex/utils/buildGotchAgentMcpBridge', () => ({
+    buildGotchAgentMcpBridge: vi.fn(async (client: unknown, options: unknown) => {
         mcpBridgeHarness.calls.push({ client, options });
         return {
             server: {
@@ -208,7 +208,7 @@ class FakeAgyBackend {
     steerCompletions: Array<{
         resolve: (stopReason: string | null) => void;
         reject: (error: unknown) => void;
-        // agy answered, but HAPI is still draining late output.
+        // agy answered, but GotchAgent is still draining late output.
         answer: () => void;
         onUsage?: (usage: Extract<AgentMessage, { type: 'usage' }>) => void;
     }> = [];
@@ -290,7 +290,7 @@ const REVIEW: AgyMode = { permissionMode: 'request-review' };
 function makeClient() {
     const handlers = new Map<string, (payload?: unknown) => Promise<unknown>>();
     return {
-        sessionId: 'hapi-session',
+        sessionId: 'gotchagent-session',
         rpcHandlerManager: {
             handlers,
             registerHandler: vi.fn((method: string, handler: (payload?: unknown) => Promise<unknown>) => {
@@ -362,9 +362,9 @@ function agentState(client: ReturnType<typeof makeClient>): { requests?: Record<
         .reduce((state, [update]) => (update as (s: object) => object)(state), {} as object);
 }
 
-function metadataOf(client: ReturnType<typeof makeClient>): { hapiMcpUrl?: string } {
+function metadataOf(client: ReturnType<typeof makeClient>): { gotchagentMcpUrl?: string } {
     return client.updateMetadata.mock.calls
-        .reduce((metadata, [update]) => (update as (m: object) => object)(metadata), {} as object) as { hapiMcpUrl?: string };
+        .reduce((metadata, [update]) => (update as (m: object) => object)(metadata), {} as object) as { gotchagentMcpUrl?: string };
 }
 
 function sessionEvents(client: ReturnType<typeof makeClient>): unknown[] {
@@ -414,12 +414,12 @@ describe('AgyAcpRemoteLauncher', () => {
         async (storedUrl, expectedUrl) => {
             const { session, queue, client } = makeSession();
             const backend = new FakeAgyBackend();
-            client.updateMetadata((metadata: object) => ({ ...metadata, hapiMcpUrl: storedUrl }));
+            client.updateMetadata((metadata: object) => ({ ...metadata, gotchagentMcpUrl: storedUrl }));
             backend.initialize = async () => { throw new Error('startup failed'); };
             await expect(launch(session, [backend]).run).rejects.toThrow('startup failed');
             const metadata = client.updateMetadata.mock.calls
-                .reduce((current, [update]) => (update as (m: object) => object)(current), {}) as { hapiMcpUrl?: string };
-            expect(metadata.hapiMcpUrl).toBe(expectedUrl);
+                .reduce((current, [update]) => (update as (m: object) => object)(current), {}) as { gotchagentMcpUrl?: string };
+            expect(metadata.gotchagentMcpUrl).toBe(expectedUrl);
             expect(mcpBridgeHarness.stop).toHaveBeenCalledOnce();
             queue.close();
         }
@@ -1781,14 +1781,14 @@ describe('AgyAcpRemoteLauncher delivery and recovery', () => {
         await run;
     });
 
-    it('does not drop a steer agy answered while HAPI still drains its output', async () => {
+    it('does not drop a steer agy answered while GotchAgent still drains its output', async () => {
         const backend = new FakeAgyBackend();
         const { queue, client, run, release, created } = await heldTurn(backend);
         queue.push('also lint', REVIEW, 'steer-1');
         expect(await steerRpc(client)({ localId: 'steer-1' })).toEqual({ steered: true });
         backend.onCancel = () => {
             release();
-            // agy answers the steer at once; its late output keeps HAPI busy
+            // agy answers the steer at once; its late output keeps GotchAgent busy
             // past the steer grace period.
             backend.steerCompletions[0]!.answer();
         };
@@ -1889,13 +1889,13 @@ describe('AgyAcpRemoteLauncher delivery and recovery', () => {
         const stopsBefore = mcpBridgeHarness.stop.mock.calls.length;
         await vi.waitFor(() => expect(backend.calls).toEqual(['initialize']));
         // What startHappyServer published once the bridge was listening.
-        client.updateMetadata((metadata: object) => ({ ...metadata, hapiMcpUrl: 'http://127.0.0.1:0/mcp' }));
-        expect(metadataOf(client).hapiMcpUrl).toBe('http://127.0.0.1:0/mcp');
+        client.updateMetadata((metadata: object) => ({ ...metadata, gotchagentMcpUrl: 'http://127.0.0.1:0/mcp' }));
+        expect(metadataOf(client).gotchagentMcpUrl).toBe('http://127.0.0.1:0/mcp');
 
         await session.kill();
         // The runner archives the session and closes the client as soon as kill
         // returns, so the launcher's own cleanup is too late to unpublish here.
-        expect(metadataOf(client).hapiMcpUrl).toBeUndefined();
+        expect(metadataOf(client).gotchagentMcpUrl).toBeUndefined();
 
         failStart(new Error('ACP transport closed'));
         queue.close();
@@ -2132,7 +2132,7 @@ describe('AgyAcpRemoteLauncher delivery and recovery', () => {
         await run;
     });
 
-    it('keeps the HAPI turn open for a steer sent while the answer drains', async () => {
+    it('keeps the GotchAgent turn open for a steer sent while the answer drains', async () => {
         const { session, queue, client } = makeSession();
         const backend = new FakeAgyBackend();
         backend.postResponseDrainMs = 200;
@@ -2236,7 +2236,7 @@ describe('AgyAcpRemoteLauncher permissions', () => {
     it.each([
         ['request-review' as const, []],
         ['always-proceed' as const, [{ outcome: 'selected', optionId: 'allow' }]]
-    ])('in %s, a command mentioning a HAPI tool hint gets %j', async (permissionMode, expected) => {
+    ])('in %s, a command mentioning a GotchAgent tool hint gets %j', async (permissionMode, expected) => {
         const { session, queue } = makeSession();
         const backend = new FakeAgyBackend();
         backend.promptScripts.push(async () => {
@@ -2425,7 +2425,7 @@ describe('AgyAcpRemoteLauncher tool cards', () => {
 });
 
 describe('agy ACP helpers', () => {
-    it('maps HAPI permission modes to agy ACP modes', () => {
+    it('maps GotchAgent permission modes to agy ACP modes', () => {
         expect(agyAcpModeForPermission('request-review')).toBe('default');
         expect(agyAcpModeForPermission('always-proceed')).toBe('default');
         expect(agyAcpModeForPermission('acceptEdits')).toBe('accept-edits');
@@ -2759,7 +2759,7 @@ describe('AgyAcpRemoteLauncher steer state matrix', () => {
         } else {
             backend.promptScripts.push(async () => {
                 await new Promise<void>((resolve) => { backend.onDisconnect = resolve; });
-                // HAPI still drains late output before the request fails.
+                // GotchAgent still drains late output before the request fails.
                 await new Promise((resolve) => setTimeout(resolve, 150));
                 const error = new Error('ACP transport closed');
                 Object.defineProperty(error, ACP_INDETERMINATE_SYMBOL, { value: true });
@@ -3067,7 +3067,7 @@ describe('AgyAcpRemoteLauncher questions (agy ask_question)', () => {
     });
 
     it('renders the local swarm board for /swarm board without sending a prompt turn to agy acp', async () => {
-        const brainDir = mkdtempSync(join(tmpdir(), 'hapi-agy-swarm-board-'));
+        const brainDir = mkdtempSync(join(tmpdir(), 'gotchagent-agy-swarm-board-'));
         try {
             const swarmDir = join(brainDir, 'agy-conv-new', '.system_generated', 'swarm');
             mkdirSync(swarmDir, { recursive: true });
@@ -3137,13 +3137,13 @@ describe('AgyAcpRemoteLauncher questions (agy ask_question)', () => {
     });
 });
 
-describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-approval, and inline images', () => {
+describe('AgyAcpRemoteLauncher GotchAgent MCP bridge, systemPrompt.append, safe auto-approval, and inline images', () => {
     beforeEach(() => {
         mcpBridgeHarness.calls.length = 0;
         mcpBridgeHarness.stop.mockClear();
     });
 
-    it('wires buildHapiMcpBridge with agy skillLookup, passes mcpServers across new/resume/relaunch, protects manual titles, and stops bridge on cleanup', async () => {
+    it('wires buildGotchAgentMcpBridge with agy skillLookup, passes mcpServers across new/resume/relaunch, protects manual titles, and stops bridge on cleanup', async () => {
         const { session, queue, client } = makeSession();
         const backend1 = new FakeAgyBackend();
         backend1.supportsSystemPromptAppend = true;
@@ -3165,8 +3165,8 @@ describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-a
         });
 
         const expectedMcpServers = [{
-            name: 'hapi',
-            command: 'hapi',
+            name: 'gotchagent',
+            command: 'gotchagent',
             args: ['mcp', '--url', 'http://127.0.0.1:0/mcp'],
             env: []
         }];
@@ -3174,7 +3174,7 @@ describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-a
         const firstMeta = backend1.newSessionConfigs[0]?.meta as { antigravity?: { systemPrompt?: { append?: string } } };
         expect(firstMeta?.antigravity?.systemPrompt?.append).toContain('change_title');
         expect(firstMeta?.antigravity?.systemPrompt?.append).toContain('skill_lookup');
-        expect(firstMeta?.antigravity?.systemPrompt?.append).toContain('Session jobs (`hapi job run`)');
+        expect(firstMeta?.antigravity?.systemPrompt?.append).toContain('Session jobs (`gotchagent job run`)');
         expect(firstMeta?.antigravity?.systemPrompt?.append).not.toContain('"spawn_peer"');
         expect(firstMeta?.antigravity?.systemPrompt?.append).not.toContain('"ping_peer"');
         expect(firstMeta?.antigravity?.systemPrompt?.append).not.toContain('"inspect_peer"');
@@ -3182,7 +3182,7 @@ describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-a
 
         // Calling onChangeTitle locks manual title so native ACP updates cannot overwrite it.
         const bridgeOpts = mcpBridgeHarness.calls[0]?.options as { onChangeTitle?: (title: string) => void };
-        bridgeOpts.onChangeTitle?.('Custom HAPI title');
+        bridgeOpts.onChangeTitle?.('Custom GotchAgent title');
         backend1.sessionInfoUpdateListener?.({ title: 'Native overwritten title' });
         expect(client.sendClaudeSessionMessage).not.toHaveBeenCalledWith(expect.objectContaining({
             type: 'summary',
@@ -3222,7 +3222,7 @@ describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-a
         queue.close();
     });
 
-    it('auto-approves only verified safe HAPI MCP tools in request-review while gating sensitive peer/mutation/shell tools', async () => {
+    it('auto-approves only verified safe GotchAgent MCP tools in request-review while gating sensitive peer/mutation/shell tools', async () => {
         const mkMcpReq = (id: string, serverName: string, toolName: string): PermissionRequest => ({
             id,
             sessionId: 'agy-conv-new',
@@ -3236,23 +3236,23 @@ describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-a
             ]
         });
 
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('1', 'hapi', 'change_title'), 'request-review')).toBe('approved');
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('2', 'hapi', 'skill_lookup'), 'request-review')).toBe('approved');
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('3', 'hapi', 'list_peers'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('4', 'hapi', 'session_job'), 'request-review')).toBe('approved');
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('5', 'hapi', 'ping_peer'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('6', 'hapi', 'inspect_peer'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('7', 'hapi', 'spawn_peer'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('8', 'hapi', 'link_pr'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('9', 'hapi', 'display_image'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval(mkMcpReq('10', 'other', 'change_title'), 'request-review')).toBeNull();
-        expect(resolveAgyHapiMcpAutoApproval({
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('1', 'gotchagent', 'change_title'), 'request-review')).toBe('approved');
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('2', 'gotchagent', 'skill_lookup'), 'request-review')).toBe('approved');
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('3', 'gotchagent', 'list_peers'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('4', 'gotchagent', 'session_job'), 'request-review')).toBe('approved');
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('5', 'gotchagent', 'ping_peer'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('6', 'gotchagent', 'inspect_peer'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('7', 'gotchagent', 'spawn_peer'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('8', 'gotchagent', 'link_pr'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('9', 'gotchagent', 'display_image'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval(mkMcpReq('10', 'other', 'change_title'), 'request-review')).toBeNull();
+        expect(resolveAgyGotchAgentMcpAutoApproval({
             id: 'cmd',
             sessionId: 'agy-conv-new',
             toolCallId: 'call_cmd',
-            title: 'mcp__hapi__skill_lookup change_title session_job',
+            title: 'mcp__gotchagent__skill_lookup change_title session_job',
             kind: 'execute',
-            rawInput: { CommandLine: 'echo mcp__hapi__skill_lookup' },
+            rawInput: { CommandLine: 'echo mcp__gotchagent__skill_lookup' },
             options: [{ optionId: 'allow', name: 'Allow', kind: 'allow_once' }]
         }, 'request-review')).toBeNull();
 
@@ -3266,18 +3266,18 @@ describe('AgyAcpRemoteLauncher HAPI MCP bridge, systemPrompt.append, safe auto-a
                 status: 'pending',
                 input: {},
                 nativeName: 'call_mcp_tool',
-                nativeArgs: { ServerName: 'hapi', ToolName: 'change_title', Arguments: { title: 'Test' } }
+                nativeArgs: { ServerName: 'gotchagent', ToolName: 'change_title', Arguments: { title: 'Test' } }
             });
-            backend.permissionHandler!(mkMcpReq('p-safe', 'hapi', 'change_title'));
-            backend.permissionHandler!(mkMcpReq('p-peer', 'hapi', 'spawn_peer'));
+            backend.permissionHandler!(mkMcpReq('p-safe', 'gotchagent', 'change_title'));
+            backend.permissionHandler!(mkMcpReq('p-peer', 'gotchagent', 'spawn_peer'));
             backend.permissionHandler!(mkMcpReq('p-foreign', 'other', 'change_title'));
             backend.permissionHandler!({
                 id: 'p-cmd',
                 sessionId: 'agy-conv-new',
                 toolCallId: 'call_cmd',
-                title: 'mcp__hapi__skill_lookup',
+                title: 'mcp__gotchagent__skill_lookup',
                 kind: 'execute',
-                rawInput: { CommandLine: 'echo mcp__hapi__skill_lookup' },
+                rawInput: { CommandLine: 'echo mcp__gotchagent__skill_lookup' },
                 options: [
                     { optionId: 'allow', name: 'Allow', kind: 'allow_once' },
                     { optionId: 'deny', name: 'Deny', kind: 'reject_once' }

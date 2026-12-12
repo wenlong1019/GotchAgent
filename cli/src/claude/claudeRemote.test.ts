@@ -460,7 +460,7 @@ describe('claudeRemote async message handling', () => {
             await new Promise((resolve) => setTimeout(resolve, 0));
             expect(received.map((m) => m.type)).toEqual(['assistant', 'result']);
             // A normal round result carries no compaction marker.
-            expect(received[1]).not.toHaveProperty('hapi_compact_turn');
+            expect(received[1]).not.toHaveProperty('gotchagent_compact_turn');
             expect(unhandled).toEqual([]);
         } finally {
             queryMock.mockReset();
@@ -770,15 +770,15 @@ describe('claudeRemote in-process /clear', () => {
             const forwardedResults = forwarded.filter((message) => message.type === 'result');
             const expectedResults = [firstResult, result];
             if (timesOut && outcome !== 'silent-timeout') expectedResults.push(unmatchedResult);
-            if (compactResult) expectedResults.push({ ...compactResult, hapi_compact_turn: true });
+            if (compactResult) expectedResults.push({ ...compactResult, gotchagent_compact_turn: true });
             if (nativeSlashResult) {
                 expectedResults.push(outcome === 'native-slash-stale-result'
-                    ? { ...nativeSlashResult, hapi_skip_usage: true } : nativeSlashResult);
+                    ? { ...nativeSlashResult, gotchagent_skip_usage: true } : nativeSlashResult);
             }
             // A held command result counts for usage on arrival and is forwarded on its echo marked as held.
             if (nativeCommandResult) {
                 expect(dropped).toContainEqual(nativeCommandResult);
-                expectedResults.push({ ...nativeCommandResult, hapi_held_result: true });
+                expectedResults.push({ ...nativeCommandResult, gotchagent_held_result: true });
             }
             if (followUpResult) expectedResults.push(...(legacyFollowUp ? [] : foreignResults), followUpResult);
             if (laterFollowUpResult) expectedResults.push(laterFollowUpResult);
@@ -1030,8 +1030,8 @@ describe('claudeRemote /compact result reporting', () => {
 
         expect(lastCompactSummary).toEqual({ summary: '', tokensBefore: 100, tokensAfter: 10 });
         const [autonomousResult, compactResult] = lastForwarded.filter((message) => message.type === 'result');
-        expect(autonomousResult).not.toHaveProperty('hapi_compact_turn');
-        expect(compactResult).toHaveProperty('hapi_compact_turn', true);
+        expect(autonomousResult).not.toHaveProperty('gotchagent_compact_turn');
+        expect(compactResult).toHaveProperty('gotchagent_compact_turn', true);
     });
 
     it.each([
@@ -1272,7 +1272,7 @@ describe('claudeRemote /compact result reporting', () => {
         const forwardedResult = lastForwarded.find((message) => message.type === 'result');
         expect(forwardedResult).toBeTruthy();
         // The compaction call is not an assistant round: no tok/s from it.
-        expect(forwardedResult).toHaveProperty('hapi_compact_turn', true);
+        expect(forwardedResult).toHaveProperty('gotchagent_compact_turn', true);
     }, 15_000);
 
     it('ignores an autonomous result until the compact stream signal arrives', async () => {
@@ -1302,9 +1302,9 @@ describe('claudeRemote /compact result reporting', () => {
         // The autonomous round that completed before the compaction signal is
         // a real assistant round: its result must stay unmarked so the
         // converter keeps its tok/s fields.
-        expect(forwardedResults[0]).not.toHaveProperty('hapi_compact_turn');
+        expect(forwardedResults[0]).not.toHaveProperty('gotchagent_compact_turn');
         // Only the actual compact turn result is marked.
-        expect(forwardedResults[1]).toHaveProperty('hapi_compact_turn', true);
+        expect(forwardedResults[1]).toHaveProperty('gotchagent_compact_turn', true);
     }, 15_000);
 
     it('does not relay the compact_boundary system message during a manual /compact', async () => {
@@ -1725,7 +1725,7 @@ describe('claudeRemote compact summary promotion', () => {
                 onSessionFound: () => {},
                 getClearHookSessionId: () => clearHookId
             });
-            expect(results.map((m) => m.hapi_skip_usage === true)).toEqual([true, false]);
+            expect(results.map((m) => m.gotchagent_skip_usage === true)).toEqual([true, false]);
         } finally {
             queryMock.mockReset();
             querySpy.mockRestore();

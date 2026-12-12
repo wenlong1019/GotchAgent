@@ -357,7 +357,7 @@ if (cachedReentry) {
     if (!cachedOldest || !cachedNewest) throw new Error('Expected cached fixture messages')
     const oldestPosition = positionOf(cachedOldest)
     const newestPosition = positionOf(cachedNewest)
-    sessionStorage.setItem(`hapi:message-window:v2:${SESSION_ID}`, JSON.stringify({
+    sessionStorage.setItem(`gotchagent:message-window:v2:${SESSION_ID}`, JSON.stringify({
         messages: cachedMessages,
         hasMore: true,
         oldestPositionAt: oldestPosition.at,
@@ -593,7 +593,7 @@ function FixtureThreadSession(props: { activeSessionId: string }) {
                 onLoadNewer={codeWrap === 'search-forward' ? async () => {
                     // The initial search jump lands at the boundary. Only
                     // simulate a forward page after the later unwrap reaches it.
-                    if (localStorage.getItem('hapi-code-wrap') === '1') return false
+                    if (localStorage.getItem('gotchagent-code-wrap') === '1') return false
                     window.__probe.appendChatMessage('Newer fixture message from the forward page')
                     return true
                 } : undefined}

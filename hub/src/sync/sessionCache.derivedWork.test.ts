@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { toSessionSummary } from '@hapi/protocol'
-import type { SyncEvent, SessionPatch } from '@hapi/protocol/types'
+import { toSessionSummary } from '@gotchagent/protocol'
+import type { SyncEvent, SessionPatch } from '@gotchagent/protocol/types'
 import { Store } from '../store'
 import type { EventPublisher } from './eventPublisher'
 import { SessionCache } from './sessionCache'

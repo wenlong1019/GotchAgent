@@ -1,74 +1,41 @@
-name: Release
-
+name: Release GotchAgent
 on:
     push:
-        tags:
-            - 'v*'
-
+        tags: ['gotchagent-v*']
 permissions:
-    contents: write
-    # npm Trusted Publishing (OIDC); no npm token is stored in the repo.
+    contents: read
     id-token: write
-
-concurrency:
-    group: release-${{ github.ref }}
-
+concurrency: gotchagent-release
 jobs:
-    release:
+    publish:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
             - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: 1.4.4
             - uses: actions/setup-node@v4
               with:
                   node-version: 24
-            # Trusted Publishing needs npm >= 11.5.1.
+                  registry-url: https://registry.npmjs.org
+            - name: Check release version
+              run: |
+                  VERSION="$(node -p "require('./packaging/package.json').version")"
+                  [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_NAME" == "gotchagent-v$VERSION" ]]
             - run: npm install -g npm@11
-            - name: Check tag matches CLI version
+            - run: bun install --frozen-lockfile --ignore-scripts
+            - run: bun typecheck
+            - run: bun run build:gotchagent --all
+            - name: Verify the npm tarball
+              working-directory: dist/npm
               run: |
-                  VERSION="$(node -p "require('./cli/package.json').version")"
-                  if [[ "v$VERSION" != "$GITHUB_REF_NAME" ]]; then
-                      echo "::error::Tag $GITHUB_REF_NAME does not match cli/package.json version $VERSION"
-                      exit 1
-                  fi
-            - run: bun install --frozen-lockfile
-            - run: bun run build:single-exe:all
-            - name: Publish to npm
-              env:
-                  NPM_PUBLISH_WAIT_TIMEOUT_SECONDS: ${{ vars.NPM_PUBLISH_WAIT_TIMEOUT_SECONDS }}
-              run: bun run --cwd cli publish-npm
-            - name: Package release artifacts
+                  archive=$(npm pack --silent --ignore-scripts)
+                  npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts "./$archive"
+                  "$RUNNER_TEMP/test/node_modules/.bin/gotchagent" version
+                  npm publish "./$archive" --dry-run --access public --ignore-scripts
+            - name: Publish via npm trusted publishing
+              if: vars.NPM_TRUSTED_PUBLISHING == 'true'
+              working-directory: dist/npm
               run: |
-                  cd cli/dist-exe
-                  mkdir -p ../release-artifacts
-
-                  for dir in bun-*/; do
-                      target="${dir%/}"
-                      # bun-darwin-arm64 -> hapi-darwin-arm64
-                      name="hapi-${target#bun-}"
-                      name="${name/windows/win32}"
-
-                      if [[ "$target" == *"windows"* ]]; then
-                          zip -j "../release-artifacts/${name}.zip" "$target"/hapi.exe
-                      else
-                          tar -czvf "../release-artifacts/${name}.tar.gz" -C "$target" hapi
-                      fi
-                  done
-
-                  cd ../release-artifacts
-                  sha256sum * > checksums.txt
-            - name: Create Release
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                  gh release create "${GITHUB_REF#refs/tags/}" \
-                      --title "Release ${GITHUB_REF#refs/tags/}" \
-                      --generate-notes \
-                      cli/release-artifacts/*
-            - name: Update Homebrew formula
-              continue-on-error: true
-              env:
-                  GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-              run: |
-                  VERSION="${GITHUB_REF#refs/tags/v}"
-                  cd cli && bun run update-homebrew-formula --version "$VERSION" --push
+                  version=$(node -p "require('./package.json').version")
+                  npm publish "./gotchagent-$version.tgz" --access public --provenance --ignore-scripts

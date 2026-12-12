@@ -1,9 +1,8 @@
 import { useState, type ChangeEvent } from 'react'
-import { PROTOCOL_VERSION } from '@hapi/protocol'
+import { PROTOCOL_VERSION } from '@gotchagent/protocol'
 import { useTranslation } from '@/lib/use-translation'
 import { downloadBlob } from '@/lib/file-download'
 import { exportSettings, importSettings } from '@/lib/settingsTransfer'
-import { NativeAppStoreLinks } from '@/components/NativeAppPromo'
 import { SettingsPageContent, SettingsRow, SettingsSection } from '@/components/settings/SettingsPrimitives'
 
 const buttonClassName = 'cursor-pointer rounded-lg bg-[var(--app-button)] px-3 py-2 text-sm font-medium text-[var(--app-button-text)]'
@@ -15,7 +14,7 @@ export default function SettingsAboutPage() {
     const handleExport = () => {
         const file = exportSettings()
         const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' })
-        downloadBlob(`hapi-settings-${file.exportedAt.slice(0, 10)}.json`, blob)
+        downloadBlob(`gotchagent-settings-${file.exportedAt.slice(0, 10)}.json`, blob)
     }
 
     const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -36,14 +35,14 @@ export default function SettingsAboutPage() {
         <SettingsPageContent description={t('settings.about.description')}>
             <SettingsSection>
                 <SettingsRow label={t('settings.about.website')} trailing={
-                    <a href="https://hapi.run" target="_blank" rel="noopener noreferrer" className="text-[var(--app-link)] hover:underline">hapi.run</a>
+                    <a href="https://github.com/wenlong1019/GotchAgent" target="_blank" rel="noopener noreferrer" className="text-[var(--app-link)] hover:underline">GitHub</a>
                 } />
                 <SettingsRow label={t('settings.about.appVersion')} trailing={<span className="text-[var(--app-hint)]">{__APP_VERSION__}</span>} />
                 <SettingsRow label={t('settings.about.protocolVersion')} trailing={<span className="text-[var(--app-hint)]">{PROTOCOL_VERSION}</span>} />
             </SettingsSection>
             <SettingsSection>
                 <SettingsRow label={t('settings.about.nativeApp.title')} description={t('settings.about.nativeApp.description')}>
-                    <div className="mt-2"><NativeAppStoreLinks /></div>
+                    <div className="mt-2"><a href="https://github.com/wenlong1019/GotchAgent/releases/latest" target="_blank" rel="noopener noreferrer" className="text-[var(--app-link)] hover:underline">Android APK ↗</a></div>
                 </SettingsRow>
             </SettingsSection>
             <SettingsSection>

@@ -26,6 +26,7 @@ export default defineConfig({
             use: {
                 ...devices['Desktop Chrome'],
                 launchOptions: {
+                    ...(process.env.GOTCHAGENT_CHROMIUM ? { executablePath: process.env.GOTCHAGENT_CHROMIUM } : {}),
                     // The CI runner and most sandboxed dev environments
                     // run as root or under restricted user namespaces;
                     // without --no-sandbox chromium silently exits 0 a

@@ -15,9 +15,9 @@ afterEach(() => {
 
 describe('schema migration v26 to v27', () => {
     it('adds an index used by the session-list future-scheduled lookups', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-migration-v26-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-migration-v26-'))
         tempDirs.push(dir)
-        const dbPath = join(dir, 'hapi.db')
+        const dbPath = join(dir, 'gotchagent.db')
 
         new Store(dbPath).close()
         const legacy = new Database(dbPath)

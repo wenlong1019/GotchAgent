@@ -14,7 +14,7 @@ import {
     normalizeNotifyStatus,
     pickNotifyNote,
     type SessionNotifySignal
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import type { Store, StoredMessage } from '../store'
 import { WorkGraphValidationError } from '../store'
 import type { InsertWorkGraphEventResult } from '../store/workGraph'
@@ -718,7 +718,7 @@ export function deliveredOperatorReplyAt(
  * which `createdAt` it happens to carry there (#1717).
  *
  * A Codex Desktop duplicate-session merge can hold two separate
- * PROJECTIONS of the exact same underlying footer — a live Hapi session's
+ * PROJECTIONS of the exact same underlying footer — a live GotchAgent session's
  * own copy and a Desktop import of the same thread — each stamped with
  * its own session's clock, so the same event can carry two different
  * `createdAt` values depending on which session you read it from. Text
@@ -881,7 +881,7 @@ export function buildOperatorUnblockEvent(input: {
         event_type: 'operator_unblock',
         summary: clampUtf8(input.reason, WORK_GRAPH_MAX_SUMMARY),
         related_session_id: input.sessionId,
-        provenance: 'hapi-web/session-action-menu',
+        provenance: 'gotchagent-web/session-action-menu',
         payload_json: {
             reason: clampJsonUtf8(input.reason, WORK_GRAPH_MAX_STRING),
             acknowledged_at: input.acknowledgedAt,

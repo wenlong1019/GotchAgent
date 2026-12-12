@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionSummary } from '@/types/api'
-import { BLOCKED_NOTIFY_STALE_MS } from '@hapi/protocol'
+import { BLOCKED_NOTIFY_STALE_MS } from '@gotchagent/protocol'
 import {
     classifySessionAttention,
     getSessionBlockedState,
@@ -549,7 +549,7 @@ describe('getSessionBlockedState', () => {
         const acked = makeSummary({
             id: 'a',
             lastNotify: { status: 'blocked', at: now - 1000, note: 'old' },
-            blockedAck: { at: now, reason: 'handled outside HAPI' }
+            blockedAck: { at: now, reason: 'handled outside GotchAgent' }
         })
         expect(getSessionBlockedState(acked, { now })).toBeNull()
 

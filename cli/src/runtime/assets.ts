@@ -132,7 +132,7 @@ function unpackTools(runtimeRoot: string): void {
 }
 
 function runtimeAssetsReady(runtimeRoot: string): boolean {
-    return areToolsUnpacked(join(runtimeRoot, 'tools', 'unpacked')) && isTunwgReady(runtimeRoot);
+    return areToolsUnpacked(join(runtimeRoot, 'tools', 'unpacked')) && (process.env.GOTCHAGENT_BASE_VERSION !== undefined || isTunwgReady(runtimeRoot));
 }
 
 export async function ensureRuntimeAssets(): Promise<void> {

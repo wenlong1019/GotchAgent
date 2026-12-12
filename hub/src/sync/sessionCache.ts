@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { mergeClaudeSessionIdHistory, mergeReadState, notifyBlockerKey, requestBlockerKey } from '@hapi/protocol'
-import { SESSION_LIFECYCLE_IDLE, SESSION_LIFECYCLE_RUNNING } from '@hapi/protocol'
-import { AgentStateSchema, ExternalRefsSchema, MetadataSchema, SessionPatchSchema, TeamStateSchema } from '@hapi/protocol/schemas'
-import type { BackgroundTask, CodexCollaborationMode, CopilotAgentMode, ExternalRef, PermissionMode, Session, SessionPatch } from '@hapi/protocol/types'
+import { mergeClaudeSessionIdHistory, mergeReadState, notifyBlockerKey, requestBlockerKey } from '@gotchagent/protocol'
+import { SESSION_LIFECYCLE_IDLE, SESSION_LIFECYCLE_RUNNING } from '@gotchagent/protocol'
+import { AgentStateSchema, ExternalRefsSchema, MetadataSchema, SessionPatchSchema, TeamStateSchema } from '@gotchagent/protocol/schemas'
+import type { BackgroundTask, CodexCollaborationMode, CopilotAgentMode, ExternalRef, PermissionMode, Session, SessionPatch } from '@gotchagent/protocol/types'
 import type { SessionTurnEndReason, SessionTurnTrigger, Store, StoredMessage, StoredSession } from '../store'
 import type { TransferSessionJobsResult } from '../store/sessionJobs'
 import { clampAliveTime } from './aliveTime'
@@ -204,7 +204,7 @@ export function mergeSessionMetadataForSessionMerge(
 
 /**
  * Codex and Claude keep their native session files on one machine, and
- * local-session import binds a HAPI session to the machine it read the
+ * local-session import binds a GotchAgent session to the machine it read the
  * transcript from. Two sessions recorded on different machines are
  * therefore separate conversations even when the native ids collide
  * (copied or shared agent homes): dedup must not merge one into the other.
@@ -1748,7 +1748,7 @@ export class SessionCache {
 
     emitAttachedJobChanged(
         sessionId: string,
-        attachedJob: import('@hapi/protocol').AttachedJob | null
+        attachedJob: import('@gotchagent/protocol').AttachedJob | null
     ): void {
         const cached = this.sessions.get(sessionId)
         const namespace = cached?.namespace
@@ -2709,11 +2709,11 @@ export class SessionCache {
         void import('../scratchlistAttachments/storage').then(async ({
             deleteScratchlistAttachmentFiles,
             deleteScratchlistSessionAttachmentDir,
-            getHapiHomeDir,
+            getGotchAgentHomeDir,
         }) => {
-            const hapiHome = getHapiHomeDir()
-            await deleteScratchlistAttachmentFiles(hapiHome, scratchlistAttachments)
-            await deleteScratchlistSessionAttachmentDir(hapiHome, session.namespace, sessionId)
+            const gotchagentHome = getGotchAgentHomeDir()
+            await deleteScratchlistAttachmentFiles(gotchagentHome, scratchlistAttachments)
+            await deleteScratchlistSessionAttachmentDir(gotchagentHome, session.namespace, sessionId)
         })
 
         this.publisher.emit({ type: 'session-removed', sessionId, namespace: session.namespace })
@@ -2854,13 +2854,13 @@ export class SessionCache {
         // Redirect metadata is in SQLite now, but resolveAttachedJobSessionId
         // still reads the in-memory SessionCache. Refresh before any await
         // (scratchlist attachment I/O) so a concurrent heartbeat/terminal
-        // PATCH via the pre-merge $HAPI_SESSION_ID follows the pointer instead
+        // PATCH via the pre-merge $GOTCHAGENT_SESSION_ID follows the pointer instead
         // of 404ing on the emptied source row.
         this.refreshSession(oldSessionId)
         this.refreshSession(newSessionId)
         // Source transfer pointer + acceptor list landed in the same SQLite
         // commit as the row move. Merge can still spend time on scratchlist
-        // attachment I/O; retained $HAPI_SESSION_ID follows the pointer.
+        // attachment I/O; retained $GOTCHAGENT_SESSION_ID follows the pointer.
         if (movedJobs.moved > 0 || movedJobs.collided > 0) {
             this.emitAttachedJobChanged(
                 newSessionId,
@@ -2877,15 +2877,15 @@ export class SessionCache {
             // Attachment hub paths embed the old session id. Re-key files +
             // metadata so quota/resolve stay correct on the consolidated id.
             const {
-                getHapiHomeDir,
+                getGotchAgentHomeDir,
                 moveScratchlistAttachmentFilesForSession,
                 deleteScratchlistSessionAttachmentDir,
             } = await import('../scratchlistAttachments/storage')
-            const hapiHome = getHapiHomeDir()
+            const gotchagentHome = getGotchAgentHomeDir()
             for (const entry of this.store.scratchlist.list(newSessionId)) {
                 if (entry.attachments.length === 0) continue
                 const attachments = await moveScratchlistAttachmentFilesForSession(
-                    hapiHome,
+                    gotchagentHome,
                     namespace,
                     oldSessionId,
                     newSessionId,
@@ -2896,19 +2896,19 @@ export class SessionCache {
                 }
             }
             // Collided SQL losers + orphan uploads still under the old dir.
-            await deleteScratchlistSessionAttachmentDir(hapiHome, namespace, oldSessionId)
+            await deleteScratchlistSessionAttachmentDir(gotchagentHome, namespace, oldSessionId)
             // Rows landed on the consolidated session - invalidate so
             // any client on the new id refetches.
             this.emitScratchlistChanged(newSessionId)
         } else if (movedScratchlist.collided > 0) {
             // Every old entry lost the PK race — drop leftover hub blobs.
-            const { getHapiHomeDir, deleteScratchlistSessionAttachmentDir } = await import(
+            const { getGotchAgentHomeDir, deleteScratchlistSessionAttachmentDir } = await import(
                 '../scratchlistAttachments/storage'
             )
-            await deleteScratchlistSessionAttachmentDir(getHapiHomeDir(), namespace, oldSessionId)
+            await deleteScratchlistSessionAttachmentDir(getGotchAgentHomeDir(), namespace, oldSessionId)
         }
         if (!options.deleteOldSession && (movedScratchlist.moved > 0 || movedScratchlist.collided > 0)) {
-            // HAPI Bot PR #896: when every old entry collides (moved=0,
+            // GotchAgent Bot PR #896: when every old entry collides (moved=0,
             // collided>0) the transfer still deletes rows from the
             // still-alive old session. Emit even when moved=0 so web
             // clients viewing the old id drop stale cache entries that
@@ -3175,7 +3175,7 @@ export class SessionCache {
     /**
      * Move job rows and write owner/key redirects in one SQLite commit.
      * A crash or failed metadata write after `sessionJobs.transfer()` used to
-     * leave the supervisor on the old `$HAPI_SESSION_ID` hitting an emptied
+     * leave the supervisor on the old `$GOTCHAGENT_SESSION_ID` hitting an emptied
      * source (404 / frozen meter). In-memory refresh happens after commit.
      */
     private persistAttachedJobRedirects(
@@ -3210,7 +3210,7 @@ export class SessionCache {
 
     /**
      * Target session remembers it absorbed jobs from `fromSessionId` so job
-     * REST routes can follow `$HAPI_SESSION_ID` after the source row is deleted.
+     * REST routes can follow `$GOTCHAGENT_SESSION_ID` after the source row is deleted.
      */
     private recordJobsAcceptedFromSession(
         toSessionId: string,
@@ -3227,7 +3227,7 @@ export class SessionCache {
                 ? meta.jobsAcceptedFromSessionIds.filter((id): id is string => typeof id === 'string')
                 : []
             // Preserve A→B→C ancestry: when B already accepted jobs from A and
-            // now merges into C, clients still holding A's HAPI_SESSION_ID must
+            // now merges into C, clients still holding A's GOTCHAGENT_SESSION_ID must
             // resolve through C after B is deleted.
             const fromMeta = this.store.sessions
                 .getSessionByNamespace(fromSessionId, namespace)
@@ -3393,7 +3393,7 @@ export class SessionCache {
 
     /**
      * Follow job-owner redirects after session merge/dedup / OpenCode /clear so
-     * agents that still hold the pre-merge `$HAPI_SESSION_ID` can heartbeat.
+     * agents that still hold the pre-merge `$GOTCHAGENT_SESSION_ID` can heartbeat.
      * Cycle detection (not a hop cap): each /clear retains the archived source,
      * so a long-lived supervisor can accumulate more than five replacements.
      */
@@ -3486,7 +3486,7 @@ export class SessionCache {
      * id. When merge recorded no key redirect (source had no row yet) but the
      * owner already has a different running generation at that key, allocate a
      * remap + persist jobKeyRedirects so the late registration cannot overwrite
-     * the target's live meter (HAPI Bot Major on #1424).
+     * the target's live meter (GotchAgent Bot Major on #1424).
      */
     resolveAttachedJobKeyForUpsert(
         requestedSessionId: string,

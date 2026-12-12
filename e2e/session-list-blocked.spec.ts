@@ -145,7 +145,7 @@ test.describe('#1717 manual unblock', () => {
         await expect(dialog).toBeVisible()
 
         // A preset fills a real, comparable rationale in one tap.
-        await dialog.getByText('Handled outside HAPI', { exact: true }).click()
+        await dialog.getByText('Handled outside GotchAgent', { exact: true }).click()
         await page.screenshot({ path: 'test-results/blocked-7-unblock-reason.png' })
     })
 

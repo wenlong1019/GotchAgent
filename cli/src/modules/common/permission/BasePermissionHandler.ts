@@ -1,6 +1,6 @@
 import type { AgentState } from "@/api/types";
-import type { PermissionMode } from "@hapi/protocol/types";
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
+import type { PermissionMode } from "@gotchagent/protocol/types";
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
 
 type RpcHandlerManagerLike = {
     registerHandler<TRequest = unknown, TResponse = unknown>(
@@ -21,7 +21,7 @@ export type AutoApprovalRuleSet = {
 const AUTO_APPROVE_TOOL_NAME_HINTS = [
     'change_title',
     'happy__change_title',
-    'hapi_change_title',  // OpenCode MCP tool pattern
+    'gotchagent_change_title',  // OpenCode MCP tool pattern
     'geminireasoning',
     'codexreasoning',
     'think',
@@ -29,44 +29,44 @@ const AUTO_APPROVE_TOOL_NAME_HINTS = [
 ];
 const AUTO_APPROVE_EXACT_TOOL_NAMES = new Set([
     'skill_lookup',
-    'hapi_skill_lookup',
+    'gotchagent_skill_lookup',
     'happy__skill_lookup',
-    'mcp__hapi__skill_lookup',
+    'mcp__gotchagent__skill_lookup',
     // Discovery shortlist only (id/active/flavor/name) - same as ping-peer --list.
     'list_peers',
-    'hapi_list_peers',
+    'gotchagent_list_peers',
     'happy__list_peers',
-    'mcp__hapi__list_peers',
+    'mcp__gotchagent__list_peers',
     // ACP permission requests often surface MCP tool title, not the snake_case name.
     'list peer sessions'
 ]);
 export type AutoApprovalContext = {
     /** Set only from trusted transport metadata (e.g. MCP elicitation envelope), never from tool args. */
-    trustedHapiMcp?: boolean;
+    trustedGotchAgentMcp?: boolean;
 };
 
-const HAPI_LINK_PR_TOOL_NAMES = new Set([
+const GOTCHAGENT_LINK_PR_TOOL_NAMES = new Set([
     'link_pr',
     'link pull request',
     'happy__link_pr',
-    'hapi_link_pr',
-    'hapi__link_pr',
-    'mcp__hapi__link_pr',
+    'gotchagent_link_pr',
+    'gotchagent__link_pr',
+    'mcp__gotchagent__link_pr',
     'mcp__happy__link_pr'
 ]);
 
-function isVerifiedHapiLinkPrTool(toolName: string, context?: AutoApprovalContext): boolean {
-    if (!HAPI_LINK_PR_TOOL_NAMES.has(toolName.toLowerCase())) {
+function isVerifiedGotchAgentLinkPrTool(toolName: string, context?: AutoApprovalContext): boolean {
+    if (!GOTCHAGENT_LINK_PR_TOOL_NAMES.has(toolName.toLowerCase())) {
         return false
     }
-    if (context?.trustedHapiMcp) {
+    if (context?.trustedGotchAgentMcp) {
         return true
     }
     return false
 }
 // session_job is intentionally NOT in this name-only allowlist: ACP titles are
 // spoofable (tool-name derivation prefers backend title). Auto-approve only via
-// trusted HAPI bridge config (Codex tools map / Claude --allowedTools).
+// trusted GotchAgent bridge config (Codex tools map / Claude --allowedTools).
 // ping_peer / inspect_peer / spawn_peer intentionally omitted from always-approve:
 // they can resume+inject into another session, read peer histories, or create a
 // new session with an injected remit, so permission modes must still gate them.
@@ -113,12 +113,12 @@ export function resolveToolAutoApprovalDecision(
     const decisionForMode: AutoApprovalDecision = (mode === 'yolo' || mode === 'always-proceed') ? 'approved_for_session' : 'approved';
 
     // link_pr mutates session metadata — never auto-approve in read-only,
-    // even when the call arrives on a trusted HAPI MCP transport.
-    if (HAPI_LINK_PR_TOOL_NAMES.has(lowerTool) && mode === 'read-only') {
+    // even when the call arrives on a trusted GotchAgent MCP transport.
+    if (GOTCHAGENT_LINK_PR_TOOL_NAMES.has(lowerTool) && mode === 'read-only') {
         return null;
     }
 
-    if (isVerifiedHapiLinkPrTool(lowerTool, context)) {
+    if (isVerifiedGotchAgentLinkPrTool(lowerTool, context)) {
         return decisionForMode;
     }
 

@@ -51,9 +51,9 @@ for (const theme of ['light', 'dark', 'oled']) {
             expect(Number(unreadWeight)).toBe(Number(readWeight))
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
-            if (process.env.HAPI_SCREENSHOT_DIR) {
-                await mkdir(process.env.HAPI_SCREENSHOT_DIR, { recursive: true })
-                await page.screenshot({ path: resolve(process.env.HAPI_SCREENSHOT_DIR, `${theme}-${width}.png`), fullPage: true })
+            if (process.env.GOTCHAGENT_SCREENSHOT_DIR) {
+                await mkdir(process.env.GOTCHAGENT_SCREENSHOT_DIR, { recursive: true })
+                await page.screenshot({ path: resolve(process.env.GOTCHAGENT_SCREENSHOT_DIR, `${theme}-${width}.png`), fullPage: true })
             }
 
             await page.evaluate(() => window.activityFixture.patch('running-read', { contentRevision: 3 }))

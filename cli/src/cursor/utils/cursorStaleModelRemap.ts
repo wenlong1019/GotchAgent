@@ -1,11 +1,11 @@
-import type { CursorModelsResponse } from '@hapi/protocol/apiTypes';
+import type { CursorModelsResponse } from '@gotchagent/protocol/apiTypes';
 import {
     CURSOR_AUTO_MODEL_ID,
     cursorSpawnModelId,
     isCursorAutoModelId,
     parseCursorAvailableModelsFromRejection,
     remapStaleCursorModelId
-} from '@hapi/protocol';
+} from '@gotchagent/protocol';
 import { readSharedCursorModelsCache } from '@/modules/common/cursorModelsSharedCache';
 
 export function catalogEntriesFromCursorModelsResponse(

@@ -1,4 +1,4 @@
-import { compareSessionSummaries } from '@hapi/protocol'
+import { compareSessionSummaries } from '@gotchagent/protocol'
 import {
     ATTACHED_JOB_STALE_MS,
     AcknowledgeModelErrorRequestSchema,
@@ -45,9 +45,9 @@ import {
     toSessionSummary,
     UPLOAD_CHUNK_MAX_BYTES,
     UploadFileRequestSchema
-} from '@hapi/protocol'
-import { RPC_TARGET_MISSING_ERROR_CODE } from '@hapi/protocol/rpcMethods'
-import type { SlashCommand } from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol'
+import { RPC_TARGET_MISSING_ERROR_CODE } from '@gotchagent/protocol/rpcMethods'
+import type { SlashCommand } from '@gotchagent/protocol/apiTypes'
 import { Hono, type Context } from 'hono'
 import { getConfiguration } from '../../configuration'
 import { bodyLimit } from 'hono/body-limit'
@@ -808,7 +808,7 @@ export function createSessionsRoutes(
             return c.json({ success: false, error: 'Invalid body' }, 400)
         }
 
-        const maxUploadBytes = resolveMaxUploadBytes(process.env.HAPI_MAX_UPLOAD_BYTES)
+        const maxUploadBytes = resolveMaxUploadBytes(process.env.GOTCHAGENT_MAX_UPLOAD_BYTES)
         if (parsed.data.size > maxUploadBytes) {
             return c.json({
                 success: false,
@@ -1987,7 +1987,7 @@ export function createSessionsRoutes(
             return c.json({ error: 'Invalid body', issues: parsed.error.issues }, 400)
         }
 
-        // Idempotent-retry short-circuit (HAPI Bot, PR #896 review):
+        // Idempotent-retry short-circuit (GotchAgent Bot, PR #896 review):
         // when the caller supplies an explicit entryId AND that id
         // already exists, return the canonical row with 200 BEFORE the
         // cap check fires. Otherwise a session sitting at the
@@ -2142,8 +2142,8 @@ export function createSessionsRoutes(
             )
             const orphaned = removedAttachments.filter((att) => !remainingIds.has(att.id))
             if (orphaned.length > 0) {
-                void import('../../scratchlistAttachments/storage').then(({ deleteScratchlistAttachmentFiles, getHapiHomeDir }) =>
-                    deleteScratchlistAttachmentFiles(getHapiHomeDir(), orphaned)
+                void import('../../scratchlistAttachments/storage').then(({ deleteScratchlistAttachmentFiles, getGotchAgentHomeDir }) =>
+                    deleteScratchlistAttachmentFiles(getGotchAgentHomeDir(), orphaned)
                 )
             }
         }

@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
-import type { PermissionMode } from '@hapi/protocol/types'
-import { isPermissionModeAllowedForFlavor } from '@hapi/protocol/modes'
-import { MAX_LOCAL_SESSION_IMPORTS, type LocalTranscript } from '@hapi/protocol/localTranscript'
-import type { CodexCollaborationMode } from '@hapi/protocol/types'
+import type { PermissionMode } from '@gotchagent/protocol/types'
+import { isPermissionModeAllowedForFlavor } from '@gotchagent/protocol/modes'
+import { MAX_LOCAL_SESSION_IMPORTS, type LocalTranscript } from '@gotchagent/protocol/localTranscript'
+import type { CodexCollaborationMode } from '@gotchagent/protocol/types'
 import type { Machine, SyncEngine } from '../../../sync/syncEngine'
 import type { Store, StoredSession } from '../../../store'
 import type { WebAppEnv } from '../../middleware/auth'
@@ -59,7 +59,7 @@ function toListItem(options: {
         Object.assign(item, extra)
     }
     if (source.match.strategy === 'anchored' && imported) {
-        item.hapiSessionId = imported.id
+        item.gotchagentSessionId = imported.id
     }
     if (source.importStateKey && imported) {
         const state = asRecord(asRecord(imported.metadata)?.[source.importStateKey])?.state

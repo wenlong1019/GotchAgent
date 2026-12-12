@@ -3,11 +3,11 @@
   Japanese (ja) translation.
   Terminology follows the web app's corpus (web/src/lib/locales): セッション /
   マシン / 権限モード / Worktree / スクラッチリスト / 音声入力 / 使用量 /
-  エージェント. Product and technical terms (HAPI, Claude, Codex, git, MCP, CLI)
+  エージェント. Product and technical terms (GotchAgent, Claude, Codex, git, MCP, CLI)
   stay untranslated. Japanese has no plural forms, so plurals only use "other".
 -->
 <resources>
-    <string name="app_name">HAPI</string>
+    <string name="app_name">GotchAgent</string>
 
     <!-- Markdown / code / diff rendering (B-M2d1) -->
     <string name="code_copy">コピー</string>
@@ -22,8 +22,8 @@
 
     <!-- Pairing (B-M1d) -->
     <string name="pairing_title">Hub とペアリング</string>
-    <string name="pairing_intro">HAPI はセルフホスト型です。コーディングエージェントは、ご自身で運用する HAPI Hub の背後にある自分のマシン上で動作します。このアプリをその Hub とペアリングすると、スマートフォンからエージェントを確認・操作できます。</string>
-    <string name="pairing_hint">Hub の起動時（--relay 指定時）に表示される「Companion app」の QR コードをスキャンするか、Hub の URL とアクセストークンを手動で入力してください。</string>
+    <string name="pairing_intro">GotchAgent はセルフホスト型です。コーディングエージェントは、ご自身で運用する GotchAgent Hub の背後にある自分のマシン上で動作します。このアプリをその Hub とペアリングすると、スマートフォンからエージェントを確認・操作できます。</string>
+    <string name="pairing_hint">Web 設定にあるペアリング用の QR コードを読み取るか、HTTPS アドレスとトークンを入力してください。</string>
     <string name="pairing_scan_qr">QR コードをスキャン</string>
     <string name="pairing_manual_entry">手動で入力</string>
     <string name="pairing_notice_dismiss">閉じる</string>
@@ -40,7 +40,7 @@
 
     <!-- Manual entry -->
     <string name="pairing_manual_title">手動ペアリング</string>
-    <string name="pairing_manual_hint">どちらの値も、Hub 起動時のターミナル、または Web アプリの「設定 → Companion pairing」で確認できます。</string>
+    <string name="pairing_manual_hint">Hub の HTTPS アドレスと gotchagent token で表示されるトークンを入力します。</string>
     <string name="pairing_hub_url_label">Hub の URL</string>
     <string name="pairing_hub_url_placeholder">https://hub.example.com</string>
     <string name="pairing_token_label">アクセストークン</string>
@@ -50,7 +50,7 @@
     <!-- QR scan -->
     <string name="pairing_scan_title">ペアリング QR をスキャン</string>
     <string name="pairing_scan_prompt">カメラをペアリング用 QR コードに向けてください</string>
-    <string name="pairing_scan_not_pairing_qr">この QR コードは有効な HTTPS の HAPI ペアリングコードではありません。Hub が表示する 2 つの QR コード（Companion app または Web app）のいずれかをスキャンしてください。</string>
+    <string name="pairing_scan_not_pairing_qr">この QR コードは有効な HTTPS の GotchAgent ペアリングコードではありません。Hub が表示する 2 つの QR コード（Companion app または Web app）のいずれかをスキャンしてください。</string>
     <string name="pairing_scan_again">もう一度スキャン</string>
     <string name="pairing_scan_permission_rationale">ペアリング QR コードをスキャンするには、カメラへのアクセスが必要です。手動でペアリングすることもできます。</string>
     <string name="pairing_scan_grant_camera">カメラへのアクセスを許可</string>
@@ -179,7 +179,6 @@
     <string name="settings_section_summaries">セッションのステータスサマリー</string>
     <string name="settings_summary_contract">ステータスサマリーを出力</string>
     <string name="settings_summary_contract_desc">デフォルトではオフです。有効にすると、対応するエージェントに、各ターンの後に通知とバックグラウンド作業の記録用として末尾に AGENT_NOTIFY_SUMMARY 行を追加するよう依頼します。新規/再開したセッションに適用されます。（対応：Claude、Codex、OpenCode、リモート Grok、Cursor ACP。未対応：ローカル Grok）</string>
-    <string name="settings_section_insights">インサイト</string>
     <string name="settings_usage_summary">エージェントとモデルごとのトークン使用量</string>
     <string name="settings_storage_summary">Hub データベースのディスク上のサイズ</string>
 
@@ -246,7 +245,7 @@
     <string name="channel_ready">エージェントの準備完了</string>
     <string name="channel_ready_desc">エージェントが処理を終え、入力を待っています</string>
     <string name="channel_other">その他の通知</string>
-    <string name="channel_other_desc">HAPI からのその他のお知らせ</string>
+    <string name="channel_other_desc">GotchAgent からのその他のお知らせ</string>
     <string name="notif_action_allow">許可</string>
     <string name="notif_action_deny">拒否</string>
     <string name="notif_action_reply">返信</string>
@@ -306,7 +305,7 @@
     <string name="sessions_empty_title">セッションはまだありません</string>
     <string name="sessions_empty_loading_hint">Hub からセッション一覧を取得しています。</string>
     <string name="sessions_empty_offline_hint">オンラインに戻ったら、引っ張って再試行してください。</string>
-    <string name="sessions_empty_hint">hapi CLI でエージェントを起動すると、ここに表示されます。</string>
+    <string name="sessions_empty_hint">gotchagent CLI でエージェントを起動すると、ここに表示されます。</string>
     <string name="sessions_badge_needs_input">入力待ち</string>
     <string name="sessions_badge_approve">承認 %1$s</string>
     <string name="sessions_badge_pending">保留中</string>
@@ -346,7 +345,6 @@
     <string name="chat_open_scratchlist_count">スクラッチリスト（%1$d）</string>
     <string name="chat_open_settings">セッション設定</string>
     <string name="chat_session_actions">セッション操作</string>
-    <string name="chat_scratchlist_badge">スクラッチリスト</string>
     <string name="chat_retry">再試行</string>
     <string name="chat_loading_messages">メッセージを読み込み中…</string>
     <string name="chat_loading_older">以前のメッセージを読み込み中…</string>
@@ -354,8 +352,6 @@
     <string name="chat_load_failed_hint">Hub との接続を確認して、もう一度お試しください。</string>
     <string name="chat_empty_title">メッセージはまだありません</string>
     <string name="chat_empty_hint">エージェントが作業を進めると、ここにメッセージが表示されます。</string>
-    <string name="chat_new_messages_one">新着メッセージ 1 件 ↓</string>
-    <string name="chat_new_messages_many">新着メッセージ %1$d 件 ↓</string>
 
     <!-- Session status panel (live goal / todos / subagents / terminals) -->
     <string name="session_status_title">セッションの状態</string>
@@ -439,7 +435,7 @@
     <string name="chat_history_rewind_confirm_description">このセッションをこの時点まで巻き戻しますか？\n以降の会話履歴は完全に削除されます。ファイルは変更されません。</string>
     <string name="chat_history_rewind_pending">巻き戻し中…</string>
     <string name="chat_history_rewind_fallback_title">巻き戻しできません</string>
-    <string name="chat_history_rewind_fallback_description">ネイティブの Codex の境界が不明確なため、HAPI はこのセッションを変更しませんでした。\n代わりに、この時点より前から新しいセッションを作成しますか？現在のセッションは変更されません。</string>
+    <string name="chat_history_rewind_fallback_description">ネイティブの Codex の境界が不明確なため、GotchAgent はこのセッションを変更しませんでした。\n代わりに、この時点より前から新しいセッションを作成しますか？現在のセッションは変更されません。</string>
     <string name="chat_history_rewind_fallback_fork">ここからフォーク</string>
     <string name="chat_history_rewind_fallback_pending">フォーク中…</string>
 
@@ -541,8 +537,6 @@
     <plurals name="chat_group_failed">
         <item quantity="other">失敗したツール %1$d 件</item>
     </plurals>
-    <string name="chat_agent_steps_one">エージェントのステップ 1 件</string>
-    <string name="chat_agent_steps_many">エージェントのステップ %1$d 件</string>
     <string name="chat_group_tools_one">ツール 1 件</string>
     <string name="chat_group_tools_many">ツール %1$d 件</string>
     <string name="chat_before">変更前</string>
@@ -780,7 +774,7 @@
     <string name="pairing_error_token_rejected">Hub がこのアクセストークンを拒否しました。Hub が CLI_API_TOKEN を更新するとトークンも変わります。新しい QR コードまたはトークンを取得して、もう一度お試しください。</string>
     <string name="pairing_error_hub_gone">その Hub はペアリングされていません。下からもう一度ペアリングしてください。</string>
     <string name="pairing_error_unreachable">%1$s に接続できませんでした。アドレスとネットワーク、Hub が起動していることを確認してください。</string>
-    <string name="pairing_error_not_a_hub">%1$s から応答がありましたが、HAPI Hub のものではないようです。URL をご確認ください（Web アプリではなく、Hub 自体のアドレスにしてください）。</string>
+    <string name="pairing_error_not_a_hub">%1$s から応答がありましたが、GotchAgent Hub のものではないようです。URL をご確認ください（Web アプリではなく、Hub 自体のアドレスにしてください）。</string>
     <string name="pairing_error_protocol_update_app">この Hub はプロトコル v%1$d を使用していますが、アプリが対応しているのは v%2$d です。アプリを更新して、もう一度お試しください。</string>
     <string name="pairing_error_protocol_update_hub">この Hub はプロトコル v%1$d を使用していますが、アプリが対応しているのは v%2$d です。Hub を更新して、もう一度お試しください。</string>
     <string name="pairing_error_auth_failed">ペアリングに失敗しました（HTTP %1$d）。しばらくしてからもう一度お試しください。</string>
@@ -804,7 +798,7 @@
     <string name="new_session_error_directory_outside_workspace_roots">ディレクトリは、このマシンのワークスペースルートのいずれかの内側にする必要があります。</string>
     <string name="directory_browser_error">ディレクトリの参照に失敗しました</string>
     <string name="new_session_error_agent_availability">インストール済みのエージェントの確認に失敗しました</string>
-    <string name="new_session_error_runner_upgrade_required">セッションを作成する前に、このマシンの HAPI ランナーをアップグレードして再起動してください。</string>
+    <string name="new_session_error_runner_upgrade_required">セッションを作成する前に、このマシンの GotchAgent ランナーをアップグレードして再起動してください。</string>
     <string name="new_session_error_no_available_agents">このマシンには対応するエージェントがインストールされていません。</string>
     <string name="new_session_error_selected_agent_unavailable">選択したエージェントはこのマシンで利用できません。</string>
     <string name="chat_back_to_latest">最新へ戻る ↓</string>
@@ -827,10 +821,8 @@
     <string name="chat_share_turn_minutes_ago">%1$d分前</string>
     <string name="chat_share_turn_hours_ago">%1$d時間前</string>
     <string name="chat_share_turn_days_ago">%1$d日前</string>
-    <string name="chat_share_turn_footer">Generated by HAPI</string>
+    <string name="chat_share_turn_footer">Generated by GotchAgent</string>
     <string name="chat_copy_full_content">全文をコピー</string>
-    <string name="chat_showing_parts">%2$d 件中 %1$d 件のパートを表示中</string>
-    <string name="chat_load_more_content">さらに読み込む</string>
     <string name="tool_questions_answers">質問と回答</string>
     <string name="tool_question_answers">回答</string>
     <string name="tool_custom_answer">カスタム回答</string>
@@ -955,7 +947,7 @@
     <string name="connection_reason_closed">ストリームが閉じられました</string>
     <string name="connection_reason_http_code">HTTP %1$d</string>
     <string name="runner_skew_summary_title">%1$d 件のランナーが古くなっています</string>
-    <string name="runner_skew_summary_body">以下の各ホストで HAPI CLI をアップグレードし、そのランナーを再起動してください。このバナーを最小化またはスヌーズすると、下のセッションを操作できます。</string>
+    <string name="runner_skew_summary_body">以下の各ホストで GotchAgent CLI をアップグレードし、そのランナーを再起動してください。このバナーを最小化またはスヌーズすると、下のセッションを操作できます。</string>
     <string name="runner_skew_minimized">古いランナー %1$d 件: %2$s — タップして展開</string>
     <string name="runner_skew_minimize">最小化</string>
     <string name="runner_skew_dismiss_temp">1 時間スヌーズ</string>
@@ -967,7 +959,7 @@
     <string name="runner_skew_restart_failed">ランナーの再起動に失敗しました</string>
 
     <!-- Passkeys: sign-in errors + Settings → Passkeys -->
-    <string name="passkey_error_no_credential">このデバイスには HAPI のパスキーがありません。</string>
+    <string name="passkey_error_no_credential">このデバイスには GotchAgent のパスキーがありません。</string>
     <string name="passkey_error_unavailable">このデバイスではパスキーを利用できません。Google パスワード マネージャーなどのパスワードマネージャーが設定されていることを確認してください。</string>
     <string name="passkey_error_rp_mismatch">Hub が %1$s 用のパスキーを要求しましたが、このアプリが使用するのは %2$s のみです。Hub を更新して、もう一度お試しください。</string>
     <string name="passkey_error_revoked">Hub のアクセストークンが変更されたため、このパスキーは使えなくなりました。新しいアクセストークンでペアリングし、新しいパスキーを追加してください。</string>
@@ -978,8 +970,8 @@
     <string name="passkey_error_failed">パスキーのリクエストに失敗しました。</string>
     <string name="passkey_error_failed_detail">パスキーのリクエストに失敗しました: %1$s</string>
     <string name="settings_passkeys">パスキー</string>
-    <string name="settings_passkeys_summary">アクセストークンなしでこの Hub にサインイン</string>
-    <string name="settings_passkeys_description">パスキーを使うと、このアプリはアクセストークンなしでこの Hub にサインインできます。パスキーは Hub の現在のアクセストークンに紐づいており、トークンを更新すると無効になります。</string>
+    <string name="settings_passkeys_summary">この Hub のパスキーを確認または削除</string>
+    <string name="settings_passkeys_description">パスキーは Web の設定で作成できます。Hub のアクセストークンを更新すると、既存のパスキーは無効になります。</string>
     <string name="settings_passkeys_add">パスキーを追加</string>
     <string name="settings_passkeys_add_message">後で見分けられるように、このパスキーに名前を付けてください。</string>
     <string name="settings_passkeys_name_label">名前</string>
@@ -1034,7 +1026,7 @@
     <string name="chat_cursor_migration_title">Cursor セッションをアップグレード中</string>
     <string name="chat_cursor_migration_body">この従来のチャットをより安全な ACP プロトコルに切り替えています。履歴が長いセッションでは 15～20 秒かかります。会話は自動的に再開され、入力中の下書きも保持されます。</string>
     <string name="chat_cursor_migration_ambiguous_title">Cursor セッションのアップグレードには手動確認が必要です</string>
-    <string name="chat_cursor_migration_ambiguous_body">このチャットが複数のワークスペースフォルダのディスク上に存在するか、ディスク上のサイズが同期済み履歴と一致しないため、HAPI は自動移行を行いませんでした。hub のログで候補リストを確認し（"[migrator] ambiguous legacy store" または "[migrator] size sanity check refused" で検索）、~/.cursor/chats/ 配下の古い drawer を削除してから、セッションを開き直してください。</string>
+    <string name="chat_cursor_migration_ambiguous_body">このチャットが複数のワークスペースフォルダのディスク上に存在するか、ディスク上のサイズが同期済み履歴と一致しないため、GotchAgent は自動移行を行いませんでした。hub のログで候補リストを確認し（"[migrator] ambiguous legacy store" または "[migrator] size sanity check refused" で検索）、~/.cursor/chats/ 配下の古い drawer を削除してから、セッションを開き直してください。</string>
 
     <!-- Interactive remote terminal (#2187) -->
     <string name="chat_open_terminal">ターミナル</string>

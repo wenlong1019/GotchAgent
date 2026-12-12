@@ -1,5 +1,5 @@
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@hapi/protocol'
-import { getReasoningStreamId, unwrapRoleWrappedRecordEnvelope } from '@hapi/protocol/messages'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@gotchagent/protocol'
+import { getReasoningStreamId, unwrapRoleWrappedRecordEnvelope } from '@gotchagent/protocol/messages'
 import type { ApiClient } from '@/api/client'
 import { normalizeDecryptedMessage } from '@/chat/normalize'
 import { reduceChatBlocks } from '@/chat/reducer'
@@ -145,7 +145,7 @@ const appliedRewindLocalIds = new Map<string, Set<string>>()
 export const MAX_RETAINED_INACTIVE_WINDOWS = 12
 const NOTIFY_THROTTLE_MS = 150
 const PERSIST_THROTTLE_MS = 200
-const STORAGE_KEY_PREFIX = 'hapi:message-window:v2:'
+const STORAGE_KEY_PREFIX = 'gotchagent:message-window:v2:'
 const pendingNotifySessionIds = new Set<string>()
 const pendingPersistSessionIds = new Set<string>()
 let notifyRafId: ReturnType<typeof requestAnimationFrame> | null = null

@@ -6,9 +6,9 @@ import {
     getPermissionModeLabel,
     type AgentFlavor,
     type PermissionMode
-} from '@hapi/protocol'
-import type { UpdateHubSettingsRequest } from '@hapi/protocol/apiTypes'
-import type { ResolvedPeerSpawnDefaults } from '@hapi/protocol/peerSpawnDefaults'
+} from '@gotchagent/protocol'
+import type { UpdateHubSettingsRequest } from '@gotchagent/protocol/apiTypes'
+import type { ResolvedPeerSpawnDefaults } from '@gotchagent/protocol/peerSpawnDefaults'
 import { useTranslation, type Locale } from '@/lib/use-translation'
 import { useAppContext } from '@/lib/app-context'
 import { CompanionPairing } from '@/components/settings/CompanionPairing'

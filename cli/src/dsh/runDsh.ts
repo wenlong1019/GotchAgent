@@ -18,7 +18,7 @@ export async function runDsh(opts: {
     startingMode?: 'remote'
     existingSessionId?: string
     resumeSessionId?: string
-    /** Fresh machine-spawn stub (`--hapi-session-id`); adopt via bootstrapSession. */
+    /** Fresh machine-spawn stub (`--gotchagent-session-id`); adopt via bootstrapSession. */
     reservedSessionId?: string
     /** Spawn-time model override (opaque ACP config-option value). */
     model?: string
@@ -165,7 +165,7 @@ export async function runDsh(opts: {
         // Spawn-time sandbox preset only: read-only pins
         // DSH_PERMISSION_MODE=read-only and yolo danger-full-access on the
         // child env; default/safe-yolo leave it unset (server default
-        // workspace-write). Mid-session switches stay HAPI-side auto-approval
+        // workspace-write). Mid-session switches stay GOTCHAGENT-side auto-approval
         // — dsh exposes no runtime mode RPC.
         permissionMode: opts.permissionMode,
         onModelRollback: (model) => {

@@ -1,4 +1,4 @@
-import { safeStringify } from '@hapi/protocol'
+import { safeStringify } from '@gotchagent/protocol'
 import { CodeBlock } from '@/components/CodeBlock'
 import { formatDuration } from '@/chat/presentation'
 import { useTranslation } from '@/lib/use-translation'

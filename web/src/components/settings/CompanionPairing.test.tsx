@@ -9,9 +9,9 @@ vi.mock('qrcode', () => ({
     },
 }))
 
-const BASE_URL = 'http://192.168.1.20:3001'
+const BASE_URL = 'https://hub.example.org'
 const ACCESS_TOKEN = 'test-access-token'
-const DEEPLINK = `hapicompanion://bind?hub=${encodeURIComponent(BASE_URL)}&code=${ACCESS_TOKEN}`
+const DEEPLINK = `gotchagent://bind?hub=${encodeURIComponent(BASE_URL)}&code=${ACCESS_TOKEN}`
 
 const originalExecCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
 
@@ -45,7 +45,7 @@ function revealAndCopy() {
 }
 
 beforeEach(() => {
-    localStorage.setItem(`hapi_access_token::${BASE_URL}`, ACCESS_TOKEN)
+    localStorage.setItem(`gotchagent_access_token::${BASE_URL}`, ACCESS_TOKEN)
 })
 
 afterEach(() => {
@@ -60,7 +60,16 @@ afterEach(() => {
 })
 
 describe('CompanionPairing copy link', () => {
-    it('copies via the legacy fallback when navigator.clipboard is undefined (plain HTTP)', async () => {
+    it('explains the HTTPS requirement without revealing an unusable pairing link', () => {
+        const base = 'http://192.168.1.20:3001'
+        localStorage.setItem(`gotchagent_access_token::${base}`, ACCESS_TOKEN)
+        render(<I18nProvider><CompanionPairing baseUrl={base} /></I18nProvider>)
+        expect(screen.getByText(/HTTPS/)).toBeTruthy()
+        expect(screen.queryByRole('button', { name: 'Show pairing QR' })).toBeNull()
+        expect(document.body.textContent).not.toContain(ACCESS_TOKEN)
+    })
+
+    it('copies via the fallback when navigator.clipboard is unavailable', async () => {
         stubClipboard(undefined)
         const execCommand = stubExecCommand(() => true)
 

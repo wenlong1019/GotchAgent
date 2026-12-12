@@ -1,8 +1,8 @@
 import chalk from 'chalk'
 import { z } from 'zod'
-import { PROTOCOL_VERSION } from '@hapi/protocol'
+import { PROTOCOL_VERSION } from '@gotchagent/protocol'
 import type { StartOptions } from '@/claude/runClaude'
-import { Flavors } from '@hapi/protocol/modes'
+import { Flavors } from '@gotchagent/protocol/modes'
 import { configuration } from '@/configuration'
 import { isRunnerRunningCurrentlyInstalledHappyVersion } from '@/runner/controlClient'
 import { authAndSetupMachineIfNeeded } from '@/ui/auth'
@@ -22,12 +22,12 @@ const CLAUDE_PERMISSION_MODE_FLAGS = [
 ] as const
 
 /**
- * Terminal `hapi claude --resume/--continue`: when HAPI already owns the
- * conversation, reopen that HAPI session (same id) instead of creating a new
- * one. Must run before runClaude because HAPI_SESSION_ID is fixed at bootstrap.
+ * Terminal `gotchagent claude --resume/--continue`: when GotchAgent already owns the
+ * conversation, reopen that GotchAgent session (same id) instead of creating a new
+ * one. Must run before runClaude because GOTCHAGENT_SESSION_ID is fixed at bootstrap.
  */
 async function applyClaudeResumeIdentity(options: StartOptions, machineId: string): Promise<void> {
-    // Runner/web spawns already carry the HAPI id they reopen or reserved.
+    // Runner/web spawns already carry the GotchAgent id they reopen or reserved.
     if (options.existingSessionId || options.reservedSessionId || options.startedBy === 'runner') return
 
     const parsed = parseClaudeResumeArgs(options.claudeArgs ?? [])
@@ -48,21 +48,21 @@ async function applyClaudeResumeIdentity(options: StartOptions, machineId: strin
 
     const { target, notice } = resolution
     if (target.flavor !== 'claude') {
-        throw new Error(`HAPI session ${target.sessionId} is a ${target.flavor} session; use hapi resume ${target.sessionId}`)
+        throw new Error(`GotchAgent session ${target.sessionId} is a ${target.flavor} session; use gotchagent resume ${target.sessionId}`)
     }
     // An explicit resume must never degrade into a fresh conversation under
-    // the existing HAPI id: the local launcher drops a resume id whose
+    // the existing GotchAgent id: the local launcher drops a resume id whose
     // transcript is gone. Check before any handoff or archive change.
     if (!claudeCheckSession(target.agentSessionId, target.directory)) {
         throw new Error(
-            `Claude conversation ${target.agentSessionId} of HAPI session ${target.sessionId} `
+            `Claude conversation ${target.agentSessionId} of GotchAgent session ${target.sessionId} `
             + `has no transcript in ${target.directory}; nothing to resume`
         )
     }
     await prepareLocalResume(api, target, machineId)
 
     if (notice) console.log(chalk.gray(notice))
-    console.log(chalk.gray(`Reopening HAPI session ${target.sessionId}`))
+    console.log(chalk.gray(`Reopening GotchAgent session ${target.sessionId}`))
 
     options.existingSessionId = target.sessionId
     options.resumeSessionId = target.agentSessionId
@@ -135,7 +135,7 @@ export const claudeCommand: CommandDefinition = {
             if (arg === '--') {
                 unknownArgs.push(...args.slice(i))
                 break
-            } else if (arg === '--hapi-starting-mode') {
+            } else if (arg === '--gotchagent-starting-mode') {
                 options.startingMode = z.enum(['local', 'remote']).parse(args[++i])
             } else if (arg === '--permission-mode') {
                 const parsed = parseFlavorPermissionMode(args, i, Flavors.claude)
@@ -170,13 +170,13 @@ export const claudeCommand: CommandDefinition = {
                 unknownArgs.push('--effort', effort)
             } else if (arg === '--started-by') {
                 options.startedBy = args[++i] as 'runner' | 'terminal'
-            } else if (arg === '--hapi-session-id') {
+            } else if (arg === '--gotchagent-session-id') {
                 // Fresh-spawn reserved id (hub prealloc / runner stamp). Create
                 // bootstrap with getOrCreate({ id }) — must NOT take the reopen
                 // path (`existingSessionId` / `--existing-session-id`).
                 const sessionId = args[++i]
                 if (!sessionId) {
-                    throw new Error('Missing --hapi-session-id value')
+                    throw new Error('Missing --gotchagent-session-id value')
                 }
                 options.reservedSessionId = sessionId
             } else if (arg === '--existing-session-id') {
@@ -211,10 +211,10 @@ export const claudeCommand: CommandDefinition = {
         await maybeAutoStartServer()
         const { machineId } = await authAndSetupMachineIfNeeded()
 
-        logger.debug('Ensuring hapi background service is running & matches our version...')
+        logger.debug('Ensuring gotchagent background service is running & matches our version...')
 
         if (!(await isRunnerRunningCurrentlyInstalledHappyVersion())) {
-            logger.debug('Starting hapi background service...')
+            logger.debug('Starting gotchagent background service...')
 
             const runnerProcess = spawnHappyCLI(['runner', 'start-sync'], {
                 detached: true,
@@ -242,13 +242,13 @@ export const claudeCommand: CommandDefinition = {
                 messageLower.includes('enotfound') ||
                 messageLower.includes('network error')
             ) {
-                console.error(chalk.yellow('Unable to connect to HAPI hub'))
+                console.error(chalk.yellow('Unable to connect to GotchAgent hub'))
                 console.error(chalk.gray(`  Hub URL: ${configuration.apiUrl}`))
                 console.error(chalk.gray('  Please check your network connection or hub status'))
             } else if (httpStatus === 403 && responseErrorText === 'Machine access denied') {
                 console.error(chalk.red('Machine access denied.'))
                 console.error(chalk.gray('  This machineId is already registered under a different namespace.'))
-                console.error(chalk.gray('  Fix: run `hapi auth logout`, or set a separate HAPI_HOME per namespace.'))
+                console.error(chalk.gray('  Fix: run `gotchagent auth logout`, or set a separate GOTCHAGENT_HOME per namespace.'))
             } else if (httpStatus === 403 && responseErrorText === 'Session access denied') {
                 console.error(chalk.red('Session access denied.'))
                 console.error(chalk.gray('  This session belongs to a different namespace.'))
@@ -260,7 +260,7 @@ export const claudeCommand: CommandDefinition = {
                 messageLower.includes('forbidden')
             ) {
                 console.error(chalk.red('Authentication error:'), message)
-                console.error(chalk.gray('  Run: hapi auth login'))
+                console.error(chalk.gray('  Run: gotchagent auth login'))
             } else {
                 console.error(chalk.red('Error:'), message)
             }

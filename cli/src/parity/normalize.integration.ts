@@ -64,14 +64,14 @@ describe('transcript normalization', () => {
 
     it.each([
         { path: 'session-hook-43.json' },
-        { method: 'sid:killSession/process/machine/43' }, { hapiMcpUrl: 'http://127.0.0.1:18122/' },
+        { method: 'sid:killSession/process/machine/43' }, { gotchagentMcpUrl: 'http://127.0.0.1:18122/' },
         { url: 'http://127.0.0.1:99999/' }
     ])('rejects invalid process data %j', arg => {
         expect(() => clean([row('message', arg)])).toThrow()
     })
 
     it('maps the compiled runtime and its tools to the source layout', () => {
-        const runtimeDir = '/tmp/parity/hapi/runtime/0.36.5'
+        const runtimeDir = '/tmp/parity/gotchagent/runtime/0.36.5'
         const layout = (dir: string, tools = dir) => [row('update-metadata', {
             happyLibDir: dir, happyToolsDir: tools + '/tools/unpacked'
         })]

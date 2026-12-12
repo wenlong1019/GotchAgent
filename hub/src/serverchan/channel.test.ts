@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test'
-import type { SessionEndReason } from '@hapi/protocol'
+import type { SessionEndReason } from '@gotchagent/protocol'
 import type { Session } from '../sync/syncEngine'
 import { VisibilityTracker } from '../visibility/visibilityTracker'
 import { ServerChanChannel } from './channel'
@@ -37,7 +37,7 @@ describe('ServerChanChannel', () => {
         globalThis.fetch = fetchMock as unknown as typeof fetch
 
         try {
-            const channel = new ServerChanChannel('SCT_TEST', 'https://hapi.example.com')
+            const channel = new ServerChanChannel('SCT_TEST', 'https://gotchagent.example.com')
             await channel.sendSessionCompletion(createSession({
                 id: 'session-complete',
                 metadata: {
@@ -52,7 +52,7 @@ describe('ServerChanChannel', () => {
             const url = call?.[0]
             const init = call?.[1] as RequestInit | undefined
             expect(String(url)).toContain('https://sctapi.ftqq.com/SCT_TEST.send')
-            expect((init?.body as URLSearchParams).get('title')).toBe('HAPI Session completed')
+            expect((init?.body as URLSearchParams).get('title')).toBe('GotchAgent Session completed')
         } finally {
             globalThis.fetch = originalFetch
         }
@@ -68,7 +68,7 @@ describe('ServerChanChannel', () => {
             visibilityTracker.registerConnection('visible-1', 'default', 'visible')
             const channel = new ServerChanChannel(
                 'SCT_TEST',
-                'https://hapi.example.com',
+                'https://gotchagent.example.com',
                 visibilityTracker,
                 true
             )
@@ -93,7 +93,7 @@ describe('ServerChanChannel', () => {
             visibilityTracker.registerConnection('visible-1', 'default', 'visible')
             const channel = new ServerChanChannel(
                 'SCT_TEST',
-                'https://hapi.example.com',
+                'https://gotchagent.example.com',
                 visibilityTracker,
                 false
             )
@@ -116,7 +116,7 @@ describe('ServerChanChannel', () => {
             visibilityTracker.registerConnection('hidden-1', 'default', 'hidden')
             const channel = new ServerChanChannel(
                 'SCT_TEST',
-                'https://hapi.example.com',
+                'https://gotchagent.example.com',
                 visibilityTracker,
                 true
             )
@@ -139,7 +139,7 @@ describe('ServerChanChannel', () => {
             visibilityTracker.registerConnection('visible-1', 'other-namespace', 'visible')
             const channel = new ServerChanChannel(
                 'SCT_TEST',
-                'https://hapi.example.com',
+                'https://gotchagent.example.com',
                 visibilityTracker,
                 true
             )

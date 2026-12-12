@@ -1,8 +1,8 @@
 {
-    "name": "hapi-hub",
+    "name": "gotchagent-hub",
     "private": true,
-    "version": "0.1.0",
-    "description": "Telegram Bot client for HAPI - control Claude Code sessions",
+    "version": "0.10.0",
+    "description": "GotchAgent Hub for agents, sessions, terminals, notifications and the web client",
     "author": "weishu",
     "license": "AGPL-3.0-only",
     "type": "module",
@@ -21,7 +21,7 @@
         "generate:embedded-web-assets": "bun run scripts/generate-embedded-web-assets.ts"
     },
     "dependencies": {
-        "@hapi/protocol": "workspace:*",
+        "@gotchagent/protocol": "workspace:*",
         "@simplewebauthn/server": "^14.1.0",
         "@socket.io/bun-engine": "^0.1.0",
         "grammy": "^1.38.4",

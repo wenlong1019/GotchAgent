@@ -1,4 +1,4 @@
-import { isObject } from '@hapi/protocol'
+import { isObject } from '@gotchagent/protocol'
 
 export function getInputString(input: unknown, key: string): string | null {
     if (!isObject(input)) return null

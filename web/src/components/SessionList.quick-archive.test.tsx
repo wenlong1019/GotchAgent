@@ -184,7 +184,7 @@ describe('session row hover archive', () => {
 })
 
 it('keeps delete confirmation after clearing the meter removes its row from Active', async () => {
-    localStorage.setItem('hapi-session-list-status', 'active')
+    localStorage.setItem('gotchagent-session-list-status', 'active')
     try {
         const job = { key: 'batch', label: 'Batch', runId: 'original', status: 'running' as const,
             startedAt: 1, updatedAt: 1, heartbeatAt: 1 }
@@ -208,7 +208,7 @@ it('keeps delete confirmation after clearing the meter removes its row from Acti
         expect(remove).toHaveBeenCalledTimes(1)
         fireEvent.click(confirm)
         await waitFor(() => expect(remove).toHaveBeenCalledTimes(2))
-    } finally { localStorage.removeItem('hapi-session-list-status') }
+    } finally { localStorage.removeItem('gotchagent-session-list-status') }
 })
 
 describe('session row hover archive progress', () => {
@@ -243,7 +243,7 @@ describe('session row hover archive progress', () => {
     })
 
     it('keeps the spinner when the archived row moves out of the Active section', async () => {
-        localStorage.setItem('hapi-pin-in-progress-sessions', 'true')
+        localStorage.setItem('gotchagent-pin-in-progress-sessions', 'true')
         try {
             let finishArchive: () => void = () => {}
             const archiveSession = vi.fn(() => new Promise<void>((resolve) => { finishArchive = resolve }))
@@ -275,7 +275,7 @@ describe('session row hover archive progress', () => {
             await waitFor(() => expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull())
             expect(toasts.map(toast => toast.title)).toEqual(['Session archived'])
         } finally {
-            localStorage.removeItem('hapi-pin-in-progress-sessions')
+            localStorage.removeItem('gotchagent-pin-in-progress-sessions')
         }
     })
 })

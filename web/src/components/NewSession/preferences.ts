@@ -4,11 +4,11 @@ import {
     usesSharedPermissionModeState,
     type AgentFlavor,
     type PermissionMode
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import {
     resolvePermissionModeForFlavor,
     type ResolvedPeerSpawnDefaults
-} from '@hapi/protocol/peerSpawnDefaults'
+} from '@gotchagent/protocol/peerSpawnDefaults'
 import {
     CLAUDE_EFFORT_OPTIONS,
     CODEX_REASONING_EFFORT_OPTIONS,
@@ -18,9 +18,9 @@ import {
     type NewSessionServiceTier
 } from './types'
 
-const AGENT_STORAGE_KEY = 'hapi:newSession:agent'
-const YOLO_STORAGE_KEY = 'hapi:newSession:yolo'
-const LAUNCH_SETTINGS_STORAGE_PREFIX = 'hapi:newSession:launchSettings:v1'
+const AGENT_STORAGE_KEY = 'gotchagent:newSession:agent'
+const YOLO_STORAGE_KEY = 'gotchagent:newSession:yolo'
+const LAUNCH_SETTINGS_STORAGE_PREFIX = 'gotchagent:newSession:launchSettings:v1'
 
 /** Last-used launch knobs per machine + agent. Model and permission mode are
  * not remembered: they always seed from hub peerSpawnDefaults (#2063). */

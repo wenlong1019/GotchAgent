@@ -8,16 +8,16 @@ import {
 describe('session project labels', () => {
     it('uses the repository path for worktree sessions', () => {
         expect(getSessionProjectPath({
-            path: '/work/hapi-worktrees/fix-resume',
-            worktree: { basePath: '/work/hapi' },
-        })).toBe('/work/hapi')
-        expect(getSessionProjectLabel('/work/hapi')).toBe('work/hapi')
+            path: '/work/gotchagent-worktrees/fix-resume',
+            worktree: { basePath: '/work/gotchagent' },
+        })).toBe('/work/gotchagent')
+        expect(getSessionProjectLabel('/work/gotchagent')).toBe('work/gotchagent')
     })
 
     it('formats nested POSIX and Windows paths like the sidebar', () => {
-        expect(getSessionProjectLabel('/home/user/coding/hapi')).toBe('coding/hapi')
-        expect(getSessionProjectLabel('C:\\work\\hapi')).toBe('work/hapi')
-        expect(getSessionProjectLabel('hapi')).toBe('hapi')
+        expect(getSessionProjectLabel('/home/user/coding/gotchagent')).toBe('coding/gotchagent')
+        expect(getSessionProjectLabel('C:\\work\\gotchagent')).toBe('work/gotchagent')
+        expect(getSessionProjectLabel('gotchagent')).toBe('gotchagent')
     })
 
     it('falls back to the session path and hides blank paths', () => {
@@ -28,7 +28,7 @@ describe('session project labels', () => {
 
     it('does not treat a worktree with no base path as a simple session', () => {
         expect(getSessionProjectPath({
-            path: '/work/hapi-worktrees/fix-resume',
+            path: '/work/gotchagent-worktrees/fix-resume',
             worktree: { basePath: '   ' },
         })).toBeNull()
     })
@@ -37,24 +37,24 @@ describe('session project labels', () => {
 describe('disambiguateProjectGroupTitles', () => {
     it('uses clean basenames when directories do not collide on the same machine', () => {
         const titles = disambiguateProjectGroupTitles([
-            { key: 'm1::/Users/dev/github/hapi', machineId: 'm1', directory: '/Users/dev/github/hapi' },
+            { key: 'm1::/Users/dev/github/gotchagent', machineId: 'm1', directory: '/Users/dev/github/gotchagent' },
             { key: 'm1::/Users/dev/docs', machineId: 'm1', directory: '/Users/dev/docs' },
-            { key: 'm2::/Users/dev/github/hapi', machineId: 'm2', directory: '/Users/dev/github/hapi' },
+            { key: 'm2::/Users/dev/github/gotchagent', machineId: 'm2', directory: '/Users/dev/github/gotchagent' },
         ])
-        expect(titles.get('m1::/Users/dev/github/hapi')).toBe('hapi')
+        expect(titles.get('m1::/Users/dev/github/gotchagent')).toBe('gotchagent')
         expect(titles.get('m1::/Users/dev/docs')).toBe('docs')
-        expect(titles.get('m2::/Users/dev/github/hapi')).toBe('hapi')
+        expect(titles.get('m2::/Users/dev/github/gotchagent')).toBe('gotchagent')
     })
 
     it('expands the shortest distinguishing parent suffix on same-machine basename collisions', () => {
         const titles = disambiguateProjectGroupTitles([
-            { key: 'm1::/Users/dev/work/hapi', machineId: 'm1', directory: '/Users/dev/work/hapi' },
-            { key: 'm1::/Users/dev/oss/hapi', machineId: 'm1', directory: '/Users/dev/oss/hapi' },
-            { key: 'm2::/Users/dev/work/hapi', machineId: 'm2', directory: '/Users/dev/work/hapi' },
+            { key: 'm1::/Users/dev/work/gotchagent', machineId: 'm1', directory: '/Users/dev/work/gotchagent' },
+            { key: 'm1::/Users/dev/oss/gotchagent', machineId: 'm1', directory: '/Users/dev/oss/gotchagent' },
+            { key: 'm2::/Users/dev/work/gotchagent', machineId: 'm2', directory: '/Users/dev/work/gotchagent' },
         ])
-        expect(titles.get('m1::/Users/dev/work/hapi')).toBe('work/hapi')
-        expect(titles.get('m1::/Users/dev/oss/hapi')).toBe('oss/hapi')
-        expect(titles.get('m2::/Users/dev/work/hapi')).toBe('hapi')
+        expect(titles.get('m1::/Users/dev/work/gotchagent')).toBe('work/gotchagent')
+        expect(titles.get('m1::/Users/dev/oss/gotchagent')).toBe('oss/gotchagent')
+        expect(titles.get('m2::/Users/dev/work/gotchagent')).toBe('gotchagent')
     })
 
     it('expands deeper segments when parent/leaf also collide on the same machine', () => {
@@ -68,12 +68,12 @@ describe('disambiguateProjectGroupTitles', () => {
 
     it('handles Windows separators, trailing slashes, and Other fallback', () => {
         const titles = disambiguateProjectGroupTitles([
-            { key: 'm1::C:\\work\\hapi\\', machineId: 'm1', directory: 'C:\\work\\hapi\\' },
-            { key: 'm1::C:\\oss\\hapi', machineId: 'm1', directory: 'C:\\oss\\hapi' },
+            { key: 'm1::C:\\work\\gotchagent\\', machineId: 'm1', directory: 'C:\\work\\gotchagent\\' },
+            { key: 'm1::C:\\oss\\gotchagent', machineId: 'm1', directory: 'C:\\oss\\gotchagent' },
             { key: 'm1::Other', machineId: 'm1', directory: 'Other' },
         ], '其他')
-        expect(titles.get('m1::C:\\work\\hapi\\')).toBe('work/hapi')
-        expect(titles.get('m1::C:\\oss\\hapi')).toBe('oss/hapi')
+        expect(titles.get('m1::C:\\work\\gotchagent\\')).toBe('work/gotchagent')
+        expect(titles.get('m1::C:\\oss\\gotchagent')).toBe('oss/gotchagent')
         expect(titles.get('m1::Other')).toBe('其他')
     })
 })

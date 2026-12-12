@@ -1,5 +1,5 @@
-import type { AgentFlavor } from '@hapi/protocol'
-import type { CopilotAgentMode } from '@hapi/protocol'
+import type { AgentFlavor } from '@gotchagent/protocol'
+import type { CopilotAgentMode } from '@gotchagent/protocol'
 
 export interface SpawnSessionOptions {
     fleet?: { initialId: string; profileId: string; home: string; apiKey?: string }
@@ -8,7 +8,7 @@ export interface SpawnSessionOptions {
     sessionId?: string
     // Live hub row id for reopen/resume. Runner stamps `--existing-session-id`.
     existingSessionId?: string
-    // Hub-preallocated machine-spawn stub. Runner stamps `--hapi-session-id`
+    // Hub-preallocated machine-spawn stub. Runner stamps `--gotchagent-session-id`
     // (adopt-stub create/getOrCreate) — must NOT take the reopen path.
     reservedSessionId?: string
     resumeSessionId?: string

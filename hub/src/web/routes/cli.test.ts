@@ -24,7 +24,7 @@ function authHeaders() {
 }
 
 let dataDir: string
-beforeAll(async () => { dataDir = await mkdtemp(join(tmpdir(), 'hapi-cli-routes-')) }, 30_000)
+beforeAll(async () => { dataDir = await mkdtemp(join(tmpdir(), 'gotchagent-cli-routes-')) }, 30_000)
 afterAll(async () => { await rm(dataDir, { recursive: true, force: true }) }, 30_000)
 
 describe('cli shutdown preparation', () => {
@@ -135,7 +135,7 @@ describe('cli resume routes', () => {
         })
     })
 
-    it('looks up the HAPI session that owns a Claude session id', async () => {
+    it('looks up the GotchAgent session that owns a Claude session id', async () => {
         const calls: unknown[] = []
         const app = createApp({
             resolveLocalResumeTargetByAgentSessionId: (agentSessionId: string, namespace: string, opts?: { machineId?: string }) => {

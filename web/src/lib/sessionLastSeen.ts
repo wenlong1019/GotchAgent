@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { EMPTY_READ_STATE, mergeReadState, type SessionReadState, type SessionReadStateRequest } from '@hapi/protocol'
+import { EMPTY_READ_STATE, mergeReadState, type SessionReadState, type SessionReadStateRequest } from '@gotchagent/protocol'
 import { randomId } from '@/lib/randomId'
 
 type SessionInput = { id: string; contentRevision?: number; readState?: SessionReadState }
@@ -8,8 +8,8 @@ type Pending = { id: string; request: SessionReadStateRequest; onUnreadConflict?
 type Entry = { server: SessionReadState; pending?: Pending }
 type Store = Record<string, Entry>
 type Sender = (id: string, request: SessionReadStateRequest) => Promise<{ readState: SessionReadState }>
-const CHANGE_EVENT = 'hapi.sessionReadState.changed'
-const PREFIX = 'hapi.sessionReadState.v1:'
+const CHANGE_EVENT = 'gotchagent.sessionReadState.changed'
+const PREFIX = 'gotchagent.sessionReadState.v1:'
 let scope = 'unconfigured'
 let sender: Sender | null = null
 let changeVersion = 0

@@ -1,11 +1,11 @@
 import axios from 'axios'
 import { randomUUID } from 'node:crypto'
-import { DEFAULT_RPC_TIMEOUT_MS, type SessionStopPreparationLease } from '@hapi/protocol/rpcMethods'
+import { DEFAULT_RPC_TIMEOUT_MS, type SessionStopPreparationLease } from '@gotchagent/protocol/rpcMethods'
 import type { AgentState, ClearOpencodeSessionCallbackRequest, ClearOpencodeSessionResponse, CreateMachineResponse, CreateSessionResponse, RunnerState, Machine, MachineMetadata, Metadata, Session } from '@/api/types'
 import { applyHubAgentTitlePolicy } from '@/modules/common/agentTitlePolicy'
 import { applyHubSessionSummaryContract } from '@/modules/common/sessionSummaryInstruction'
 import { setAutoBridgeTransientModelErrors } from '@/cursor/cursorModelErrorBridgePrefs'
-import type { LocalResumeTarget, LocalResumeTargetByAgentResponse, ResumableSession } from '@hapi/protocol'
+import type { LocalResumeTarget, LocalResumeTargetByAgentResponse, ResumableSession } from '@gotchagent/protocol'
 import {
     AgentStateSchema,
     ClearOpencodeSessionResponseSchema,
@@ -315,7 +315,7 @@ export class ApiClient {
     }
 
     /**
-     * HAPI session that owns a native Claude session id (current or rotated
+     * GotchAgent session that owns a native Claude session id (current or rotated
      * away), or `target: null` when none does.
      */
     async getLocalResumeTargetByAgentSessionId(

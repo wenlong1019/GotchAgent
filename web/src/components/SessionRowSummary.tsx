@@ -23,7 +23,7 @@ import { getSessionTitle } from '@/lib/sessionTitle'
 import { useTranslation } from '@/lib/use-translation'
 import { getWorktreeSessionLabel } from '@/lib/sessionWorktreeLabel'
 import { SessionPrChip } from '@/components/SessionPrChip'
-import { getPrimaryGithubPrRef, type PrChipDisplayProfile } from '@hapi/protocol'
+import { getPrimaryGithubPrRef, type PrChipDisplayProfile } from '@gotchagent/protocol'
 import {
     attachedJobFraction,
     formatAttachedJobProgress,

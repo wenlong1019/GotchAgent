@@ -19,7 +19,7 @@ export const PIN_IN_PROGRESS_MODES: readonly PinInProgressMode[] = ['off', 'jobs
 /** New default when the preference has never been set. */
 export const DEFAULT_PIN_IN_PROGRESS_MODE: PinInProgressMode = 'jobs'
 
-export const PIN_IN_PROGRESS_STORAGE_KEY = 'hapi-pin-in-progress-sessions'
+export const PIN_IN_PROGRESS_STORAGE_KEY = 'gotchagent-pin-in-progress-sessions'
 
 function isBrowser(): boolean {
     return typeof window !== 'undefined' && typeof document !== 'undefined'

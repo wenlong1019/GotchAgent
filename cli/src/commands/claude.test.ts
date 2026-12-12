@@ -114,11 +114,11 @@ describe('claudeCommand arguments', () => {
         }
     })
 
-    it('passes --hapi-session-id as reservedSessionId (adopt-stub, not reopen) (#1911)', async () => {
+    it('passes --gotchagent-session-id as reservedSessionId (adopt-stub, not reopen) (#1911)', async () => {
         await claudeCommand.run(createCommandContext([
             '--started-by', 'runner',
-            '--hapi-starting-mode', 'remote',
-            '--hapi-session-id', 'preallocated-hub-id',
+            '--gotchagent-starting-mode', 'remote',
+            '--gotchagent-session-id', 'preallocated-hub-id',
         ]))
 
         expect(runClaudeMock).toHaveBeenCalledWith({
@@ -145,7 +145,7 @@ describe('claudeCommand resume identity', () => {
 
     function owner(overrides: Record<string, unknown> = {}) {
         return {
-            sessionId: 'hapi-owner',
+            sessionId: 'gotchagent-owner',
             flavor: 'claude',
             directory,
             machineId: 'machine-1',
@@ -162,13 +162,13 @@ describe('claudeCommand resume identity', () => {
 
     // Resume targets need a local transcript; give each test its own Claude config dir.
     const originalClaudeConfigDir = process.env.CLAUDE_CONFIG_DIR
-    // getInvokedCwd() prefers HAPI_INVOKED_CWD over process.cwd() — running
-    // this suite itself inside a HAPI-wrapped session (this one included)
+    // getInvokedCwd() prefers GOTCHAGENT_INVOKED_CWD over process.cwd() — running
+    // this suite itself inside a GOTCHAGENT-wrapped session (this one included)
     // leaks that var in, so the fixture written under process.cwd() below
     // would silently resolve against a different directory than the command
     // actually looks in. Clear it for the duration so resolution matches
     // where `directory` points, same as CI (where the var is unset).
-    const originalHapiInvokedCwd = process.env.HAPI_INVOKED_CWD
+    const originalGotchAgentInvokedCwd = process.env.GOTCHAGENT_INVOKED_CWD
     let claudeConfigDir = ''
 
     beforeEach(() => {
@@ -176,8 +176,8 @@ describe('claudeCommand resume identity', () => {
         getLocalResumeTargetByAgentSessionIdMock.mockReset()
         handoffSessionToLocalMock.mockClear()
         prepareSessionForLocalResumeMock.mockClear()
-        delete process.env.HAPI_INVOKED_CWD
-        claudeConfigDir = mkdtempSync(join(tmpdir(), 'hapi-claude-resume-'))
+        delete process.env.GOTCHAGENT_INVOKED_CWD
+        claudeConfigDir = mkdtempSync(join(tmpdir(), 'gotchagent-claude-resume-'))
         process.env.CLAUDE_CONFIG_DIR = claudeConfigDir
         const projectDir = getProjectPath(directory)
         mkdirSync(projectDir, { recursive: true })
@@ -187,8 +187,8 @@ describe('claudeCommand resume identity', () => {
     afterEach(() => {
         if (originalClaudeConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
         else process.env.CLAUDE_CONFIG_DIR = originalClaudeConfigDir
-        if (originalHapiInvokedCwd === undefined) delete process.env.HAPI_INVOKED_CWD
-        else process.env.HAPI_INVOKED_CWD = originalHapiInvokedCwd
+        if (originalGotchAgentInvokedCwd === undefined) delete process.env.GOTCHAGENT_INVOKED_CWD
+        else process.env.GOTCHAGENT_INVOKED_CWD = originalGotchAgentInvokedCwd
         rmSync(claudeConfigDir, { recursive: true, force: true })
     })
 
@@ -211,7 +211,7 @@ describe('claudeCommand resume identity', () => {
         }
     })
 
-    it('reopens the owning HAPI session instead of creating a new one', async () => {
+    it('reopens the owning GotchAgent session instead of creating a new one', async () => {
         const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
         getLocalResumeTargetByAgentSessionIdMock.mockResolvedValue({ target: owner(), historical: false })
         try {
@@ -224,11 +224,11 @@ describe('claudeCommand resume identity', () => {
         expect(handoffSessionToLocalMock).not.toHaveBeenCalled()
         // Inactive (possibly hub-archived) owner: the hub clears the archive
         // before existing-session bootstrap would refuse it.
-        expect(prepareSessionForLocalResumeMock).toHaveBeenCalledWith('hapi-owner')
+        expect(prepareSessionForLocalResumeMock).toHaveBeenCalledWith('gotchagent-owner')
         expect(prepareSessionForLocalResumeMock.mock.invocationCallOrder[0])
             .toBeLessThan(runClaudeMock.mock.invocationCallOrder[0]!)
         expect(runClaudeMock).toHaveBeenCalledWith({
-            existingSessionId: 'hapi-owner',
+            existingSessionId: 'gotchagent-owner',
             resumeSessionId: claudeId,
             workingDirectory: directory,
             startingMode: 'local',
@@ -248,10 +248,10 @@ describe('claudeCommand resume identity', () => {
             logSpy.mockRestore()
         }
 
-        expect(handoffSessionToLocalMock).toHaveBeenCalledWith('hapi-owner')
+        expect(handoffSessionToLocalMock).toHaveBeenCalledWith('gotchagent-owner')
         expect(prepareSessionForLocalResumeMock).not.toHaveBeenCalled()
         // An explicit CLI flag still wins over the session's stored model.
-        expect(runClaudeMock).toHaveBeenCalledWith(expect.objectContaining({ existingSessionId: 'hapi-owner', model: 'sonnet' }))
+        expect(runClaudeMock).toHaveBeenCalledWith(expect.objectContaining({ existingSessionId: 'gotchagent-owner', model: 'sonnet' }))
     })
 
     it('resumes in the default mode when the stored mode is not a Claude mode', async () => {
@@ -266,7 +266,7 @@ describe('claudeCommand resume identity', () => {
         try {
             await claudeCommand.run(createCommandContext(['-r', claudeId]))
             expect(runClaudeMock).toHaveBeenCalledWith({
-                existingSessionId: 'hapi-owner',
+                existingSessionId: 'gotchagent-owner',
                 resumeSessionId: claudeId,
                 workingDirectory: directory,
                 startingMode: 'local',
@@ -291,7 +291,7 @@ describe('claudeCommand resume identity', () => {
         })
         try {
             await expect(claudeCommand.run(createCommandContext(['-r', claudeId]))).rejects.toThrow('process.exit:1')
-            expect(errorSpy).toHaveBeenCalledWith(expect.any(String), expect.stringContaining('/sessions/hapi-owner'))
+            expect(errorSpy).toHaveBeenCalledWith(expect.any(String), expect.stringContaining('/sessions/gotchagent-owner'))
             expect(runClaudeMock).not.toHaveBeenCalled()
             expect(handoffSessionToLocalMock).not.toHaveBeenCalled()
         } finally {
@@ -310,9 +310,9 @@ describe('claudeCommand resume identity', () => {
         }
 
         expect(getLocalResumeTargetByAgentSessionIdMock).toHaveBeenCalledWith(claudeId, 'machine-1')
-        expect(prepareSessionForLocalResumeMock).toHaveBeenCalledWith('hapi-owner')
+        expect(prepareSessionForLocalResumeMock).toHaveBeenCalledWith('gotchagent-owner')
         expect(runClaudeMock).toHaveBeenCalledWith(expect.objectContaining({
-            existingSessionId: 'hapi-owner',
+            existingSessionId: 'gotchagent-owner',
             resumeSessionId: claudeId
         }))
         expect(runClaudeMock).not.toHaveBeenCalledWith(expect.objectContaining({
@@ -320,7 +320,7 @@ describe('claudeCommand resume identity', () => {
         }))
     })
 
-    it('keeps the original resume args when no HAPI session owns the conversation', async () => {
+    it('keeps the original resume args when no GotchAgent session owns the conversation', async () => {
         getLocalResumeTargetByAgentSessionIdMock.mockResolvedValue({ target: null, historical: false })
 
         await claudeCommand.run(createCommandContext(['-r', claudeId]))
@@ -336,7 +336,7 @@ describe('claudeCommand resume identity', () => {
         expect(runClaudeMock).toHaveBeenNthCalledWith(1, { claudeArgs: ['--resume', claudeId, '--fork-session'] })
     })
 
-    it('preserves explicit --resume-session-at for terminal resume without --fork-session (HAPI reopen and passthrough)', async () => {
+    it('preserves explicit --resume-session-at for terminal resume without --fork-session (GotchAgent reopen and passthrough)', async () => {
         const boundaryUuid = '22222222-2222-4222-8222-222222222222'
         const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
         getLocalResumeTargetByAgentSessionIdMock.mockResolvedValueOnce({ target: owner(), historical: false })
@@ -349,7 +349,7 @@ describe('claudeCommand resume identity', () => {
         }
 
         expect(runClaudeMock).toHaveBeenNthCalledWith(1, expect.objectContaining({
-            existingSessionId: 'hapi-owner',
+            existingSessionId: 'gotchagent-owner',
             resumeSessionId: claudeId,
             startingMode: 'local',
             startupResumeSessionAt: boundaryUuid

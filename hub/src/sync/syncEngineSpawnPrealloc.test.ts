@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test'
 import { Store } from '../store'
 import { RpcRegistry } from '../socket/rpcRegistry'
-import { toSessionSummary } from '@hapi/protocol'
+import { toSessionSummary } from '@gotchagent/protocol'
 import { SyncEngine } from './syncEngine'
 
 /**
- * #1911 Major: fresh machine spawns must preallocate a HAPI row id and pass it
+ * #1911 Major: fresh machine spawns must preallocate a GotchAgent row id and pass it
  * to the runner so buildCliArgs can stamp argv before the first webhook.
  */
-describe('SyncEngine.spawnSession preallocates HAPI id for fresh machine spawns', () => {
+describe('SyncEngine.spawnSession preallocates GotchAgent id for fresh machine spawns', () => {
     it('creates a hub row and forwards that id as reservedSessionId', async () => {
         const store = new Store(':memory:')
         const engine = new SyncEngine(

@@ -165,8 +165,8 @@ function primaryRetryTimerOf(client: ApiMachineClient): unknown {
 }
 
 describe('ApiMachineClient hub entry failover', () => {
-    const originalFallbackEnv = process.env.HAPI_API_FALLBACK_URLS
-    const originalFailoverAfterEnv = process.env.HAPI_API_FAILOVER_AFTER
+    const originalFallbackEnv = process.env.GOTCHAGENT_API_FALLBACK_URLS
+    const originalFailoverAfterEnv = process.env.GOTCHAGENT_API_FAILOVER_AFTER
     let debugSpy: ReturnType<typeof vi.spyOn>
 
     beforeEach(() => {
@@ -174,18 +174,18 @@ describe('ApiMachineClient hub entry failover', () => {
         ioMock.mockReset()
         // Silence debug logging while keeping calls observable for assertions.
         debugSpy = vi.spyOn(logger, 'debug').mockImplementation(() => {})
-        delete process.env.HAPI_API_FALLBACK_URLS
-        delete process.env.HAPI_API_FAILOVER_AFTER
+        delete process.env.GOTCHAGENT_API_FALLBACK_URLS
+        delete process.env.GOTCHAGENT_API_FAILOVER_AFTER
     })
 
     afterEach(() => {
         vi.clearAllTimers()
         vi.useRealTimers()
         vi.restoreAllMocks()
-        if (originalFallbackEnv === undefined) delete process.env.HAPI_API_FALLBACK_URLS
-        else process.env.HAPI_API_FALLBACK_URLS = originalFallbackEnv
-        if (originalFailoverAfterEnv === undefined) delete process.env.HAPI_API_FAILOVER_AFTER
-        else process.env.HAPI_API_FAILOVER_AFTER = originalFailoverAfterEnv
+        if (originalFallbackEnv === undefined) delete process.env.GOTCHAGENT_API_FALLBACK_URLS
+        else process.env.GOTCHAGENT_API_FALLBACK_URLS = originalFallbackEnv
+        if (originalFailoverAfterEnv === undefined) delete process.env.GOTCHAGENT_API_FAILOVER_AFTER
+        else process.env.GOTCHAGENT_API_FAILOVER_AFTER = originalFailoverAfterEnv
     })
 
     it('never rotates when no fallback entries are configured', () => {
@@ -209,7 +209,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('treats an all-blank fallback env exactly like unset (zero rotation)', () => {
-        process.env.HAPI_API_FALLBACK_URLS = '  , , '
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = '  , , '
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-blank'))
 
@@ -225,7 +225,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('rebuilds the socket on the fallback origin after the 5th consecutive connect failure', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example,https://fallback-b.example'
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example,https://fallback-b.example'
         const created = trackSockets()
         const machine = makeMachine('failover-rotate')
         const client = new ApiMachineClient('cli-token', machine)
@@ -263,7 +263,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('rotates around the ring and eventually wraps back to the primary entry', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example,https://fallback-b.example'
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example,https://fallback-b.example'
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-ring'))
 
@@ -283,9 +283,9 @@ describe('ApiMachineClient hub entry failover', () => {
         }
     })
 
-    it('honors HAPI_API_FAILOVER_AFTER when set', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example'
-        process.env.HAPI_API_FAILOVER_AFTER = '2'
+    it('honors GOTCHAGENT_API_FAILOVER_AFTER when set', () => {
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example'
+        process.env.GOTCHAGENT_API_FAILOVER_AFTER = '2'
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-threshold'))
 
@@ -302,7 +302,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('resets the failure streak after a successful connect', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example'
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example'
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-reset'))
 
@@ -330,7 +330,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('arms the primary retry timer after connecting on a fallback and returns to the primary when it fires', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example'
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example'
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-primary-retry'))
 
@@ -366,7 +366,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('clears the pending primary retry timer when the connection rotates again, then re-arms on the new fallback', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example,https://fallback-b.example'
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example,https://fallback-b.example'
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-timer-cleanup'))
 
@@ -399,7 +399,7 @@ describe('ApiMachineClient hub entry failover', () => {
     })
 
     it('clears the pending primary retry timer on shutdown', () => {
-        process.env.HAPI_API_FALLBACK_URLS = 'https://fallback-a.example'
+        process.env.GOTCHAGENT_API_FALLBACK_URLS = 'https://fallback-a.example'
         const created = trackSockets()
         const client = new ApiMachineClient('cli-token', makeMachine('failover-shutdown'))
 

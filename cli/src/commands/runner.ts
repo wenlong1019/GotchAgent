@@ -196,13 +196,13 @@ export const runnerCommand: CommandDefinition = {
         }
 
         console.log(`
-${chalk.bold('hapi runner')} - Runner management
+${chalk.bold('gotchagent runner')} - Runner management
 
 ${chalk.bold('Usage:')}
-  hapi runner start              Start the runner (replaces existing runner)
-  hapi runner stop               Stop the runner (sessions stay alive)
-  hapi runner status             Show runner status
-  hapi runner list               List active sessions
+  gotchagent runner start              Start the runner (replaces existing runner)
+  gotchagent runner stop               Stop the runner (sessions stay alive)
+  gotchagent runner status             Show runner status
+  gotchagent runner list               List active sessions
 
 ${chalk.bold('Options:')}
   --workspace-root <path>        Restrict the runner to this directory.
@@ -211,13 +211,13 @@ ${chalk.bold('Options:')}
                                  Supports \`~\` / \`~/foo\` expansion.
                                  Omit to leave browsing off (legacy mode).
 
-  If you want to kill all hapi related processes run 
-  ${chalk.cyan('hapi doctor clean')}
+  If you want to kill all GotchAgent processes, run
+  ${chalk.cyan('gotchagent doctor clean')}
 
 ${chalk.bold('Note:')} The runner runs in the background and manages Claude sessions.
-Running ${chalk.cyan('hapi runner start')} stops any existing runner first so new flags and environment variables take effect.
+Running ${chalk.cyan('gotchagent runner start')} stops any existing runner first so new flags and environment variables take effect.
 
-${chalk.bold('To clean up runaway processes:')} Use ${chalk.cyan('hapi doctor clean')}
+${chalk.bold('To clean up runaway processes:')} Use ${chalk.cyan('gotchagent doctor clean')}
 `)
     }
 }

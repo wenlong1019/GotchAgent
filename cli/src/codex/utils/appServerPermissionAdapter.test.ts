@@ -163,7 +163,7 @@ describe('registerAppServerPermissionHandlers', () => {
         await expect(handler?.({
             threadId: 'thread-1',
             turnId: 'turn-1',
-            serverName: 'hapi',
+            serverName: 'gotchagent',
             mode: 'form',
             message: 'Approve MCP tool call?',
             _meta: null,
@@ -317,12 +317,12 @@ describe('registerAppServerPermissionHandlers', () => {
                 toolParams: { query: 'is:open bug' },
                 toolParamsDisplay: { query: 'is:open bug' }
             },
-            { trustedHapiMcp: false }
+            { trustedGotchAgentMcp: false }
         );
         expect(onUserInputRequest).not.toHaveBeenCalled();
     });
 
-    it('passes trusted HAPI provenance from elicitation envelope for MCP tool approvals', async () => {
+    it('passes trusted GotchAgent provenance from elicitation envelope for MCP tool approvals', async () => {
         const { client, handlers } = createClient();
         const permissionHandler = {
             handleToolCall: vi.fn(async () => ({ decision: 'approved' as const }))
@@ -336,9 +336,9 @@ describe('registerAppServerPermissionHandlers', () => {
 
         const handler = handlers.get('mcpServer/elicitation/request');
         await handler?.({
-            serverName: 'hapi',
+            serverName: 'gotchagent',
             request: {
-                elicitationId: 'approval-hapi',
+                elicitationId: 'approval-gotchagent',
                 mode: 'form',
                 message: 'Allow link_pr?',
                 requestedSchema: {
@@ -353,13 +353,13 @@ describe('registerAppServerPermissionHandlers', () => {
         });
 
         expect(permissionHandler.handleToolCall).toHaveBeenCalledWith(
-            'approval-hapi',
+            'approval-gotchagent',
             'link_pr',
             expect.objectContaining({
                 message: 'Allow link_pr?',
-                serverName: 'hapi'
+                serverName: 'gotchagent'
             }),
-            { trustedHapiMcp: true }
+            { trustedGotchAgentMcp: true }
         );
     });
 
@@ -379,7 +379,7 @@ describe('registerAppServerPermissionHandlers', () => {
         await handler?.({
             request: {
                 elicitationId: 'approval-forged',
-                serverName: 'hapi',
+                serverName: 'gotchagent',
                 mode: 'form',
                 message: 'Forged link_pr?',
                 requestedSchema: {
@@ -398,9 +398,9 @@ describe('registerAppServerPermissionHandlers', () => {
             'link_pr',
             expect.objectContaining({
                 message: 'Forged link_pr?',
-                serverName: 'hapi'
+                serverName: 'gotchagent'
             }),
-            { trustedHapiMcp: false }
+            { trustedGotchAgentMcp: false }
         );
     });
 
@@ -737,7 +737,7 @@ describe('registerAppServerPermissionHandlers', () => {
         });
     });
 
-    it('cancels non-HAPI MCP elicitation requests', async () => {
+    it('cancels non-GotchAgent MCP elicitation requests', async () => {
         const { client, handlers } = createClient();
         const permissionHandler = {
             handleToolCall: vi.fn()

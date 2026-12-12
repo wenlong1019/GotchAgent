@@ -1,4 +1,4 @@
-import type { DshModelsResponse } from '@hapi/protocol/apiTypes'
+import type { DshModelsResponse } from '@gotchagent/protocol/apiTypes'
 import { createDshBackend } from '@/dsh/utils/dshBackend'
 
 export type ListDshModelsForMachineResponse = DshModelsResponse

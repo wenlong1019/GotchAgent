@@ -1,9 +1,9 @@
 /**
- * Cross-platform HAPI CLI spawning utility
+ * Cross-platform GotchAgent CLI spawning utility
  *
  * ## Background
  *
- * HAPI CLI runs in two modes:
+ * GotchAgent CLI runs in two modes:
  * 1. **Compiled binary**: A single executable built with `bun build --compile`
  * 2. **Development mode**: Running TypeScript directly via `bun`
  *
@@ -20,7 +20,7 @@
  *
  * ## Cross-Platform Support
  *
- * This utility handles spawning HAPI CLI subprocesses (for runner processes)
+ * This utility handles spawning GotchAgent CLI subprocesses (for runner processes)
  * in a cross-platform way, detecting the current runtime mode and using
  * the appropriate command and arguments.
  */
@@ -34,9 +34,9 @@ import { existsSync } from 'node:fs';
 import { DISCLAIM_RESPONSIBILITY_ENV, shouldDisclaimResponsibility } from '@/runtime/disclaimExec';
 import { canDisclaimForChildren } from '@/runtime/responsibility';
 
-const HAPI_CLI_EXECUTABLE_ENV = 'HAPI_CLI_EXECUTABLE';
+const GOTCHAGENT_CLI_EXECUTABLE_ENV = 'GOTCHAGENT_CLI_EXECUTABLE';
 
-// Bun-compiled HAPI binaries die during runtime init (before any JS runs) when
+// Bun-compiled GotchAgent binaries die during runtime init (before any JS runs) when
 // the inherited RLIMIT_NOFILE soft limit is low. Launch Services (launchd)
 // defaults the soft limit to 2560/10240, so every child spawned from a
 // runner that launchd (or a launchd-spawned guard) started crashes at startup
@@ -162,7 +162,7 @@ function resolveInvokedCwd(cwd: SpawnOptions['cwd']): string {
     return isCrossPlatformAbsolutePath(normalizedCwd) ? normalizedCwd : resolve(normalizedCwd);
   }
 
-  const inheritedInvokedCwd = process.env.HAPI_INVOKED_CWD?.trim();
+  const inheritedInvokedCwd = process.env.GOTCHAGENT_INVOKED_CWD?.trim();
   if (inheritedInvokedCwd && isCrossPlatformAbsolutePath(inheritedInvokedCwd)) {
     return inheritedInvokedCwd;
   }
@@ -171,7 +171,7 @@ function resolveInvokedCwd(cwd: SpawnOptions['cwd']): string {
 }
 
 export function resolveHappyCliExecutable(): string {
-  const override = process.env[HAPI_CLI_EXECUTABLE_ENV]?.trim();
+  const override = process.env[GOTCHAGENT_CLI_EXECUTABLE_ENV]?.trim();
   if (override && isCrossPlatformAbsolutePath(override) && existsSync(override)) {
     return override;
   }
@@ -206,16 +206,16 @@ export function getHappyCliCommand(args: string[]): HappyCliCommand {
   if (isBunRuntime) {
     // Bun can run TypeScript directly.
     // Force Bun's cwd to the CLI project root so alias resolution via bunfig.toml
-    // keeps working even when external tools launch HAPI from another workspace.
+    // keeps working even when external tools launch GotchAgent from another workspace.
     return {
       command: process.execPath,
       args: ['--cwd', projectRoot, entrypoint, ...args]
     };
   }
 
-  // When vitest runs under Node.js, HAPI_BUN_EXEC can point to the bun binary so that
+  // When vitest runs under Node.js, GOTCHAGENT_BUN_EXEC can point to the bun binary so that
   // spawned CLI child processes still run under bun (which is required for TypeScript entrypoints).
-  const bunExecOverride = process.env['HAPI_BUN_EXEC']?.trim();
+  const bunExecOverride = process.env['GOTCHAGENT_BUN_EXEC']?.trim();
   if (bunExecOverride && isCrossPlatformAbsolutePath(bunExecOverride) && existsSync(bunExecOverride)) {
     return {
       command: bunExecOverride,
@@ -239,16 +239,16 @@ export function spawnHappyCLI(args: string[], options: SpawnOptions = {}): Child
     directory = process.cwd()
   }
   // Note: We're executing the current runtime with the calculated entrypoint path below,
-  // bypassing the 'hapi' wrapper that would normally be found in the shell's PATH.
-  // However, we log it as 'hapi' here because other engineers are typically looking
-  // for when "hapi" was started and don't care about the underlying node process
+  // bypassing the 'gotchagent' wrapper that would normally be found in the shell's PATH.
+  // However, we log it as 'gotchagent' here because other engineers are typically looking
+  // for when "gotchagent" was started and don't care about the underlying node process
   // details and flags we use to achieve the same result.
-  const fullCommand = `hapi ${args.join(' ')}`;
+  const fullCommand = `gotchagent ${args.join(' ')}`;
   // A detached process outlives its spawner. On macOS, when the spawner's
   // responsible process goes away with it (launchd-managed runner, or its npm
   // launcher), the child must not keep it (see runtime/disclaimExec.ts).
   const disclaimResponsibility = shouldDisclaimResponsibility(process.platform, options.detached, canDisclaimForChildren);
-  logger.debug(`[SPAWN HAPI CLI] Spawning: ${fullCommand} in ${directory}${disclaimResponsibility ? ' (macOS responsibility disclaim requested)' : ''}`);
+  logger.debug(`[SPAWN GotchAgent CLI] Spawning: ${fullCommand} in ${directory}${disclaimResponsibility ? ' (macOS responsibility disclaim requested)' : ''}`);
 
   const compiledMode = isBunCompiled();
   const { command: spawnCommand, args: spawnArgs } = getHappyCliCommand(args);
@@ -258,7 +258,7 @@ export function spawnHappyCLI(args: string[], options: SpawnOptions = {}): Child
     const entrypoint = spawnArgs.find((arg) => arg.endsWith('index.ts'));
     if (entrypoint && !existsSync(entrypoint)) {
       const errorMessage = `Entrypoint ${entrypoint} does not exist`;
-      logger.debug(`[SPAWN HAPI CLI] ${errorMessage}`);
+      logger.debug(`[SPAWN GotchAgent CLI] ${errorMessage}`);
       throw new Error(errorMessage);
     }
   }
@@ -269,12 +269,12 @@ export function spawnHappyCLI(args: string[], options: SpawnOptions = {}): Child
   const finalEnv = { ...process.env, ...options.env };
   let shouldSetEnv = false;
   if (compiledMode) {
-    finalEnv[HAPI_CLI_EXECUTABLE_ENV] = spawnCommand;
+    finalEnv[GOTCHAGENT_CLI_EXECUTABLE_ENV] = spawnCommand;
     shouldSetEnv = true;
   } else {
-    const invokedCwd = finalEnv.HAPI_INVOKED_CWD?.trim();
+    const invokedCwd = finalEnv.GOTCHAGENT_INVOKED_CWD?.trim();
     const hasExplicitCwd = 'cwd' in options && options.cwd !== undefined;
-    finalEnv.HAPI_INVOKED_CWD = hasExplicitCwd
+    finalEnv.GOTCHAGENT_INVOKED_CWD = hasExplicitCwd
       ? resolveInvokedCwd(options.cwd)
       : invokedCwd && isCrossPlatformAbsolutePath(invokedCwd)
         ? invokedCwd
@@ -295,8 +295,8 @@ export function spawnHappyCLI(args: string[], options: SpawnOptions = {}): Child
   }
   // Only Bun-compiled binaries crash at low RLIMIT_NOFILE (plain `bun` runs
   // fine) — dev-mode spawns keep their direct command line.
-  // Applied after the env assembly above so HAPI_CLI_EXECUTABLE keeps pointing
-  // at the real hapi binary even when the exec line is wrapped.
+  // Applied after the env assembly above so GOTCHAGENT_CLI_EXECUTABLE keeps pointing
+  // at the real gotchagent binary even when the exec line is wrapped.
   const bumped = compiledMode ? applyNofileBump(spawnCommand, spawnArgs) : { command: spawnCommand, args: spawnArgs };
   return spawn(bumped.command, bumped.args, finalOptions);
 }

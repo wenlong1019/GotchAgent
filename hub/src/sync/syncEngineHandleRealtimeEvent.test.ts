@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { WORK_GRAPH_MAX_SUMMARY } from '@hapi/protocol'
-import type { SessionPatch, SyncEvent } from '@hapi/protocol/types'
+import { WORK_GRAPH_MAX_SUMMARY } from '@gotchagent/protocol'
+import type { SessionPatch, SyncEvent } from '@gotchagent/protocol/types'
 import { RpcRegistry } from '../socket/rpcRegistry'
 import { Store } from '../store'
 import { SessionCache } from './sessionCache'
@@ -186,7 +186,7 @@ describe('SyncEngine.handleRealtimeEvent notify → work-graph ingest', () => {
                             message: {
                                 content: [{
                                     type: 'text',
-                                    text: 'Done.\n\nAGENT_NOTIFY_SUMMARY {"status":"done","summary":"Wired through engine","project":"hapi"}'
+                                    text: 'Done.\n\nAGENT_NOTIFY_SUMMARY {"status":"done","summary":"Wired through engine","project":"gotchagent"}'
                                 }]
                             }
                         }
@@ -227,7 +227,7 @@ describe('SyncEngine.handleRealtimeEvent notify → work-graph ingest', () => {
                             message: {
                                 content: [{
                                     type: 'text',
-                                    text: `Update.\n\nAGENT_NOTIFY_SUMMARY {"status":"${status}","summary":"s-${status}","project":"hapi"}`
+                                    text: `Update.\n\nAGENT_NOTIFY_SUMMARY {"status":"${status}","summary":"s-${status}","project":"gotchagent"}`
                                 }]
                             }
                         }

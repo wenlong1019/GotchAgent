@@ -4,7 +4,7 @@ import { useChatCodeWrapScroll, type ChatCodeWrapScroll } from '@/components/Ass
 import { restoreCodeWrapScroll } from '@/lib/code-wrap-scroll'
 
 function getCodeWrapStorageKey(): string {
-    return 'hapi-code-wrap'
+    return 'gotchagent-code-wrap'
 }
 
 // `storage` events only fire in *other* browsing contexts (tabs/windows),

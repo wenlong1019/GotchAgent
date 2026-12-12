@@ -30,7 +30,7 @@ describe('extractSessionCitationIds', () => {
     })
 
     it('extracts id from empty-title Copy-reference form', () => {
-        expect(extractSessionCitationIds(`See HAPI session /sessions/${UUID} for context`)).toEqual([
+        expect(extractSessionCitationIds(`See GotchAgent session /sessions/${UUID} for context`)).toEqual([
             UUID,
         ])
     })
@@ -60,7 +60,7 @@ describe('extractSessionCitationIds', () => {
     })
 
     it('accepts BASE_URL-prefixed session paths', () => {
-        expect(extractSessionCitationIds(`(/hapi/sessions/${UUID})`)).toEqual([UUID])
+        expect(extractSessionCitationIds(`(/gotchagent/sessions/${UUID})`)).toEqual([UUID])
     })
 })
 
@@ -107,12 +107,12 @@ describe('normalizeSessionIdPrefix', () => {
 })
 
 describe('buildSessionCitationSteerInstruction', () => {
-    const text = buildSessionCitationSteerInstruction({ inspectTool: 'mcp__hapi__inspect_peer' })
+    const text = buildSessionCitationSteerInstruction({ inspectTool: 'mcp__gotchagent__inspect_peer' })
 
     it('explains citations, names the inspect tool, and limits who may be messaged', () => {
         expect(text).toContain('/sessions/<id>')
         expect(text).toContain('not a file')
-        expect(text).toContain('mcp__hapi__inspect_peer')
+        expect(text).toContain('mcp__gotchagent__inspect_peer')
         expect(text).toContain(PEER_CONTACT_SUMMARY)
     })
 
@@ -146,10 +146,10 @@ describe('peer tool contracts', () => {
         expect(PING_PEER_TOOL_DESCRIPTION).toContain('refused unless wake=true')
         expect(PEER_WAKE_PARAM_DESCRIPTION).toContain('Set true only when the user asked')
         expect(SPAWN_PEER_TOOL_DESCRIPTION).toContain('POST /api/machines/.../spawn')
-        expect(INSPECT_PEER_TOOL_DESCRIPTION).toContain('hapi inspect-peer')
-        expect(PING_PEER_TOOL_DESCRIPTION).toContain('hapi ping-peer')
-        expect(SPAWN_PEER_TOOL_DESCRIPTION).toContain('hapi spawn-peer')
-        expect(LIST_PEERS_TOOL_DESCRIPTION).toContain('hapi ping-peer --list')
+        expect(INSPECT_PEER_TOOL_DESCRIPTION).toContain('gotchagent inspect-peer')
+        expect(PING_PEER_TOOL_DESCRIPTION).toContain('gotchagent ping-peer')
+        expect(SPAWN_PEER_TOOL_DESCRIPTION).toContain('gotchagent spawn-peer')
+        expect(LIST_PEERS_TOOL_DESCRIPTION).toContain('gotchagent ping-peer --list')
     })
 
     it('keeps delivery guidance on the deliveryMode parameter only', () => {
@@ -194,7 +194,7 @@ describe('SPAWN_PEER_TOOL_DESCRIPTION', () => {
         expect(SPAWN_PEER_TOOL_DESCRIPTION.toLowerCase()).toMatch(/machine/)
         expect(SPAWN_PEER_TOOL_DESCRIPTION.toLowerCase()).toMatch(/hostname|uuid/)
         expect(SPAWN_PEER_TOOL_DESCRIPTION.toLowerCase()).not.toMatch(
-            /spawn a new hapi session on this machine and/
+            /spawn a new gotchagent session on this machine and/
         )
     })
 })

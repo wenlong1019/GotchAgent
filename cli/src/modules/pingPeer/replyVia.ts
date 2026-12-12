@@ -1,7 +1,7 @@
 /**
  * Where a peer's reply is awaited once a message has reached it.
  *
- * - `'caller'`: this session's hapi process watches the peer and posts the
+ * - `'caller'`: this session's gotchagent process watches the peer and posts the
  *   reply when its turn ends. What `waitForReply` has always done; it needs a
  *   process that stays up, and only some agents report a turn's end that way.
  * - `'hub'`: the hub posts the reply into this session when the peer's turn
@@ -18,7 +18,7 @@ export const PEER_REPLY_VIA_VALUES: readonly PeerReplyVia[] = ['caller', 'hub']
 /** Help text for the shell `--receipt` flag (ping-peer / spawn-peer). */
 export const PEER_RECEIPT_FLAG_HELP =
     '--receipt hub|caller   Where the peer\'s reply is awaited. hub: the hub posts it into this session when the ' +
-    'peer\'s turn ends (any agent flavor; survives restarts; needs HAPI_SESSION_ID). caller: this process waits for the ' +
+    'peer\'s turn ends (any agent flavor; survives restarts; needs GOTCHAGENT_SESSION_ID). caller: this process waits for the ' +
     'peer and posts the reply itself (may block for hours; only for agents that report a turn\'s end). ' +
     'Without it no reply is posted.'
 
@@ -95,7 +95,7 @@ export async function settlePeerReply(options: SettlePeerReplyOptions): Promise<
     }
     const callerSessionId = (options.callerSessionId ?? '').trim()
     if (!callerSessionId) {
-        return { mode: 'unavailable', forwarded: false, note: '; the calling session id is unknown (HAPI_SESSION_ID), so the reply cannot be posted back; check it with inspect_peer' }
+        return { mode: 'unavailable', forwarded: false, note: '; the calling session id is unknown (GOTCHAGENT_SESSION_ID), so the reply cannot be posted back; check it with inspect_peer' }
     }
 
     if (options.via === 'hub') {
@@ -138,7 +138,7 @@ export async function settlePeerReply(options: SettlePeerReplyOptions): Promise<
         const fallback = await settlePeerReply({ ...options, via: 'caller' })
         return {
             ...fallback,
-            note: `; the hub would not take the receipt (${reason}) — this session's hapi process watches instead${fallback.note.replace(/^; /, ': ')}`
+            note: `; the hub would not take the receipt (${reason}) — this session's gotchagent process watches instead${fallback.note.replace(/^; /, ': ')}`
         }
     }
 

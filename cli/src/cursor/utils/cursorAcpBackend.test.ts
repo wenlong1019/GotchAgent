@@ -70,8 +70,8 @@ describe('createCursorAcpBackend', () => {
 
 describe('resolveCursorNativeWorktreePath', () => {
     it('matches ~/.cursor/worktrees/<repo>/<name>', () => {
-        expect(resolveCursorNativeWorktreePath('/home/u/proj/hapi', 'feature-x')).toBe(
-            join(homedir(), '.cursor', 'worktrees', 'hapi', 'feature-x')
+        expect(resolveCursorNativeWorktreePath('/home/u/proj/gotchagent', 'feature-x')).toBe(
+            join(homedir(), '.cursor', 'worktrees', 'gotchagent', 'feature-x')
         );
     });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MessageDeliveryModeSchema } from '@hapi/protocol'
+import { MessageDeliveryModeSchema } from '@gotchagent/protocol'
 import { PeerDeliveryModeSchema } from './deliveryMode'
 import {
     PingPeerError,
@@ -1058,7 +1058,7 @@ describe('listPeerSessions auth failures', () => {
         expect(caught).toBeInstanceOf(PingPeerError)
         const message = (caught as InstanceType<typeof PingPeerError>).message
         expect(message).toMatch(/auth login/i)
-        expect(message).toMatch(/HAPI_API_URL/)
+        expect(message).toMatch(/GOTCHAGENT_API_URL/)
         expect(message).toMatch(/CLI_API_TOKEN|auth login/i)
     })
 })
@@ -1157,18 +1157,18 @@ describe('listSessions query params', () => {
 })
 
 
-describe('HAPI_DISABLE_PEER_TOOLS kill switch', () => {
-    const original = process.env.HAPI_DISABLE_PEER_TOOLS
+describe('GOTCHAGENT_DISABLE_PEER_TOOLS kill switch', () => {
+    const original = process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
 
     beforeEach(() => {
-        process.env.HAPI_DISABLE_PEER_TOOLS = '1'
+        process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = '1'
     })
 
     afterEach(() => {
         if (original === undefined) {
-            delete process.env.HAPI_DISABLE_PEER_TOOLS
+            delete process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
         } else {
-            process.env.HAPI_DISABLE_PEER_TOOLS = original
+            process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = original
         }
     })
 

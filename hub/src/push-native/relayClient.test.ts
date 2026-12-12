@@ -30,7 +30,7 @@ describe('RelayClient', () => {
             return new Response('{"ok":true}', { status: 200 })
         }) as unknown as typeof fetch
 
-        const client = new RelayClient('https://push.hapi.run', 'ios')
+        const client = new RelayClient('https://push.example.com', 'ios')
         const outcome = await client.send({
             token: 'a1b2c3',
             envelope: 'RU5DUllQVEVE',
@@ -39,7 +39,7 @@ describe('RelayClient', () => {
         })
 
         expect(outcome).toBe('sent')
-        expect(capturedUrl).toBe('https://push.hapi.run/v1/push')
+        expect(capturedUrl).toBe('https://push.example.com/v1/push')
         expect(capturedInit?.method).toBe('POST')
         expect((capturedInit?.headers as Record<string, string>)['content-type']).toBe('application/json')
         expect(JSON.parse(String(capturedInit?.body))).toEqual({
@@ -58,7 +58,7 @@ describe('RelayClient', () => {
             return new Response('{"ok":true}', { status: 200 })
         }) as unknown as typeof fetch
 
-        await new RelayClient('https://push.hapi.run', 'ios').send({ token: 't', envelope: 'e' })
+        await new RelayClient('https://push.example.com', 'ios').send({ token: 't', envelope: 'e' })
         expect(JSON.parse(capturedBody)).toEqual({ platform: 'ios', token: 't', envelope: 'e' })
     })
 

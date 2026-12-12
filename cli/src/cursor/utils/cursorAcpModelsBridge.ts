@@ -1,4 +1,4 @@
-import type { CursorModelSummary } from '@hapi/protocol/apiTypes';
+import type { CursorModelSummary } from '@gotchagent/protocol/apiTypes';
 
 export type CursorModelsSnapshot = {
     availableModels: CursorModelSummary[];

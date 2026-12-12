@@ -7,7 +7,7 @@
 
 import { logger } from "@/ui/logger";
 import { ApiSessionClient } from "@/api/apiSession";
-import type { PermissionModeOf, Flavors } from "@hapi/protocol/types";
+import type { PermissionModeOf, Flavors } from "@gotchagent/protocol/types";
 import {
     BasePermissionHandler,
     type AutoApprovalDecision,
@@ -35,7 +35,7 @@ type UserInputResult = {
 type PermissionResult = ToolPermissionResult | UserInputResult;
 
 export type CodexToolCallOptions = {
-    trustedHapiMcp?: boolean;
+    trustedGotchAgentMcp?: boolean;
 };
 
 type CodexPermissionHandlerOptions = {
@@ -125,7 +125,7 @@ export class CodexPermissionHandler extends BasePermissionHandler<PermissionResp
                 toolName,
                 toolCallId,
                 undefined,
-                options?.trustedHapiMcp ? { trustedHapiMcp: true } : undefined
+                options?.trustedGotchAgentMcp ? { trustedGotchAgentMcp: true } : undefined
             );
         if (autoDecision) {
             return Promise.resolve(this.completeAutoApproval(toolCallId, toolName, input, autoDecision));

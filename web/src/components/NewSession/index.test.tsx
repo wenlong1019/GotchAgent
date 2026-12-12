@@ -1157,7 +1157,7 @@ describe('NewSession launch preferences', () => {
     })
 
     it('does not preselect bypassPermissions for Claude from a legacy YOLO value owned by another flavor', async () => {
-        // hapi:newSession:yolo is a flavor-agnostic global key. The legacyYoloAgent
+        // gotchagent:newSession:yolo is a flavor-agnostic global key. The legacyYoloAgent
         // snapshot (captured once at mount, see index.tsx) is what stops a YOLO
         // toggle left on under cursor from silently preselecting bypassPermissions
         // the next time Claude is picked.
@@ -1330,7 +1330,7 @@ describe('NewSession launch preferences', () => {
         expect(mocks.spawnSession).toHaveBeenCalledTimes(1)
     })
 
-    it('imports the selected Pi history and resumes the canonical HAPI session', async () => {
+    it('imports the selected Pi history and resumes the canonical GotchAgent session', async () => {
         savePreferredAgent('pi')
         const piApi = {
             getPiSessions: vi.fn().mockResolvedValue({
@@ -1348,9 +1348,9 @@ describe('NewSession launch preferences', () => {
             importPiSessions: vi.fn().mockResolvedValue({
                 success: true,
                 machineId: 'machine-1',
-                results: [{ piSessionId: 'pi-native-1', hapiSessionId: 'hapi-imported-1', action: 'created', appended: 2 }]
+                results: [{ piSessionId: 'pi-native-1', gotchagentSessionId: 'gotchagent-imported-1', action: 'created', appended: 2 }]
             }),
-            reopenSession: vi.fn().mockResolvedValue({ ok: true, sessionId: 'hapi-imported-1', resumed: true })
+            reopenSession: vi.fn().mockResolvedValue({ ok: true, sessionId: 'gotchagent-imported-1', resumed: true })
         } as unknown as ApiClient
 
         renderWithQuery(
@@ -1369,13 +1369,13 @@ describe('NewSession launch preferences', () => {
         fireEvent.click(screen.getByTestId('select-pi-history'))
         fireEvent.click(screen.getByTestId('create'))
 
-        await waitFor(() => expect(mocks.onSuccess).toHaveBeenCalledWith('hapi-imported-1'))
+        await waitFor(() => expect(mocks.onSuccess).toHaveBeenCalledWith('gotchagent-imported-1'))
         expect(piApi.importPiSessions).toHaveBeenCalledWith({
             sessionIds: ['pi-native-1'],
             cwd: 'C:\\repo',
             machineId: 'machine-1'
         })
-        expect(piApi.reopenSession).toHaveBeenCalledWith('hapi-imported-1')
+        expect(piApi.reopenSession).toHaveBeenCalledWith('gotchagent-imported-1')
         expect(mocks.spawnSession).not.toHaveBeenCalled()
     })
 
@@ -1401,12 +1401,12 @@ describe('NewSession launch preferences', () => {
                 return {
                     success: true,
                     machineId: 'machine-1',
-                    results: [{ claudeSessionId: 'claude-native-1', hapiSessionId: 'hapi-claude-1', action: 'created', appended: 2 }]
+                    results: [{ claudeSessionId: 'claude-native-1', gotchagentSessionId: 'gotchagent-claude-1', action: 'created', appended: 2 }]
                 }
             }),
             reopenSession: vi.fn().mockImplementation(async () => {
                 calls.push('reopen')
-                return { ok: true, sessionId: 'hapi-claude-1', resumed: true }
+                return { ok: true, sessionId: 'gotchagent-claude-1', resumed: true }
             })
         } as unknown as ApiClient
 
@@ -1427,7 +1427,7 @@ describe('NewSession launch preferences', () => {
         fireEvent.click(screen.getByTestId('select-claude-history'))
         fireEvent.click(screen.getByTestId('create'))
 
-        await waitFor(() => expect(mocks.onSuccess).toHaveBeenCalledWith('hapi-claude-1'))
+        await waitFor(() => expect(mocks.onSuccess).toHaveBeenCalledWith('gotchagent-claude-1'))
         expect(claudeApi.importClaudeSessions).toHaveBeenCalledWith({
             sessionIds: ['claude-native-1'],
             cwd: 'C:\\repo',
@@ -1460,9 +1460,9 @@ describe('NewSession launch preferences', () => {
             importPiSessions: vi.fn().mockResolvedValue({
                 success: true,
                 machineId: machineB.id,
-                results: [{ piSessionId: 'pi-machine-b', hapiSessionId: 'hapi-machine-b', action: 'created', appended: 1 }]
+                results: [{ piSessionId: 'pi-machine-b', gotchagentSessionId: 'gotchagent-machine-b', action: 'created', appended: 1 }]
             }),
-            reopenSession: vi.fn().mockResolvedValue({ ok: true, sessionId: 'hapi-machine-b', resumed: true })
+            reopenSession: vi.fn().mockResolvedValue({ ok: true, sessionId: 'gotchagent-machine-b', resumed: true })
         } as unknown as ApiClient
 
         renderWithQuery(
@@ -1503,7 +1503,7 @@ describe('NewSession launch preferences', () => {
 
         fireEvent.click(screen.getByTestId('select-pi-history'))
         fireEvent.click(screen.getByTestId('create'))
-        await waitFor(() => expect(mocks.onSuccess).toHaveBeenCalledWith('hapi-machine-b'))
+        await waitFor(() => expect(mocks.onSuccess).toHaveBeenCalledWith('gotchagent-machine-b'))
         expect(piApi.importPiSessions).toHaveBeenCalledWith({
             sessionIds: ['pi-machine-b'],
             cwd: 'C:\\repo',
@@ -1531,8 +1531,8 @@ describe('NewSession launch preferences', () => {
                 success: false,
                 machineId: 'machine-1',
                 results: [
-                    { piSessionId: 'pi-native-1', hapiSessionId: 'hapi-1', action: 'created', appended: 1 },
-                    { piSessionId: 'pi-native-2', hapiSessionId: 'hapi-2', error: { code: 'session_active', message: 'active' } }
+                    { piSessionId: 'pi-native-1', gotchagentSessionId: 'gotchagent-1', action: 'created', appended: 1 },
+                    { piSessionId: 'pi-native-2', gotchagentSessionId: 'gotchagent-2', error: { code: 'session_active', message: 'active' } }
                 ]
             })
         } as unknown as ApiClient
@@ -1859,7 +1859,7 @@ describe('NewSession launch preferences', () => {
         }
     ] as const)('launches $agent with hub defaults over model and permission saved by older builds (#2063)', async ({ agent, stale, hub, expected }) => {
         savePreferredAgent(agent)
-        localStorage.setItem(`hapi:newSession:launchSettings:v1:machine-1:${agent}`, JSON.stringify({
+        localStorage.setItem(`gotchagent:newSession:launchSettings:v1:machine-1:${agent}`, JSON.stringify({
             ...stale,
             cursorSelectedBase: 'auto',
             effort: 'auto',
@@ -2014,7 +2014,7 @@ describe('NewSession launch preferences', () => {
                     }))
                 }
             }
-            expect(localStorage.getItem('hapi:newSession:yolo')).toBeNull()
+            expect(localStorage.getItem('gotchagent:newSession:yolo')).toBeNull()
         }
     )
 

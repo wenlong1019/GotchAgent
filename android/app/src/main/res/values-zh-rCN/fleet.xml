@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fleet_agents">Agent · %1$d</string>
+    <string name="fleet_nodes">%1$d 个节点在线</string>
+    <string name="fleet_refresh">刷新</string>
+    <string name="fleet_add">添加 Agent</string>
+    <string name="fleet_edit">编辑 Agent</string>
+    <string name="fleet_edit_named">编辑 %1$s</string>
+    <string name="fleet_remove">移除 Agent</string>
+    <string name="fleet_save">保存</string>
+    <string name="fleet_offline">离线</string>
+    <string name="fleet_no_nodes">请在节点上运行 gotchagent start 启动 Runner。</string>
+    <string name="fleet_empty">点 + 添加 Agent。</string>
+    <string name="fleet_update">Hub 有可用更新 · %1$s</string>
+    <string name="fleet_hint">请选择节点已授权的现有目录。ID 和 tmux 名称可使用字母、数字、短横线和下划线。</string>
+    <string name="fleet_bound">已绑定会话的 Agent 只能修改显示名称。</string>
+    <string name="fleet_confirm">从列表移除此 Agent？会话和文件将保留。</string>
+    <string name="fleet_id">Agent ID</string>
+    <string name="fleet_name">显示名称</string>
+    <string name="fleet_machine">节点</string>
+    <string name="fleet_profile">Codex 账号配置</string>
+    <string name="fleet_cwd">工作目录</string>
+    <string name="fleet_tmux">tmux 会话名</string>
+    <string name="fleet_model">模型（可选）</string>
+    <string name="fleet_no_profiles">请在此节点运行 gotchagent login 添加账号配置。</string>
+    <string name="fleet_conflict">列表已更新，请关闭编辑框后重新打开。</string>
+    <string name="fleet_connecting">正在接入 tmux…</string>
+    <string name="fleet_new">新会话</string>
+    <string name="fleet_history">历史会话</string>
+    <string name="fleet_no_history">暂无其他会话。</string>
+    <string name="fleet_reconnect">重新接入</string>
+    <string name="fleet_changed">Agent 连接已变化，请确认当前会话后再发送。</string>
+</resources>

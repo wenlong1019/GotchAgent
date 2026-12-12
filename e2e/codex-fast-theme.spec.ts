@@ -6,6 +6,16 @@ test('Fast toggle stays legible across light, dark, OLED and custom button color
     await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' })
     const toggle = page.getByRole('button', { name: 'Fast Mode' })
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    const placeholder = page.getByTestId('rich-composer-placeholder')
+    await expect(placeholder).toBeVisible()
+    expect(await placeholder.evaluate(el => Number.parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14)
+    const hint = page.locator('[data-fue-callout]')
+    await expect(hint).toBeVisible()
+    await expect.poll(async () => {
+        const card = await page.getByTestId('composer-card').boundingBox()
+        const panel = await hint.boundingBox()
+        return card && panel && (panel.y >= card.y + card.height || panel.y + panel.height <= card.y)
+    }).toBe(true)
 
     for (const theme of ['light', 'dark', 'oled', 'custom'] as const) {
         await page.evaluate((value) => {
@@ -36,4 +46,8 @@ test('Fast toggle stays legible across light, dark, OLED and custom button color
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Expand message editor' }).click()
+    await expect(hint).toHaveCount(0)
+    await page.getByRole('button', { name: 'Collapse message editor' }).click()
+    await expect(hint).toBeVisible()
 })

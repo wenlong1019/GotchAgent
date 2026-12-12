@@ -32,7 +32,7 @@ export async function fetchThroughAuthProxy(input: string, init?: RequestInit): 
 }
 
 export function buildAuthProxyReauthUrl(hubOrigin: string, now?: number): string {
-    return `${hubOrigin}/?hapi_reauth=${now ?? Date.now()}`
+    return `${hubOrigin}/?gotchagent_reauth=${now ?? Date.now()}`
 }
 
 export function openAuthProxySignIn(hubOrigin: string, win: Window = window): void {

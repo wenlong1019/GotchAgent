@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BLOCKED_ACK_REASON_MAX_CHARS } from '@hapi/protocol'
+import { BLOCKED_ACK_REASON_MAX_CHARS } from '@gotchagent/protocol'
 import { useTranslation } from '@/lib/use-translation'
 import { cn } from '@/lib/utils'
 

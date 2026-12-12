@@ -311,8 +311,8 @@ export function getEventPresentation(event: AgentEvent): EventPresentation {
         return {
             icon: '✓',
             text: auto
-                ? `HAPI auto-bridged after ${kind} — re-sent last user message`
-                : `HAPI bridged after ${kind} — re-sent last user message`
+                ? `GotchAgent auto-bridged after ${kind} — re-sent last user message`
+                : `GotchAgent bridged after ${kind} — re-sent last user message`
         }
     }
     try {

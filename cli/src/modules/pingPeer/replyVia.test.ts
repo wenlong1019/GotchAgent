@@ -68,14 +68,14 @@ describe('settlePeerReply', () => {
         expect(register).toHaveBeenCalledTimes(1)
         expect(h.forward).toHaveBeenCalledWith({ peerSessionId: 'child-1', taskLocalId: 'ping-peer-1', callerSessionId: 'home-1' })
         expect(result.mode).toBe('caller')
-        expect(result.note).toBe("; the hub would not take the receipt (register reply receipt failed: HTTP 404) — this session's hapi process watches instead: its reply will be posted here")
+        expect(result.note).toBe("; the hub would not take the receipt (register reply receipt failed: HTTP 404) — this session's gotchagent process watches instead: its reply will be posted here")
 
         // A caller that cannot report a turn's end gets no watch either; it is told so.
         const unsupported = harness({ registerReceipt: vi.fn(async () => { throw refused(403, 'not allowed') }) })
         const r = await settlePeerReply(unsupported.base)
         expect(r.mode).toBe('unsupported')
         expect(unsupported.forward).not.toHaveBeenCalled()
-        expect(r.note).toBe("; the hub would not take the receipt (register reply receipt failed: not allowed) — this session's hapi process watches instead: claude peers do not report turn ends, so check the reply with inspect_peer")
+        expect(r.note).toBe("; the hub would not take the receipt (register reply receipt failed: not allowed) — this session's gotchagent process watches instead: claude peers do not report turn ends, so check the reply with inspect_peer")
     })
 
     it('explains instead of watching when the hub refused and the caller cannot keep a watch (shell)', async () => {

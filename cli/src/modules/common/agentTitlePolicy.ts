@@ -1,8 +1,8 @@
-import type { AgentTitlePolicy } from '@hapi/protocol'
+import type { AgentTitlePolicy } from '@gotchagent/protocol'
 
 /**
  * Hub agent-title policy from session bootstrap (tiann/hapi#271).
- * Env `HAPI_AGENT_TITLE_POLICY=name_once|allow_rename` overrides hub.
+ * Env `GOTCHAGENT_AGENT_TITLE_POLICY=name_once|allow_rename` overrides hub.
  */
 
 let hubPreference: AgentTitlePolicy | undefined
@@ -19,7 +19,7 @@ export function resetAgentTitlePolicyForTests(): void {
 export function getAgentTitlePolicy(
     env: NodeJS.ProcessEnv = process.env
 ): AgentTitlePolicy {
-    const raw = env.HAPI_AGENT_TITLE_POLICY
+    const raw = env.GOTCHAGENT_AGENT_TITLE_POLICY
     if (raw !== undefined && raw !== '') {
         const normalized = raw.trim().toLowerCase()
         if (normalized === 'name_once' || normalized === 'name-once' || normalized === 'once') {
@@ -39,7 +39,7 @@ export function isNameOnceAgentTitlePolicy(
 /**
  * Lock enforcement for change_title / display rename: hub preference only.
  * Env override stays for prompt steer via {@link isNameOnceAgentTitlePolicy},
- * so HAPI_AGENT_TITLE_POLICY=allow_rename cannot ignore a live hub lock (#2831).
+ * so GOTCHAGENT_AGENT_TITLE_POLICY=allow_rename cannot ignore a live hub lock (#2831).
  */
 export function isNameOnceTitleLockEnforced(): boolean {
     return hubPreference === 'name_once'

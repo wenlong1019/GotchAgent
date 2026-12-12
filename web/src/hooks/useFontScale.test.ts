@@ -27,7 +27,7 @@ describe('useFontScale', () => {
         act(() => result.current.setFontScale(scale))
 
         expect(document.documentElement.style.getPropertyValue('--app-font-scale')).toBe(String(scale))
-        expect(window.localStorage.getItem('hapi-font-scale')).toBe(String(scale))
+        expect(window.localStorage.getItem('gotchagent-font-scale')).toBe(String(scale))
         unmount()
 
         document.documentElement.style.removeProperty('--app-font-scale')
@@ -40,7 +40,7 @@ describe('useFontScale', () => {
     })
 
     it('falls back to 100% for an unsupported stored scale', () => {
-        window.localStorage.setItem('hapi-font-scale', '1.4')
+        window.localStorage.setItem('gotchagent-font-scale', '1.4')
         initializeFontScale()
         expect(document.documentElement.style.getPropertyValue('--app-font-scale')).toBe('1')
     })

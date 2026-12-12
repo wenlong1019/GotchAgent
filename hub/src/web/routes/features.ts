@@ -1,5 +1,5 @@
-import { FeaturesPatchRequestSchema } from '@hapi/protocol'
-import type { PrChipDisplayProfile } from '@hapi/protocol'
+import { FeaturesPatchRequestSchema } from '@gotchagent/protocol'
+import type { PrChipDisplayProfile } from '@gotchagent/protocol'
 import { Hono } from 'hono'
 import { getConfiguration, type ConfigSource } from '../../configuration'
 import { loadPrChipDisplayProfile } from '../../config/prChipDisplay'
@@ -67,7 +67,7 @@ export function createFeaturesRoutes(deps: FeaturesRouteDeps = defaultDeps()): H
         if (parsed.data.githubPrAwareness !== undefined) {
             if (current.source === 'env') {
                 return c.json({
-                    error: 'githubPrAwareness is pinned by HAPI_GITHUB_PR_AWARENESS',
+                    error: 'githubPrAwareness is pinned by GOTCHAGENT_GITHUB_PR_AWARENESS',
                     code: 'feature_pinned_by_env'
                 }, 409)
             }

@@ -4,8 +4,8 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import type { OpenCodeRewindOperation } from '@hapi/protocol/schemas'
-import type { OpenCodeRewindReport } from '@hapi/protocol/apiTypes'
+import type { OpenCodeRewindOperation } from '@gotchagent/protocol/schemas'
+import type { OpenCodeRewindReport } from '@gotchagent/protocol/apiTypes'
 import { OpenCodeRewind, OpenCodeRuntimeGate } from '../opencode/rewind'
 import { MessageQueue2 } from '../utils/MessageQueue2'
 import { getProcessStartMarker } from '../utils/process'
@@ -785,7 +785,7 @@ describe('ApiSessionClient incoming user messages', () => {
                 return Response.json({ data:{ id:'native' } })
             })
             const gate = new OpenCodeRuntimeGate()
-            const options = { directory, hapiSessionId:id, workerId:'worker', gate, baseUrl:'http://synthetic-native',
+            const options = { directory, gotchagentSessionId:id, workerId:'worker', gate, baseUrl:'http://synthetic-native',
                 nativeSessionId:'native', headers:{}, request:nativeRequest, report:(report:OpenCodeRewindReport) => client.reportOpenCodeRewind(report),
                 getAuthoritativeOperation: async () => { if (!await client.refreshMetadata()) throw new Error('refresh failed'); return client.getMetadata()?.opencodeRewind },
                 flush:async () => true, isIdle:() => true,
@@ -1002,7 +1002,7 @@ describe('ApiSessionClient incoming user messages', () => {
         } finally { response.resolve({ messages: [] }); client.close() }
     })
 
-    describe('HAPI7-CURSOR-R2 invocation contract', () => {
+    describe('GotchAgent7-CURSOR-R2 invocation contract', () => {
         const committed = { path: '/tmp', host: 'test', flavor: 'opencode' as const, opencodeRewind: {
             operationId: 'invocation-contract', nativeSessionId: 'native', workerId: 'worker', requestedLocalId: 'removed',
             nativeMessageId: 'native-removed', cutoffSeq: 3, sourceEpoch: 0, sourceMaxSeq: 9,
@@ -1128,7 +1128,7 @@ describe('ApiSessionClient incoming user messages', () => {
             })
     })
 
-    describe('HAPI7-CURSOR-R1 unscanned recovery floor', () => {
+    describe('GotchAgent7-CURSOR-R1 unscanned recovery floor', () => {
         const metadata = (operationId = 'floor-a', cutoffSeq = 3) => ({
             path: '/tmp', host: 'test', flavor: 'opencode' as const,
             opencodeRewind: {
@@ -1437,7 +1437,7 @@ describe('ApiSessionClient incoming user messages', () => {
         })
         const gate = new OpenCodeRuntimeGate()
         const rewind = new OpenCodeRewind({
-            directory: mkdtempSync(join(tmpdir(), 'api-rewind-delivery-')), hapiSessionId: client.sessionId,
+            directory: mkdtempSync(join(tmpdir(), 'api-rewind-delivery-')), gotchagentSessionId: client.sessionId,
             workerId: 'worker', gate, baseUrl: 'http://synthetic-native', nativeSessionId: 'native', headers: {},
             request: nativeRequest, report: report => client.reportOpenCodeRewind(report),
             getAuthoritativeOperation: async () => { if (!await client.refreshMetadata()) throw new Error('refresh failed'); return client.getMetadata()?.opencodeRewind },
@@ -1893,7 +1893,7 @@ describe('isExternalUserMessage', () => {
     })
 })
 
-describe('IncomingMessageFilter (HAPI Bot R3 finding #1)', () => {
+describe('IncomingMessageFilter (GotchAgent Bot R3 finding #1)', () => {
     it('accepts a mature scheduled message whose seq is below the latest cursor', () => {
         // schedule seq=10, immediate seq=11 acks first → cursor=11.
         // seq=10 matures: seq-only dedup would drop it; id-based dedup must accept.

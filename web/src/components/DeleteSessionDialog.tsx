@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AttachedJobSchema, type AttachedJob } from '@hapi/protocol'
+import { AttachedJobSchema, type AttachedJob } from '@gotchagent/protocol'
 import { ApiError, apiErrorMessage, type ApiClient } from '@/api/client'
 import { useIsMutating } from '@tanstack/react-query'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'

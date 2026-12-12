@@ -2,7 +2,7 @@
  * Doctor command implementation
  * 
  * Provides comprehensive diagnostics and troubleshooting information
- * for hapi CLI including configuration, runner status, logs, and links
+ * for gotchagent CLI including configuration, runner status, logs, and links
  */
 
 import chalk from 'chalk'
@@ -24,9 +24,9 @@ import packageJson from '../../package.json'
 export function getEnvironmentInfo(): Record<string, any> {
     return {
         PWD: process.env.PWD,
-        HAPI_HOME: process.env.HAPI_HOME,
-        HAPI_API_URL: process.env.HAPI_API_URL,
-        HAPI_PROJECT_ROOT: process.env.HAPI_PROJECT_ROOT,
+        GOTCHAGENT_HOME: process.env.GOTCHAGENT_HOME,
+        GOTCHAGENT_API_URL: process.env.GOTCHAGENT_API_URL,
+        GOTCHAGENT_PROJECT_ROOT: process.env.GOTCHAGENT_PROJECT_ROOT,
         CLI_API_TOKEN_SET: Boolean(process.env.CLI_API_TOKEN),
         DANGEROUSLY_LOG_TO_SERVER_FOR_AI_AUTO_DEBUGGING: process.env.DANGEROUSLY_LOG_TO_SERVER_FOR_AI_AUTO_DEBUGGING,
         NODE_ENV: process.env.NODE_ENV,
@@ -134,13 +134,13 @@ export async function runDoctorCommand(filter?: 'all' | 'runner'): Promise<void>
         filter = 'all';
     }
     
-    console.log(chalk.bold.cyan('\n🩺 hapi CLI Doctor\n'));
+    console.log(chalk.bold.cyan('\n🩺 gotchagent CLI Doctor\n'));
 
     // For 'all' filter, show everything. For 'runner', only show runner-related info
     if (filter === 'all') {
         // Version and basic info
         console.log(chalk.bold('📋 Basic Information'));
-        console.log(`hapi CLI Version: ${chalk.green(packageJson.version)}`);
+        console.log(`gotchagent CLI Version: ${chalk.green(packageJson.version)}`);
         console.log(`Platform: ${chalk.green(process.platform)} ${process.arch}`);
         console.log(`Node.js Version: ${chalk.green(process.version)}`);
         console.log('');
@@ -162,15 +162,15 @@ export async function runDoctorCommand(filter?: 'all' | 'runner'): Promise<void>
 
         // Configuration
         console.log(chalk.bold('⚙️  Configuration'));
-        console.log(`hapi Home: ${chalk.blue(configuration.happyHomeDir)}`);
+        console.log(`gotchagent Home: ${chalk.blue(configuration.happyHomeDir)}`);
         console.log(`Bot URL: ${chalk.blue(configuration.apiUrl)}`);
         console.log(`Logs Dir: ${chalk.blue(configuration.logsDir)}`);
 
         // Environment
         console.log(chalk.bold('\n🌍 Environment Variables'));
         const env = getEnvironmentInfo();
-        console.log(`HAPI_HOME: ${env.HAPI_HOME ? chalk.green(env.HAPI_HOME) : chalk.gray('not set')}`);
-        console.log(`HAPI_API_URL: ${env.HAPI_API_URL ? chalk.green(env.HAPI_API_URL) : chalk.gray('not set')}`);
+        console.log(`GOTCHAGENT_HOME: ${env.GOTCHAGENT_HOME ? chalk.green(env.GOTCHAGENT_HOME) : chalk.gray('not set')}`);
+        console.log(`GOTCHAGENT_API_URL: ${env.GOTCHAGENT_API_URL ? chalk.green(env.GOTCHAGENT_API_URL) : chalk.gray('not set')}`);
         console.log(`CLI_API_TOKEN: ${env.CLI_API_TOKEN_SET ? chalk.green('set') : chalk.gray('not set')}`);
         console.log(`DANGEROUSLY_LOG_TO_SERVER: ${env.DANGEROUSLY_LOG_TO_SERVER_FOR_AI_AUTO_DEBUGGING ? chalk.yellow('ENABLED') : chalk.gray('not set')}`);
         console.log(`DEBUG: ${env.DEBUG ? chalk.green(env.DEBUG) : chalk.gray('not set')}`);
@@ -199,7 +199,7 @@ export async function runDoctorCommand(filter?: 'all' | 'runner'): Promise<void>
             console.log(chalk.green(`✓ CLI_API_TOKEN is set (from ${tokenSource})`));
         } else {
             console.log(chalk.red('❌ CLI_API_TOKEN is not set'));
-            console.log(chalk.gray('  Run `hapi auth login` to configure or set CLI_API_TOKEN env var'));
+            console.log(chalk.gray('  Run `gotchagent auth login` to configure or set CLI_API_TOKEN env var'));
         }
 
     }
@@ -231,10 +231,10 @@ export async function runDoctorCommand(filter?: 'all' | 'runner'): Promise<void>
             console.log(chalk.gray(JSON.stringify(state, null, 2)));
         }
 
-        // All hapi processes
+        // All gotchagent processes
         const allProcesses = await findAllHappyProcesses();
         if (allProcesses.length > 0) {
-            console.log(chalk.bold('\n🔍 All hapi CLI Processes'));
+            console.log(chalk.bold('\n🔍 All gotchagent CLI Processes'));
 
             // Group by type
             const grouped = allProcesses.reduce((groups, process) => {
@@ -269,12 +269,12 @@ export async function runDoctorCommand(filter?: 'all' | 'runner'): Promise<void>
                 });
             });
         } else {
-            console.log(chalk.red('❌ No hapi processes found'));
+            console.log(chalk.red('❌ No gotchagent processes found'));
         }
 
         if (filter === 'all' && allProcesses.length > 1) { // More than just current process
             console.log(chalk.bold('\n💡 Process Management'));
-            console.log(chalk.gray('To clean up runaway processes: hapi doctor clean'));
+            console.log(chalk.gray('To clean up runaway processes: gotchagent doctor clean'));
         }
     } catch (error) {
         console.log(chalk.red('❌ Error checking runner status'));

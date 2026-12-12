@@ -112,15 +112,15 @@ vi.mock('@/hooks/useColorTheme', () => ({
     ],
     getColorThemePreview: (theme: string) => theme === 'nord'
         ? { light: '#eceff4', dark: '#2e3440', accent: '#88c0d0' }
-        : { light: '#ffffff', dark: '#1c1c1e', accent: '#111827' },
+        : { light: '#ffffff', dark: '#111918', accent: '#09695e' },
 }))
 
 vi.mock('@tanstack/react-router', () => ({
     useNavigate: () => navigate,
 }))
 
-vi.mock('@hapi/protocol', async (importOriginal) => ({
-    ...await importOriginal<typeof import('@hapi/protocol')>(),
+vi.mock('@gotchagent/protocol', async (importOriginal) => ({
+    ...await importOriginal<typeof import('@gotchagent/protocol')>(),
     PROTOCOL_VERSION: 1,
 }))
 
@@ -437,7 +437,7 @@ describe('responsive settings pages', () => {
         expect(await screen.findByRole('checkbox', { name: 'Emit status summaries' })).toBeInTheDocument()
         expect(screen.getByRole('checkbox', { name: 'Show status summaries in chat' })).toBeInTheDocument()
         fireEvent.click(screen.getByRole('radio', { name: '简体中文' }))
-        expect(localStorage.getItem('hapi-lang')).toBe('zh-CN')
+        expect(localStorage.getItem('gotchagent-lang')).toBe('zh-CN')
         expect(screen.getByText('选择是否让受支持的智能体输出状态摘要，以及是否在聊天中显示。')).toBeInTheDocument()
     })
 
@@ -576,7 +576,7 @@ describe('responsive settings pages', () => {
     })
 
     it('renders the updated collapse-reasoning copy in Chinese', () => {
-        localStorage.setItem('hapi-lang', 'zh-CN')
+        localStorage.setItem('gotchagent-lang', 'zh-CN')
         renderPage(<SettingsChatPage />)
         expect(screen.getByRole('checkbox', { name: '思考默认折叠' })).not.toBeChecked()
         expect(screen.getByText('AI 思考内容默认保持折叠，流式输出期间也不会自动展开。')).toBeInTheDocument()
@@ -588,17 +588,22 @@ describe('responsive settings pages', () => {
         expect(screen.getByText('App Version')).toBeInTheDocument()
         expect(screen.getByText(String(__APP_VERSION__))).toBeInTheDocument()
         expect(screen.getByText('Protocol Version')).toBeInTheDocument()
-        expect(screen.getByRole('link', { name: 'hapi.run' })).toHaveAttribute('rel', 'noopener noreferrer')
+        const repo = screen.getByRole('link', { name: 'GitHub' })
+        expect(repo).toHaveAttribute('href', 'https://github.com/wenlong1019/GotchAgent')
+        expect(repo).toHaveAttribute('rel', 'noopener noreferrer')
+        expect(screen.getByRole('link', { name: /Android APK/ })).toHaveAttribute(
+            'href', 'https://github.com/wenlong1019/GotchAgent/releases/latest'
+        )
     })
 
     it('reports an invalid settings import file and keeps current settings', async () => {
-        localStorage.setItem('hapi-appearance', 'dark')
+        localStorage.setItem('gotchagent-appearance', 'dark')
         const { container } = renderPage(<SettingsAboutPage />)
         expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
         const input = container.querySelector('input[type="file"]') as HTMLInputElement
         fireEvent.change(input, { target: { files: [new File(['{}'], 'other.json', { type: 'application/json' })] } })
-        expect(await screen.findByRole('alert')).toHaveTextContent('not a HAPI settings export')
-        expect(localStorage.getItem('hapi-appearance')).toBe('dark')
+        expect(await screen.findByRole('alert')).toHaveTextContent('not a GotchAgent settings export')
+        expect(localStorage.getItem('gotchagent-appearance')).toBe('dark')
     })
 
     it('links common voice settings to full-page voices and advanced pages', () => {

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 
 async function capture(page: import('@playwright/test').Page, fileName: string) {
-    const directory = process.env.HAPI_SCREENSHOT_DIR
+    const directory = process.env.GOTCHAGENT_SCREENSHOT_DIR
     if (!directory) return
     await mkdir(directory, { recursive: true })
     await page.screenshot({ path: join(directory, fileName), fullPage: true })
@@ -43,7 +43,7 @@ test('renders and previews local and remote chat Markdown images', async ({ page
     await page.keyboard.press('Escape')
     await expect(remoteTrigger).toBeFocused()
 
-    const blockedImage = page.locator('[data-hapi-markdown-image-fallback="true"][aria-label="Blocked chart"]')
+    const blockedImage = page.locator('[data-gotchagent-markdown-image-fallback="true"][aria-label="Blocked chart"]')
     await expect(blockedImage).toHaveCount(1)
     await expect(page.getByRole('button', { name: /Blocked chart/i })).toHaveCount(0)
 })

@@ -4,7 +4,7 @@
  * REST pair matches other flavors (`/api/cursor/sessions`,
  * `/api/cursor/import-sessions`). List uses ListLocalSessions; import runs
  * PrepareCursorImport (ACP verify + legacy transplant) then creates an
- * attach-only HAPI row — Cursor scrollback comes from ACP resume, not
+ * attach-only GotchAgent row — Cursor scrollback comes from ACP resume, not
  * message backfill.
  */
 
@@ -19,7 +19,7 @@ import {
     buildImportedCursorSessionMetadata
 } from '../../cursor/cursorImportMetadata'
 import { pickImportMachine } from './localSessions/machinePick'
-import { MACHINE_CAPABILITIES } from '@hapi/protocol/runnerCapabilities'
+import { MACHINE_CAPABILITIES } from '@gotchagent/protocol/runnerCapabilities'
 
 const CURSOR_IMPORT_NAMESPACE_ERROR = 'Cursor session import is not available outside the default namespace'
 const NO_CURSOR_SESSION_SELECTED_ERROR = 'No Cursor sessions selected'
@@ -36,14 +36,14 @@ type CursorListItem = {
     file: string
     modifiedAt: number
     messageCount?: number
-    hapiSessionId?: string
+    gotchagentSessionId?: string
     sourceFormat?: string | null
     sizeBytes?: number | null
 }
 
 type CursorImportResult = {
     cursorSessionId: string
-    hapiSessionId?: string
+    gotchagentSessionId?: string
     action?: 'created' | 'updated' | 'unchanged'
     appended?: number
     error?: { code: string; message: string }
@@ -138,7 +138,7 @@ export function createCursorLocalSessionRoutes(options: {
                 file: summary.file,
                 modifiedAt: summary.modifiedAt,
                 messageCount: summary.messageCount,
-                hapiSessionId: already.get(summary.id),
+                gotchagentSessionId: already.get(summary.id),
                 sourceFormat: typeof extra.sourceFormat === 'string' ? extra.sourceFormat : null,
                 sizeBytes: typeof extra.sizeBytes === 'number' ? extra.sizeBytes : null
             }
@@ -209,7 +209,7 @@ export function createCursorLocalSessionRoutes(options: {
                     if (already) {
                         return {
                             cursorSessionId: sessionId,
-                            hapiSessionId: already,
+                            gotchagentSessionId: already,
                             action: 'unchanged',
                             appended: 0
                         }
@@ -236,7 +236,7 @@ export function createCursorLocalSessionRoutes(options: {
                     if (alreadyAfter) {
                         return {
                             cursorSessionId: sessionId,
-                            hapiSessionId: alreadyAfter,
+                            gotchagentSessionId: alreadyAfter,
                             action: 'unchanged',
                             appended: 0
                         }
@@ -253,7 +253,7 @@ export function createCursorLocalSessionRoutes(options: {
                         const created = engine.getOrCreateSession(randomUUID(), metadata, {}, namespace)
                         return {
                             cursorSessionId: sessionId,
-                            hapiSessionId: created.id,
+                            gotchagentSessionId: created.id,
                             action: 'created',
                             appended: 0
                         }

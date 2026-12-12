@@ -13,12 +13,12 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { platform, arch, homedir } from 'node:os'
 import { isBunCompiled } from '../utils/bunCompiled'
-import { APP_VERSION } from '@hapi/protocol'
+import { APP_VERSION } from '@gotchagent/protocol'
 
-function getHapiHome(): string {
-    return process.env.HAPI_HOME
-        ? process.env.HAPI_HOME.replace(/^~/, homedir())
-        : join(homedir(), '.hapi')
+function getGotchAgentHome(): string {
+    return process.env.GOTCHAGENT_HOME
+        ? process.env.GOTCHAGENT_HOME.replace(/^~/, homedir())
+        : join(homedir(), '.gotchagent')
 }
 
 function getPlatformDir(): string {
@@ -43,8 +43,8 @@ function getTunwgPath(): string {
     const tunwgBinary = isWin ? 'tunwg.exe' : 'tunwg'
 
     if (isBunCompiled()) {
-        const hapiHome = getHapiHome()
-        const runtimePath = join(hapiHome, 'runtime', APP_VERSION)
+        const gotchagentHome = getGotchAgentHome()
+        const runtimePath = join(gotchagentHome, 'runtime', APP_VERSION)
         return join(runtimePath, 'tools', 'tunwg', tunwgBinary)
     }
 
@@ -112,7 +112,7 @@ export class TunnelManager {
         const env: Record<string, string> = { ...process.env as Record<string, string> }
 
         if (!env.TUNWG_PATH) {
-            env.TUNWG_PATH = join(getHapiHome(), 'tunwg')
+            env.TUNWG_PATH = join(getGotchAgentHome(), 'tunwg')
         }
 
         if (this.config.apiDomain) {

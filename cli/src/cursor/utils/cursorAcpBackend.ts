@@ -1,6 +1,6 @@
 import { basename, join } from 'node:path';
 import { homedir } from 'node:os';
-import { cursorSpawnModelId } from '@hapi/protocol';
+import { cursorSpawnModelId } from '@gotchagent/protocol';
 import { AcpSdkBackend } from '@/agent/backends/acp';
 import { getAgentLaunchCommand } from '@/agent/agentLaunchCommand';
 

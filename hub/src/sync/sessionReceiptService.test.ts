@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { RegisterSessionReceiptRequest } from '@hapi/protocol'
-import { SESSION_RECEIPT_MAX_PENDING, buildSessionReceiptMessageLocalId } from '@hapi/protocol'
+import type { RegisterSessionReceiptRequest } from '@gotchagent/protocol'
+import { SESSION_RECEIPT_MAX_PENDING, buildSessionReceiptMessageLocalId } from '@gotchagent/protocol'
 import { Store } from '../store'
 import {
     computeSessionReceiptOutcome,
@@ -309,7 +309,7 @@ describe('SessionReceiptService: what settles a receipt', () => {
         h.advance(RECEIPT_IDLE_AFTER_READ_MS - MINUTE + 1)
         h.fire()
         await settle()
-        expect(h.sent.map((entry) => entry.localId)).toEqual([h.sent[0].localId, `hapi-receipt:${other.id}`])
+        expect(h.sent.map((entry) => entry.localId)).toEqual([h.sent[0].localId, `gotchagent-receipt:${other.id}`])
     })
 
     // A reply that is settled and only waiting for its parent to wake must not be held up by the worker's next job.
@@ -718,9 +718,9 @@ describe('SessionReceiptService: what the child reports itself', () => {
 describe('SessionReceiptService across a hub restart', () => {
     const tempDirs: string[] = []
     function restartableDir(): string {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-receipts-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-receipts-'))
         tempDirs.push(dir)
-        return join(dir, 'hapi.db')
+        return join(dir, 'gotchagent.db')
     }
     afterEach(() => {
         for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
@@ -810,7 +810,7 @@ describe('SessionReceiptService across a hub restart', () => {
         const receipt = first.service.register('worker', request())
         childTakes(first, 'worker', 'task-1', ['Sent, then the hub died.'])
         first.store.sessionReceipts.claim(receipt.id)
-        first.store.messages.addMessage('home', { role: 'user', content: { type: 'text', text: '[hapi receipt] Sent, then the hub died.' } }, buildSessionReceiptMessageLocalId(receipt.id))
+        first.store.messages.addMessage('home', { role: 'user', content: { type: 'text', text: '[gotchagent receipt] Sent, then the hub died.' } }, buildSessionReceiptMessageLocalId(receipt.id))
         first.store.close()
 
         const second = makeHarness({ dbPath, load: true })
@@ -1022,7 +1022,7 @@ describe('computeSessionReceiptOutcome', () => {
 
 describe('SessionReceiptService: review regressions', () => {
     it('delivers an already-settled reply after a hub restart even while the worker is busy on a later task', async () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-receipt-restart-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-receipt-restart-'))
         const dbPath = join(dir, 'hub.db')
         try {
             const first = makeHarness({ dbPath, wake: () => false })

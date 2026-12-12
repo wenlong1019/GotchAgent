@@ -9,7 +9,7 @@ describe('cursorLegacyEventConverter', () => {
     describe('parseCursorEvent', () => {
         it('parses system init event', () => {
             const line =
-                '{"type":"system","subtype":"init","apiKeySource":"login","cwd":"D:\\\\projects\\\\hapi","session_id":"cec26d70-d2d5-48ac-a88b-9e820eb201cf","timestamp_ms":1772422778942}';
+                '{"type":"system","subtype":"init","apiKeySource":"login","cwd":"D:\\\\projects\\\\gotchagent","session_id":"cec26d70-d2d5-48ac-a88b-9e820eb201cf","timestamp_ms":1772422778942}';
             const event = parseCursorEvent(line);
             expect(event).not.toBeNull();
             expect(event?.type).toBe('system');
@@ -241,7 +241,7 @@ describe('cursorLegacyEventConverter', () => {
             });
         });
 
-        // Regression for the second Major finding from the HAPI bot on
+        // Regression for the second Major finding from the GotchAgent bot on
         // PR #801: a legitimate AskQuestion whose prompt text (carried
         // in `function.arguments`) quotes the synthetic-skip marker -
         // e.g. an agent debugging this exact bug - must NOT be rewritten

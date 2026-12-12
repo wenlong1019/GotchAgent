@@ -22,7 +22,7 @@ import {
 } from '@/runtime/disclaimExec'
 import { canDisclaimForChildren } from '@/runtime/responsibility'
 import { getHappyCliCommand } from '@/utils/spawnHappyCLI'
-import type { AttachedJobPatch, AttachedJobUpsert } from '@hapi/protocol'
+import type { AttachedJobPatch, AttachedJobUpsert } from '@gotchagent/protocol'
 import {
     SessionJobError,
     SESSION_JOB_GATE,
@@ -87,14 +87,14 @@ export type ParsedJobArgs = {
 
 function showHelp(): void {
     console.log(`
-${chalk.bold('hapi job')} - Attach long-running work to a HAPI session (tiann/hapi#1404)
+${chalk.bold('gotchagent job')} - Attach long-running work to a GotchAgent session
 
 ${chalk.bold('When to use:')}
   ${SESSION_JOB_GATE.replaceAll('. ', '.\n  ')}
   Not thinking progress or in-agent background tools.
 
 ${chalk.bold('Agent contract:')}
-  Prefer ${chalk.bold('hapi job run')} — it heartbeats for you and marks completed/failed on exit.
+  Prefer ${chalk.bold('gotchagent job run')} — it heartbeats for you and marks completed/failed on exit.
   An idle agent cannot heartbeat; set-once jobs go amber after ~15m.
   ${chalk.bold('run/set require --progress')} unknown|fraction|until, except inferred numeric sleep countdowns.
   unknown → indeterminate stripes (no counts). fraction → remaining+total or done+total.
@@ -103,28 +103,28 @@ ${chalk.bold('Agent contract:')}
   ${chalk.bold('job update')}ing done/remaining (or use --progress unknown).
   Numeric ${chalk.bold('sleep N')} automatically infers ${chalk.bold('--progress until')} (supports multi-operand sleep N M).
   Never invent a fake percent.
-  Do not wrap hapi-restart-hub / stack-switch in job run (hub down → zombie running meter).
+  Do not wrap gotchagent-restart-hub / stack-switch in job run (hub down → zombie running meter).
 
 ${chalk.bold('Usage:')}
-  hapi job run <session> <job-key> --label <text> --progress unknown|fraction|until […] [--detach [--detach-log <path>]] -- <cmd>…
-  hapi job attach <session> <job-key> --pid <pid> --label <text> --progress unknown|fraction|until […]
-  hapi job set <session> <job-key> --label <text> --progress unknown|fraction|until […]
-  hapi job update <session> <job-key> [--expected-run-id UUID] [--remaining N] [--done N] [--total N] [--status running|completed|failed] [--wake-on-terminal] [--wake-prompt <text>] [--detail ...]
+  gotchagent job run <session> <job-key> --label <text> --progress unknown|fraction|until […] [--detach [--detach-log <path>]] -- <cmd>…
+  gotchagent job attach <session> <job-key> --pid <pid> --label <text> --progress unknown|fraction|until […]
+  gotchagent job set <session> <job-key> --label <text> --progress unknown|fraction|until […]
+  gotchagent job update <session> <job-key> [--expected-run-id UUID] [--remaining N] [--done N] [--total N] [--status running|completed|failed] [--wake-on-terminal] [--wake-prompt <text>] [--detail ...]
                        [--clear-remaining|--clear-done|--clear-total|--clear-unit|--clear-detail]
-  hapi job clear <session> <job-key> [--expected-run-id UUID]
-  hapi job list <session>
+  gotchagent job clear <session> <job-key> [--expected-run-id UUID]
+  gotchagent job list <session>
 
 ${chalk.bold('Detached supervisor (agent shells):')}
   ${chalk.bold('job run')} IS the long-lived supervisor — do not wrap it in ${chalk.bold('nohup … &')}
   and trust the shell exit code (that only means the fork succeeded). Prefer:
-    hapi job run … --detach --detach-log /tmp/job.log -- <cmd>…
+    gotchagent job run … --detach --detach-log /tmp/job.log -- <cmd>…
   Parent exits 0 only after the hub meter is registered; supervisor keeps heartbeating.
-  If you must background by hand: ${chalk.bold('setsid')} hapi job run … >log 2>&1 < /dev/null & disown
-  then verify with ${chalk.bold('hapi job list')} (empty list = never registered).
+  If you must background by hand: ${chalk.bold('setsid')} gotchagent job run … >log 2>&1 < /dev/null & disown
+  then verify with ${chalk.bold('gotchagent job list')} (empty list = never registered).
   If you see ${chalk.bold('unexpected flag: --progress')}, your CLI predates progress modes —
-  upgrade past tiann/hapi#1424 (do not keep using a stale /opt binary against new docs).
+  check the executable on PATH and update GotchAgent.
 
-${chalk.bold('Wake on terminal (tiann/hapi#1489, default off):')}
+${chalk.bold('Wake on terminal (default off):')}
   --wake-on-terminal   When the job hits completed/failed, hub resumes the owning
                        session and posts a prompt so an idle agent can continue.
   --wake-prompt TEXT   Optional prescription appended to the wake message.
@@ -149,7 +149,7 @@ ${chalk.bold('startedAt / elapsed:')}
   steal the older wrapper's PATCHes or DELETE the newer run.
 
 ${chalk.bold('Notes:')}
-  Hub-persisted. Prefer "$HAPI_SESSION_ID" when it matches the operator chat row
+  Hub-persisted. Prefer "$GOTCHAGENT_SESSION_ID" when it matches the operator chat row
   (/sessions/<id> in the web URL). Remote Cursor runner may export a worker-row id —
   pass that URL uuid explicitly (see docs/guide/session-jobs.md).
   Needs a hub/CLI that includes the job subcommand (soup / feat build — not every npm release).
@@ -158,7 +158,7 @@ ${chalk.bold('Notes:')}
   Docs: docs/guide/session-jobs.md
 
 ${chalk.bold('Env:')}
-  HAPI_API_URL / CLI_API_TOKEN (or ~/.hapi/settings.json via \`hapi auth login\`)
+  GOTCHAGENT_API_URL / CLI_API_TOKEN (or ~/.gotchagent/settings.json via \`gotchagent auth login\`)
 `)
 }
 
@@ -583,7 +583,7 @@ function formatCliJobLine(job: {
 }
 
 /**
- * Rebuild `hapi job run …` argv from the parsed struct (never filter process.argv).
+ * Rebuild `gotchagent job run …` argv from the parsed struct (never filter process.argv).
  * Avoids Bun `/$bunfs/` entry replay and accidental stripping of `--label --detach`.
  */
 export function buildJobRunCliArgs(parsed: ParsedJobArgs): string[] {
@@ -639,7 +639,7 @@ export function buildJobRunCliArgs(parsed: ParsedJobArgs): string[] {
 
 /**
  * Detach re-exec must use THIS process's binary — never an inherited
- * HAPI_CLI_EXECUTABLE (that can be an older build without the spawn gate).
+ * GOTCHAGENT_CLI_EXECUTABLE (that can be an older build without the spawn gate).
  */
 export function getDetachSupervisorCommand(cliArgs: string[]): { command: string; args: string[] } {
     if (isBunCompiled()) {
@@ -726,7 +726,7 @@ export async function launchDetachedJobRun(options: {
     sleepImpl?: (ms: number) => Promise<void>
     nowImpl?: () => number
 }): Promise<void> {
-    const handshakeDir = mkdtempSync(join(tmpdir(), 'hapi-job-detach-'))
+    const handshakeDir = mkdtempSync(join(tmpdir(), 'gotchagent-job-detach-'))
     try {
         chmodSync(handshakeDir, 0o700)
     } catch {
@@ -740,7 +740,7 @@ export async function launchDetachedJobRun(options: {
     // (not inside handshakeDir, which the supervisor removes after ack).
     let supervisorLog = options.detachLog
     if (!supervisorLog) {
-        const logDir = mkdtempSync(join(tmpdir(), 'hapi-job-detach-log-'))
+        const logDir = mkdtempSync(join(tmpdir(), 'gotchagent-job-detach-log-'))
         try {
             chmodSync(logDir, 0o700)
         } catch {
@@ -827,13 +827,13 @@ export async function launchDetachedJobRun(options: {
     // handoff as spawnHappyCLI (see runtime/disclaimExec.ts / cli/README.md).
     const supervisorEnv: NodeJS.ProcessEnv = {
         ...process.env,
-        HAPI_JOB_RUN_SUPERVISOR: '1',
-        HAPI_JOB_READY_FILE: readyFile,
-        HAPI_JOB_ACK_FILE: ackFile,
-        HAPI_JOB_CANCEL_FILE: cancelFile,
+        GOTCHAGENT_JOB_RUN_SUPERVISOR: '1',
+        GOTCHAGENT_JOB_READY_FILE: readyFile,
+        GOTCHAGENT_JOB_ACK_FILE: ackFile,
+        GOTCHAGENT_JOB_CANCEL_FILE: cancelFile,
         // Bun --cwd moves the supervisor into the CLI package root; keep the
         // launcher cwd for the eventual workload spawn.
-        HAPI_JOB_WORKLOAD_CWD: process.cwd()
+        GOTCHAGENT_JOB_WORKLOAD_CWD: process.cwd()
     }
     if (shouldDisclaimResponsibility(process.platform, true, canDisclaimForChildren)) {
         supervisorEnv[DISCLAIM_RESPONSIBILITY_ENV] = String(process.pid)
@@ -1019,7 +1019,7 @@ export async function handleJobCommand(args: string[]): Promise<void> {
     if (parsed.help || !parsed.action) {
         showHelp()
         if (!parsed.action && !parsed.help) {
-            throw new SessionJobError('bad_args', 'missing action; usage: hapi job set|update|clear|list|run ...')
+            throw new SessionJobError('bad_args', 'missing action; usage: gotchagent job set|update|clear|list|run ...')
         }
         return
     }
@@ -1089,7 +1089,7 @@ export async function handleJobCommand(args: string[]): Promise<void> {
         })
         // Heartbeat amber only applies to running meters.
         if (result.job.status === 'running') {
-            console.error(chalk.yellow('hapi job warning:'), SESSION_JOB_SET_STALE_WARNING)
+            console.error(chalk.yellow('gotchagent job warning:'), SESSION_JOB_SET_STALE_WARNING)
         }
         console.log(`set ${formatCliJobLine(result.job)}`)
         return
@@ -1142,7 +1142,7 @@ export async function handleJobCommand(args: string[]): Promise<void> {
         }
 
         // Parent side of --detach: re-exec without --detach, wait until hub set.
-        if (parsed.detach && process.env.HAPI_JOB_RUN_SUPERVISOR !== '1') {
+        if (parsed.detach && process.env.GOTCHAGENT_JOB_RUN_SUPERVISOR !== '1') {
             await launchDetachedJobRun({
                 detachLog: parsed.detachLog,
                 jobKey: parsed.jobKey,
@@ -1152,10 +1152,10 @@ export async function handleJobCommand(args: string[]): Promise<void> {
         }
 
         // Capture + clear handshake env so the supervised workload cannot inherit them.
-        const readyFile = process.env.HAPI_JOB_READY_FILE
-        const ackFile = process.env.HAPI_JOB_ACK_FILE
-        const cancelFile = process.env.HAPI_JOB_CANCEL_FILE
-        const workloadCwd = process.env.HAPI_JOB_WORKLOAD_CWD
+        const readyFile = process.env.GOTCHAGENT_JOB_READY_FILE
+        const ackFile = process.env.GOTCHAGENT_JOB_ACK_FILE
+        const cancelFile = process.env.GOTCHAGENT_JOB_CANCEL_FILE
+        const workloadCwd = process.env.GOTCHAGENT_JOB_WORKLOAD_CWD
         stripJobHandshakeEnv(process.env as Record<string, string | undefined>)
         const writeReadyError = (message: string) => {
             if (!readyFile) return
@@ -1297,7 +1297,7 @@ export async function handleJobCommand(args: string[]): Promise<void> {
     }
     console.log(`updated ${formatCliJobLine(result.job)}`)
     if (result.job.status === 'running' && result.job.remaining === 0) {
-        console.error(chalk.yellow('hapi job hint:'), SESSION_JOB_REMAINING_ZERO_HINT)
+        console.error(chalk.yellow('gotchagent job hint:'), SESSION_JOB_REMAINING_ZERO_HINT)
     }
 }
 
@@ -1309,11 +1309,11 @@ export const jobCommand: CommandDefinition = {
             await handleJobCommand(commandArgs)
         } catch (error) {
             if (error instanceof SessionJobError) {
-                console.error(chalk.red('hapi job:'), error.message)
+                console.error(chalk.red('gotchagent job:'), error.message)
                 process.exit(exitCodeForSessionJobError(error))
             }
             console.error(
-                chalk.red('hapi job:'),
+                chalk.red('gotchagent job:'),
                 error instanceof Error ? error.message : 'Unknown error'
             )
             if (process.env.DEBUG) {

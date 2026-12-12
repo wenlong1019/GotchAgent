@@ -9,10 +9,10 @@ import { withRetry } from '@/utils/time';
 import { listSlashCommands } from '@/modules/common/slashCommands';
 import { normalizeCodexModel } from '@/modules/common/codexModels';
 import { formatMessageWithAttachments } from '@/utils/attachmentFormatter';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
-import { ImplementCodexPlanRequestSchema, type ImplementCodexPlanResult } from '@hapi/protocol/apiTypes';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
+import { ImplementCodexPlanRequestSchema, type ImplementCodexPlanResult } from '@gotchagent/protocol/apiTypes';
 import { CodexAppServerClient, isIndeterminateError } from '../codexAppServerClient';
-import { buildHapiMcpBridge, type HapiMcpBridge } from '../utils/buildHapiMcpBridge';
+import { buildGotchAgentMcpBridge, type GotchAgentMcpBridge } from '../utils/buildGotchAgentMcpBridge';
 import { buildUserInputFromMessage } from '../utils/appServerConfig';
 import { resolveCodexPermissionModeConfig } from '../utils/permissionModeConfig';
 import { resolveCodexSlashCommand } from '../utils/slashCommands';
@@ -45,11 +45,11 @@ const SettingsSchema = z.object({
     personality: z.enum(['friendly', 'pragmatic', 'none']).optional()
 });
 
-/** One immutable HAPI identity + independent subscription for one root. */
+/** One immutable GotchAgent identity + independent subscription for one root. */
 export class SharedCodexRoot {
     readonly client: CodexAppServerClient;
     readonly session: ApiSessionClient;
-    bridge!: HapiMcpBridge;
+    bridge!: GotchAgentMcpBridge;
     threadId = '';
     private permissions!: SharedCodexPermissions;
     private asyncQuestions!: SharedCodexAsyncQuestions;
@@ -213,7 +213,7 @@ export class SharedCodexRoot {
     async prepare(): Promise<void> {
         // Descendants share this bridge. The projection applies successful
         // root title calls so a child cannot rename the parent session.
-        if (!this.host.attached) this.bridge = await buildHapiMcpBridge(this.session, { exportSessionEnv: false, emitTitleSummary: false,
+        if (!this.host.attached) this.bridge = await buildGotchAgentMcpBridge(this.session, { exportSessionEnv: false, emitTitleSummary: false,
             skillLookup: { workingDirectory: this.bootstrap.workingDirectory, flavor: 'codex' } });
         await initializeSharedClient(this.client);
         this.asyncQuestions = new SharedCodexAsyncQuestions(this.session, (threadId, text, id) => this.submitQuestionAnswer(threadId, text, id),
@@ -275,12 +275,12 @@ export class SharedCodexRoot {
         if (this.host.attached) throw new Error('An attached runtime cannot inject native configuration');
         return { ...params, cwd: params.cwd ?? this.bootstrap.workingDirectory,
             developerInstructions: params.developerInstructions ?? getCodexSystemPrompt(), config: {
-            ...record(params.config), 'mcp_servers.hapi': this.bridge.mcpServers.hapi,
-            'shell_environment_policy.set.HAPI_SESSION_ID': this.session.sessionId
+            ...record(params.config), 'mcp_servers.gotchagent': this.bridge.mcpServers.gotchagent,
+            'shell_environment_policy.set.GOTCHAGENT_SESSION_ID': this.session.sessionId
         } };
     }
     async bind(threadId: string, response: Record<string, unknown>, subscribe: boolean): Promise<void> {
-        if (this.threadId && this.threadId !== threadId) throw new Error('Cannot retarget a shared HAPI session');
+        if (this.threadId && this.threadId !== threadId) throw new Error('Cannot retarget a shared GotchAgent session');
         this.threadId = threadId;
         this.queue = new SharedCodexQueue(this.client, threadId, join(this.host.directory, `${this.session.sessionId}.queue.json`),
             (ids, steered) => {
@@ -300,7 +300,7 @@ export class SharedCodexRoot {
             // advertise a destructive operation we cannot make atomic yet.
             conversationHistory: { forkCurrent: !this.host.attached, forkAtMessage: !this.host.attached, forkLatestCompleted: false, rewindToMessage: false, forkPreview: true }
         } }));
-        this.session.updateAgentState(state => ({ ...state, controlledByUser: false, startingMode: undefined, ...(process.env.PANEFLEET_INITIAL_ID ? { fleetDrafts: {} } : {}), codexPlanProposalId: null, codexCompactionPendingMessageIds: [], requests: {},
+        this.session.updateAgentState(state => ({ ...state, controlledByUser: false, startingMode: undefined, ...(process.env.GOTCHAGENT_INITIAL_ID ? { fleetDrafts: {} } : {}), codexPlanProposalId: null, codexCompactionPendingMessageIds: [], requests: {},
             completedRequests: { ...state.completedRequests, ...Object.fromEntries(Object.entries(state.requests ?? {}).map(([id, request]) =>
                 [id, { ...request, completedAt: Date.now(), status: 'canceled' as const }])) }
         }));
@@ -460,7 +460,7 @@ export class SharedCodexRoot {
         this.stopAccepting();
         this.session.updateMetadata(metadata => ({ ...metadata, conversationHistoryDiverged: true,
             codexRuntime: { kind: 'attached', bindingId: metadata.codexRuntime?.bindingId ?? this.session.sessionId, state: 'history-changed' } }));
-        this.notice('Native history changed outside HAPI. This view is frozen; use hapi attach --new-view for a fresh projection.');
+        this.notice('Native history changed outside GotchAgent. This view is frozen; use gotchagent attach --new-view for a fresh projection.');
         void this.host.end(this, false, 'history-changed').catch(error => logger.debug('[Codex attached] history change', error));
     }
     private failAttached(): void {
@@ -470,7 +470,7 @@ export class SharedCodexRoot {
     }
     private lazyHistory(): boolean {
         if (this.host.attached || !this.threadId) return false;
-        const configured = (process.env.HAPI_CODEX_LAZY_HISTORY_IDS ?? '').trim();
+        const configured = (process.env.GOTCHAGENT_CODEX_LAZY_HISTORY_IDS ?? '').trim();
         return configured === '*' || configured.split(',').some(id => id.trim() === this.threadId);
     }
     async readThread(threadId = this.threadId, fullHistory = false): Promise<Record<string, unknown>> {
@@ -688,7 +688,7 @@ export class SharedCodexRoot {
             this.session.rpcHandlerManager.registerHandler(method, async (raw: unknown) => {
                 if (this.stopping) throw new Error('Codex execution is stopping; resume when inactive');
                 if (this.host.attached && ([RPC_METHODS.ClearConversation, RPC_METHODS.ForkConversation, RPC_METHODS.RewindConversation] as string[]).includes(method)) {
-                    throw new Error('Create/fork/revert this external thread in its owning desktop; HAPI only attaches');
+                    throw new Error('Create/fork/revert this external thread in its owning desktop; GotchAgent only attaches');
                 }
                 if (this.host.attached && method !== RPC_METHODS.KillSession) {
                     await this.refresh();
@@ -856,7 +856,7 @@ export class SharedCodexRoot {
             if (!first || !userMessageDisplayText(first)) continue;
             const id = string(first.clientId ?? first.clientUserMessageId) ?? (first.id ? `codex:${this.threadId}:user:${string(first.id)}` : undefined);
             // A batch submission's native client id is a synthetic
-            // hapi-batch-* alias while the hub rows are keyed by the original
+            // gotchagent-batch-* alias while the hub rows are keyed by the original
             // member ids, so resolve the same accepted boundary assertBoundary
             // does. An unproven batch version cannot name a hub row: fall back
             // to the caller's missing-cut behavior instead of the alias.
@@ -895,7 +895,7 @@ export class SharedCodexRoot {
             const child = await this.newConversation(); this.notice(`New conversation: /sessions/${child.session.sessionId}`); return null;
         }
         if (command === '/compact') { await this.client.request('thread/compact/start', { threadId: this.threadId }); return null; }
-        if (command === '/exit') { this.notice(this.host.attached ? 'Use hapi detach to disconnect HAPI without stopping the external thread.'
+        if (command === '/exit') { this.notice(this.host.attached ? 'Use gotchagent detach to disconnect GotchAgent without stopping the external thread.'
             : '/exit closes a native terminal, not this Web view. Use End session to archive this conversation.'); return null; }
         if (!command.startsWith('/')) return text;
         const slash = resolveCodexSlashCommand(text, { commands: await listSlashCommands('codex', this.bootstrap.workingDirectory),

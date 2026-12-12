@@ -1,4 +1,4 @@
-import { isObject } from '@hapi/protocol'
+import { isObject } from '@gotchagent/protocol'
 import type { ChatToolCall } from '@/chat/types'
 
 const GOAL_TOOL_NAMES = ['create_goal', 'get_goal', 'update_goal'] as const

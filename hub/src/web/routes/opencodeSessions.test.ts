@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { Hono } from 'hono'
-import type { OpencodeLocalSessionSummary, OpencodeLocalSessionWithMessages } from '@hapi/protocol/apiTypes'
+import type { OpencodeLocalSessionSummary, OpencodeLocalSessionWithMessages } from '@gotchagent/protocol/apiTypes'
 import { Store } from '../../store'
 import type { Machine, SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'
@@ -99,7 +99,7 @@ describe('OpenCode session import', () => {
         expect(await response.json()).toMatchObject({ success: false, sessions: [] })
     })
 
-    it('annotates summaries with hapiSessionId of already-imported sessions', async () => {
+    it('annotates summaries with gotchagentSessionId of already-imported sessions', async () => {
         const { store } = setup()
         const selectedMachine = machine('machine-1')
         store.sessions.getOrCreateSession('imported-native-1', {
@@ -124,13 +124,13 @@ describe('OpenCode session import', () => {
             success: true,
             machineId: 'machine-1',
             sessions: [
-                { id: 'native-1', hapiSessionId: expect.any(String) },
+                { id: 'native-1', gotchagentSessionId: expect.any(String) },
                 { id: 'native-2' }
             ]
         })
     })
 
-    it('creates a HAPI session with flavor/opencodeSessionId metadata and appended messages', async () => {
+    it('creates a GotchAgent session with flavor/opencodeSessionId metadata and appended messages', async () => {
         const { store } = setup()
         const selectedMachine = machine('machine-1')
         const transcripts = [
@@ -159,21 +159,21 @@ describe('OpenCode session import', () => {
         })
 
         expect(response.status).toBe(200)
-        const payload = await response.json() as { results: Array<{ hapiSessionId?: string; action?: string; appended?: number }> }
+        const payload = await response.json() as { results: Array<{ gotchagentSessionId?: string; action?: string; appended?: number }> }
         expect(payload).toMatchObject({
             success: true,
             machineId: 'machine-1',
             results: [{ action: 'created', appended: 1 }]
         })
-        const hapiSessionId = payload.results[0]!.hapiSessionId!
-        const stored = store.sessions.getSession(hapiSessionId)!
+        const gotchagentSessionId = payload.results[0]!.gotchagentSessionId!
+        const stored = store.sessions.getSession(gotchagentSessionId)!
         expect(stored.metadata).toMatchObject({
             flavor: 'opencode',
             machineId: 'machine-1',
             opencodeSessionId: 'native-create'
         })
-        expect(store.messages.getAllMessages(hapiSessionId)).toHaveLength(1)
-        expect(store.messages.getAllMessages(hapiSessionId)[0]).toMatchObject({
+        expect(store.messages.getAllMessages(gotchagentSessionId)).toHaveLength(1)
+        expect(store.messages.getAllMessages(gotchagentSessionId)[0]).toMatchObject({
             localId: 'opencode:native-create:msg-1',
             invokedAt: 1_000
         })
@@ -195,8 +195,8 @@ describe('OpenCode session import', () => {
             userMessage('native-delta', 'msg-2', 'two', 2_000)
         ])
         const updated = await importOpencodeSession({ store, engine, namespace: 'default', machine: machine('machine-1'), transcript: extended })
-        expect(updated).toMatchObject({ hapiSessionId: initial.hapiSessionId, action: 'updated', appended: 1 })
-        expect(store.messages.getAllMessages(initial.hapiSessionId!)).toHaveLength(2)
+        expect(updated).toMatchObject({ gotchagentSessionId: initial.gotchagentSessionId, action: 'updated', appended: 1 })
+        expect(store.messages.getAllMessages(initial.gotchagentSessionId!)).toHaveLength(2)
     })
 
     it('rolls back the full import when a message insert fails', async () => {
@@ -230,7 +230,7 @@ describe('OpenCode session import', () => {
             userMessage('native-diverged', 'msg-1', 'one', 1_000)
         ])
         const first = await importOpencodeSession({ store, engine, namespace: 'default', machine: machine('machine-1'), transcript: source })
-        const before = store.sessions.getSession(first.hapiSessionId!)!
+        const before = store.sessions.getSession(first.gotchagentSessionId!)!
 
         const rewritten = transcript('native-diverged', [
             userMessage('native-diverged', 'msg-1', 'changed', 1_000)
@@ -239,12 +239,12 @@ describe('OpenCode session import', () => {
         rewritten.title = 'Rejected divergent title'
         const result = await importOpencodeSession({ store, engine, namespace: 'default', machine: machine('machine-1'), transcript: rewritten })
         expect(result.error?.code).toBe('transcript_diverged')
-        expect(result.hapiSessionId).toBe(first.hapiSessionId)
-        expect(store.messages.getAllMessages(first.hapiSessionId!)).toHaveLength(1)
-        expect(store.messages.getAllMessages(first.hapiSessionId!)[0]).toMatchObject({
+        expect(result.gotchagentSessionId).toBe(first.gotchagentSessionId)
+        expect(store.messages.getAllMessages(first.gotchagentSessionId!)).toHaveLength(1)
+        expect(store.messages.getAllMessages(first.gotchagentSessionId!)[0]).toMatchObject({
             localId: 'opencode:native-diverged:msg-1'
         })
-        const after = store.sessions.getSession(first.hapiSessionId!)!
+        const after = store.sessions.getSession(first.gotchagentSessionId!)!
         expect(after.metadata).toEqual(before.metadata)
         expect(after.metadataVersion).toBe(before.metadataVersion)
     })
@@ -277,7 +277,7 @@ describe('OpenCode session import', () => {
         expect(reordered.error?.code).toBe('transcript_diverged')
     })
 
-    it('fails closed when HAPI continuation happened after an import and native history advanced', async () => {
+    it('fails closed when GotchAgent continuation happened after an import and native history advanced', async () => {
         const { store, engine } = setup()
         const first = await importOpencodeSession({
             store,
@@ -286,12 +286,12 @@ describe('OpenCode session import', () => {
             machine: machine('machine-1'),
             transcript: transcript('native-tail', [userMessage('native-tail', 'msg-1', 'one', 1_000)])
         })
-        expect(first.hapiSessionId).toBeTruthy()
-        const continuation = store.messages.addImportedMessage(first.hapiSessionId!, {
+        expect(first.gotchagentSessionId).toBeTruthy()
+        const continuation = store.messages.addImportedMessage(first.gotchagentSessionId!, {
             role: 'user',
             content: { type: 'text', text: 'live follow-up' },
             meta: { sentFrom: 'web' as const }
-        }, 'hapi-live-msg-1', 5_000)
+        }, 'gotchagent-live-msg-1', 5_000)
         expect(continuation.inserted).toBe(true)
 
         const extended = await importOpencodeSession({
@@ -305,7 +305,7 @@ describe('OpenCode session import', () => {
             ])
         })
         expect(extended.error?.code).toBe('transcript_diverged')
-        expect(store.messages.getAllMessages(first.hapiSessionId!)).toHaveLength(2)
+        expect(store.messages.getAllMessages(first.gotchagentSessionId!)).toHaveLength(2)
     })
 
     it('applies requested launch config to the imported session before reopen', async () => {
@@ -340,8 +340,8 @@ describe('OpenCode session import', () => {
             })
         })
         expect(response.status).toBe(200)
-        const body = await response.json() as { results: Array<{ hapiSessionId?: string }> }
-        const importedSessionId = body.results[0]?.hapiSessionId
+        const body = await response.json() as { results: Array<{ gotchagentSessionId?: string }> }
+        const importedSessionId = body.results[0]?.gotchagentSessionId
         expect(importedSessionId).toBeTruthy()
         expect(applied).toEqual([{ sessionId: importedSessionId, config: { model: 'opengpt/5.2-max', modelReasoningEffort: 'high', permissionMode: 'yolo' } }])
     })
@@ -420,10 +420,10 @@ describe('OpenCode session import', () => {
             body: JSON.stringify({ sessionIds: ['native-cfgfail'], permissionMode: 'yolo' })
         })
         expect(response.status).toBe(200)
-        const body = await response.json() as { success: boolean; results: Array<{ hapiSessionId?: string; error?: { code: string; message: string } }> }
+        const body = await response.json() as { success: boolean; results: Array<{ gotchagentSessionId?: string; error?: { code: string; message: string } }> }
         expect(body.success).toBe(false)
         expect(body.results[0]?.error).toMatchObject({ code: 'config_failed', message: 'rpc timeout' })
-        expect(body.results[0]?.hapiSessionId).toBeTruthy()
+        expect(body.results[0]?.gotchagentSessionId).toBeTruthy()
     })
 
     it('resets persisted launch config when the picker sends explicit defaults', async () => {
@@ -458,9 +458,9 @@ describe('OpenCode session import', () => {
             })
         })
         expect(response.status).toBe(200)
-        const body = await response.json() as { results: Array<{ hapiSessionId?: string }> }
-        const importedSessionId: string | undefined = body.results[0]?.hapiSessionId
-        if (!importedSessionId) throw new Error('expected hapiSessionId in import result')
+        const body = await response.json() as { results: Array<{ gotchagentSessionId?: string }> }
+        const importedSessionId: string | undefined = body.results[0]?.gotchagentSessionId
+        if (!importedSessionId) throw new Error('expected gotchagentSessionId in import result')
         const appliedCall = applied[0]
         if (!appliedCall) throw new Error('expected applySessionConfig to be called')
         expect(appliedCall.sessionId).toBe(importedSessionId)
@@ -546,9 +546,9 @@ describe('OpenCode session import', () => {
             machine: machine('machine-1'),
             transcript: transcript('native-active', [userMessage('native-active', 'msg-1', 'one', 1_000)])
         })
-        const staleInactive = store.sessions.getSession(first.hapiSessionId!)!
-        store.sessions.setSessionActive(first.hapiSessionId!, true, 2_000, 'default')
-        const before = store.sessions.getSession(first.hapiSessionId!)!
+        const staleInactive = store.sessions.getSession(first.gotchagentSessionId!)!
+        store.sessions.setSessionActive(first.gotchagentSessionId!, true, 2_000, 'default')
+        const before = store.sessions.getSession(first.gotchagentSessionId!)!
         const extended = transcript('native-active', [
             userMessage('native-active', 'msg-1', 'one', 1_000),
             userMessage('native-active', 'msg-2', 'two', 2_000)
@@ -565,8 +565,8 @@ describe('OpenCode session import', () => {
             existingSession: staleInactive
         })
         expect(result).toMatchObject({ error: { code: 'session_active' }, appended: 0 })
-        expect(store.messages.getAllMessages(first.hapiSessionId!)).toHaveLength(1)
-        const after = store.sessions.getSession(first.hapiSessionId!)!
+        expect(store.messages.getAllMessages(first.gotchagentSessionId!)).toHaveLength(1)
+        const after = store.sessions.getSession(first.gotchagentSessionId!)!
         expect(after.metadata).toEqual(before.metadata)
         expect(after.metadataVersion).toBe(before.metadataVersion)
     })
@@ -575,7 +575,7 @@ describe('OpenCode session import', () => {
         const { store, engine } = setup()
         const source = transcript('native-disappeared', [userMessage('native-disappeared', 'msg-1', 'one', 1_000)])
         const first = await importOpencodeSession({ store, engine, namespace: 'default', machine: machine('machine-1'), transcript: source })
-        const stale = store.sessions.getSession(first.hapiSessionId!)!
+        const stale = store.sessions.getSession(first.gotchagentSessionId!)!
         await store.sessions.deleteSession(stale.id, 'default')
 
         const result = await importOpencodeSession({
@@ -587,8 +587,8 @@ describe('OpenCode session import', () => {
             existingSession: stale
         })
 
-        expect(result).toMatchObject({ error: { code: 'import_failed', message: 'Imported HAPI session disappeared' } })
-        expect(result.hapiSessionId).toBeUndefined()
+        expect(result).toMatchObject({ error: { code: 'import_failed', message: 'Imported GotchAgent session disappeared' } })
+        expect(result.gotchagentSessionId).toBeUndefined()
         expect(store.sessions.getSessionsByNamespace('default')).toHaveLength(0)
     })
 })

@@ -68,10 +68,10 @@ export const codexCases: FixtureCase[] = [
         description: 'A completed Codex tail contains duration metadata without its initiating user row. Imported history cannot supply trusted timing. Metadata adds no visible chat row or duplicate usage.',
         messages: [
             { type: 'message', message: 'Completed Codex answer' },
-            { type: 'token_count', ...(imported ? { hapiUsageScope: 'imported-history' } : { flavor: 'codex' }),
+            { type: 'token_count', ...(imported ? { gotchagentUsageScope: 'imported-history' } : { flavor: 'codex' }),
                 model: 'gpt-5.4', info: { last_token_usage: { input_tokens: 100, output_tokens: 10 } } },
             { type: 'turn_duration', flavor: 'codex', durationMs: 39_426,
-                ...(imported ? { hapiUsageScope: 'imported-history' } : {}) }
+                ...(imported ? { gotchagentUsageScope: 'imported-history' } : {}) }
         ].map((data, index) => wireMessage({ id: `duration-tail-${index}`, seq: index + 1,
             createdAt: T0 + index * 1000, content: { role: 'agent', content: { type: 'codex', data: { ...data, turn_id: 'round' } } }
         }))
@@ -546,7 +546,7 @@ export const codexCases: FixtureCase[] = [
                             callId: 'call_expl_read01',
                             output: {
                                 exit_code: 0,
-                                stdout: '{\n  "name": "hapi",\n  "workspaces": ["cli", "hub", "web", "shared"]\n}'
+                                stdout: '{\n  "name": "gotchagent",\n  "workspaces": ["cli", "hub", "web", "shared"]\n}'
                             },
                             is_error: false,
                             id: 'e2b4d5f6-9dfa-4a6b-8cd2-c6d7e8f9a573'

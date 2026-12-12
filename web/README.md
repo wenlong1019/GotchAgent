@@ -1,6 +1,6 @@
-# hapi-web
+# gotchagent-web
 
-React Mini App / PWA for monitoring and controlling hapi sessions.
+React Mini App / PWA for monitoring and controlling gotchagent sessions.
 
 ## What it does
 
@@ -157,7 +157,7 @@ For a new, non-essential feature whose affordance would otherwise be hard to
 discover, consider the existing FUE primitive rather than a permanent UI block.
 Optional, not a requirement for every feature or a reason to expand a bug fix.
 
-- `src/lib/use-fue.ts`: `useFue(featureId)` returns `{ status, engage, dismiss }`; acknowledgement is isolated per feature in `hapi.fue.v1.<featureId>` localStorage keys.
+- `src/lib/use-fue.ts`: `useFue(featureId)` returns `{ status, engage, dismiss }`; acknowledgement is isolated per feature in `gotchagent.fue.v1.<featureId>` localStorage keys.
 - `src/components/Fue.tsx`: `FueDot` marks the affordance; `FueCallout` explains it while `status === 'engaging'`.
 - Dismissal requires an affirmative user action ("Got it"), never an auto-timeout.
 - The FUE dot and feature-specific badges/counters are mutually exclusive; onboarding wins until acknowledged.
@@ -168,7 +168,7 @@ Optional, not a requirement for every feature or a reason to expand a bug fix.
 
 Settings → About exports and imports browser-local settings as JSON. Only keys in `SETTINGS_STORAGE_KEYS` (`src/lib/settingsTransfer.ts`) move; import replaces them and reloads.
 
-A new `hapi*` localStorage key must be classified: in `SETTINGS_STORAGE_KEYS` if the user chose it to configure the app and it makes sense in another browser on the same hub, otherwise in `NOT_SETTINGS_KEYS` (`src/lib/settingsTransfer.test.ts`). Data, drafts, last-used values, per-session or per-path UI state, dismissals, device-bound state, credentials, and trust grants are not settings. The test fails on unclassified keys.
+A new `gotchagent*` localStorage key must be classified: in `SETTINGS_STORAGE_KEYS` if the user chose it to configure the app and it makes sense in another browser on the same hub, otherwise in `NOT_SETTINGS_KEYS` (`src/lib/settingsTransfer.test.ts`). Data, drafts, last-used values, per-session or per-path UI state, dismissals, device-bound state, credentials, and trust grants are not settings. The test fails on unclassified keys.
 
 ## Authentication
 
@@ -231,7 +231,7 @@ bun run dev:web
 
 If testing in Telegram, set:
 
-- `HAPI_PUBLIC_URL` to the public HTTPS URL of the dev server.
+- `GOTCHAGENT_PUBLIC_URL` to the public HTTPS URL of the dev server.
 - `CORS_ORIGINS` to include the dev server origin.
 
 ## Tests
@@ -268,11 +268,11 @@ that version. Run live tests only against an isolated test Hub.
 bun run build:web
 ```
 
-The built assets land in `web/dist` and are served by hapi-hub. The single executable can embed these assets.
+The built assets land in `web/dist` and are served by gotchagent-hub. The single executable can embed these assets.
 
 ## Standalone hosting
 
-You can host `web/dist` on a static host (GitHub Pages, Cloudflare Pages) and point it at any hapi hub:
+You can host `web/dist` on a static host (GitHub Pages, Cloudflare Pages) and point it at any gotchagent hub:
 
 1. Build the web app. If your static host uses a subpath, set the Vite base:
 
@@ -281,8 +281,8 @@ bun run build:web -- --base /<repo>/
 ```
 
 2. Deploy `web/dist` to your static host.
-3. Set hub CORS to allow the static origin (`HAPI_PUBLIC_URL` or `CORS_ORIGINS`).
-4. Open the static site, click the top-right Hub button on the login screen, and enter the hapi hub origin.
+3. Set hub CORS to allow the static origin (`GOTCHAGENT_PUBLIC_URL` or `CORS_ORIGINS`).
+4. Open the static site, click the top-right Hub button on the login screen, and enter the gotchagent hub origin.
 
 Clear the hub override in the same dialog to return to same-origin behavior.
 
@@ -291,14 +291,14 @@ Clear the hub override in the same dialog to return to same-origin behavior.
 Web and native apps use RP ID `auth.hapi.run`. Web registration/sign-in opens
 a popup on the isolated static authentication origin; the Hub performs all
 verification. The opener keeps the PKCE verifier and exchanges only a short-lived
-authorization code. Configure `HAPI_PUBLIC_URL` as the canonical HTTPS Hub origin.
+authorization code. Configure `GOTCHAGENT_PUBLIC_URL` as the canonical HTTPS Hub origin.
 Separately hosted web apps need an explicit Hub `CORS_ORIGINS` entry for their
 callback origin. Wildcards do not authorize authentication callbacks. Popups
 and the opener relationship must be allowed; do not set COOP headers that sever
 the cross-origin popup/opener relationship on either site.
 
 Build the independent authentication site with `bun run build:passkey-site`.
-Deploy **only `website/dist/auth/`** to `auth.hapi.run`, not the marketing app.
+Deploy **only `dist/auth/`** to `auth.hapi.run`, not the marketing app.
 Serve the supplied `_headers` policies (or equivalent host configuration),
 including CSP, frame restrictions, origin-only referrers and no-store, and preserve the
 `.well-known` files. No third-party scripts, analytics, or service worker belong

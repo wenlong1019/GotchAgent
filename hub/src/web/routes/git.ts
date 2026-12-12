@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { isWildcardSearch, matchesSearchQuery, toSearchGlob } from '@hapi/protocol'
+import { isWildcardSearch, matchesSearchQuery, toSearchGlob } from '@gotchagent/protocol'
 import { z } from 'zod'
 import type { SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'

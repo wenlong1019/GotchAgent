@@ -98,7 +98,7 @@ function parseEventFrame(frame: string, namespace: string): { event: string; pay
 describe('Socket.IO /terminal direct-WebSocket interop (native iOS framing)', () => {
     const jwtSecret = new TextEncoder().encode('test-jwt-secret-for-ws-interop-32b!')
     let homeDir = ''
-    let previousHapiHome: string | undefined
+    let previousGotchAgentHome: string | undefined
     let store: Store
     let server: ReturnType<typeof Bun.serve>
     let baseWsUrl = ''
@@ -106,9 +106,9 @@ describe('Socket.IO /terminal direct-WebSocket interop (native iOS framing)', ()
     let validJwt = ''
 
     beforeAll(async () => {
-        previousHapiHome = process.env.HAPI_HOME
-        homeDir = mkdtempSync(join(tmpdir(), 'hapi-terminal-ws-interop-'))
-        process.env.HAPI_HOME = homeDir
+        previousGotchAgentHome = process.env.GOTCHAGENT_HOME
+        homeDir = mkdtempSync(join(tmpdir(), 'gotchagent-terminal-ws-interop-'))
+        process.env.GOTCHAGENT_HOME = homeDir
         resetConfigurationForTests()
         const config = await createConfiguration()
         config._setCliApiToken('cli-interop-token', 'env', false)
@@ -152,8 +152,8 @@ describe('Socket.IO /terminal direct-WebSocket interop (native iOS framing)', ()
         clearAgentTerminalBuffer(sessionId)
         server?.stop(true)
         store?.close()
-        if (previousHapiHome === undefined) delete process.env.HAPI_HOME
-        else process.env.HAPI_HOME = previousHapiHome
+        if (previousGotchAgentHome === undefined) delete process.env.GOTCHAGENT_HOME
+        else process.env.GOTCHAGENT_HOME = previousGotchAgentHome
         if (homeDir) {
             resetConfigurationForTests(homeDir)
             rmSync(homeDir, { recursive: true, force: true })

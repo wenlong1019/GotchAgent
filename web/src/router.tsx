@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { NativeAppPromoButton, NativeAppPromoSheet } from '@/components/NativeAppPromo'
 import { useQueryClient } from '@tanstack/react-query'
 import {
     Outlet,
@@ -23,8 +22,9 @@ import {
 } from '@/lib/sessionNavigation'
 import { App } from '@/App'
 import { SessionChat } from '@/components/SessionChat'
-import { FleetAgents } from '@/panefleet/FleetAgents'
-import { useFleetSession } from '@/panefleet/useFleetSession'
+import { FleetAgents, WorkspaceHome, useAgentCatalog } from '@/fleet/FleetAgents'
+import { getSessionTitle } from '@/lib/sessionTitle'
+import { useFleetSession } from '@/fleet/useFleetSession'
 import { SessionList } from '@/components/SessionList'
 import { SidebarShowButton } from '@/components/SidebarToggle'
 import { NewSession } from '@/components/NewSession'
@@ -55,7 +55,7 @@ import type { Suggestion, SuggestionRequestContext } from '@/hooks/useActiveSugg
 import { useSendMessage, type SendErrorInfo } from '@/hooks/mutations/useSendMessage'
 import type { ComposerSendError } from '@/components/AssistantChat/HappyComposer'
 import { ApiError } from '@/api/client'
-import type { MessageDeliveryMode } from '@hapi/protocol'
+import type { MessageDeliveryMode } from '@gotchagent/protocol'
 import { queryKeys } from '@/lib/query-keys'
 import { useAddToast } from '@/lib/toast-context'
 import { useTranslation } from '@/lib/use-translation'
@@ -180,6 +180,8 @@ function SessionsPage() {
     }, [addToast, refetch, t])
 
     const machineLabelsById = useMachineLabels(machines)
+    const fleet = useAgentCatalog(api)
+    const machineIds = machines.map(machine => machine.id)
     const machinesById = useMemo(() => {
         const byId: Record<string, typeof machines[number]> = {}
         for (const machine of machines) {
@@ -310,7 +312,7 @@ function SessionsPage() {
                 // min-w-0: without it, shrink-0 toolbar icons inflate the flex
                 // item's min-content past --sidebar-w and the shed never sees a
                 // tight budget (#2039 desktop overflow past the split).
-                className={`${shouldShowSidebar ? (isSessionsIndex ? 'flex' : 'hidden split:flex') : 'hidden'} min-w-0 w-full shrink-0 flex-col bg-[var(--app-bg)]`}
+                className={`workspace-sidebar ${shouldShowSidebar ? (isSessionsIndex ? 'flex' : 'hidden split:flex') : 'hidden'} min-w-0 w-full shrink-0 flex-col bg-[var(--app-bg)]`}
                 style={{ '--sidebar-w': `${sidebar.width}px` } as React.CSSProperties}
             >
                 <div className="flex min-h-0 flex-1 flex-col pt-[var(--route-safe-area-top,env(safe-area-inset-top))]">
@@ -319,7 +321,8 @@ function SessionsPage() {
                             <div className="text-sm text-red-600">{error}</div>
                         </div>
                     ) : null}
-                    <FleetAgents api={api} labels={machineLabelsById} />
+                    <FleetAgents fleet={fleet} labels={machineLabelsById} machines={machineIds}
+                        selected={(sidebarSearch as { fleet?: string }).fleet} />
                     <SessionList
                         key={initializedHub === baseUrl ? 'last-seen-ready' : 'last-seen-pending'}
                         sessions={sessions}
@@ -383,11 +386,6 @@ function SessionsPage() {
             ) : null}
 
             <div className={`${isSessionsIndex ? 'hidden split:flex' : 'flex'} relative min-w-0 flex-1 flex-col bg-[var(--app-bg)]`}>
-                {isSessionsIndex ? (
-                    <div className="absolute right-3 top-[calc(var(--route-safe-area-top,env(safe-area-inset-top))+0.75rem)] z-10 hidden split:block">
-                        <NativeAppPromoButton />
-                    </div>
-                ) : null}
                 {!shouldShowSidebar ? (
                     <SidebarShowButton
                         showLabel={t('session.sidebar.show')}
@@ -395,11 +393,14 @@ function SessionsPage() {
                     />
                 ) : null}
                 <div className="flex-1 min-h-0">
-                    <Outlet />
+                    {isSessionsIndex ? (
+                        <WorkspaceHome fleet={fleet} labels={machineLabelsById} machines={machineIds}
+                            sessions={sessions} onSelect={handleSelectSession}
+                            onNew={() => navigate({ to: '/sessions/new', ...PRESERVE_SESSION_SIDEBAR_SCROLL })} />
+                    ) : <Outlet />}
                 </div>
             </div>
             </div>
-            <NativeAppPromoSheet enabled={isSessionsIndex} />
         </>
     )
 }
@@ -737,7 +738,7 @@ function SessionPage() {
         isSessionThinking: session?.thinking ?? false,
         onSuccess: (sentSessionId) => {
             clearDraftsAfterSend(sentSessionId, sessionId)
-            // 中文注释：一旦用户已经在 Hapi 内继续这个 Codex 会话，就清除"刚从 Codex 导入"的标记。
+            // 中文注释：一旦用户已经在 GotchAgent 内继续这个 Codex 会话，就清除"刚从 Codex 导入"的标记。
             clearCodexImportedSession(session?.metadata?.codexSessionId)
             // A successful send supersedes any previously-rendered error
             // for that session.  Other sessions' errors stay put.
@@ -974,16 +975,17 @@ function SessionPage() {
 
     if (fleetSession && !fleetSession.ready) {
         return <div role="status" className="m-auto p-4 text-sm">
-            {fleetSession.error ?? '等待固定 tmux pane 接入当前对话…'}
+            {fleetSession.error ?? t('fleet.waiting')}
             <button type="button" className="ml-2 underline" onClick={() => fleetSession.reconnect()
-                .catch(e => addToast({ title: 'PaneFleet', body: String(e), sessionId, url: '' }))}>重新接入</button>
+                .catch(e => addToast({ title: 'GotchAgent', body: String(e), sessionId, url: '' }))}>{t('fleet.reconnect')}</button>
         </div>
     }
     return (
         <SessionChat
-            fleetHistory={fleetSession?.history.map(id => ({
-                id, label: allSessions.find(session => session.id === id)?.metadata?.name ?? id
-            }))}
+            fleetHistory={fleetSession?.history.map(id => {
+                const row = allSessions.find(session => session.id === id)
+                return { id, label: row ? getSessionTitle(row) + ' · ' + id.slice(0, 8) : id }
+            })}
             fleetCommand={fleetSession?.switchSession}
             checkingSession={checkingSession}
             readThroughRevision={readThroughRevision}
@@ -1234,7 +1236,7 @@ function NewSessionPage() {
 
     const handleChooseFolder = useCallback((args: { machineId: string | null; directory: string }) => {
         // Forward the currently-selected machine so /browse opens scoped to
-        // it rather than falling back to `hapi:lastMachineId`, which can
+        // it rather than falling back to `gotchagent:lastMachineId`, which can
         // disagree if the user changed machines without yet creating a
         // session. Preserve shareTransferId so a share-target spawn that
         // detours through /browse still seeds the composer after success.

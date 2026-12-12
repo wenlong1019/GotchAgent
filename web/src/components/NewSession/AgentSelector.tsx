@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { getFlavorLabel } from '@hapi/protocol'
-import type { AgentAvailabilityEntry } from '@hapi/protocol'
+import { getFlavorLabel } from '@gotchagent/protocol'
+import type { AgentAvailabilityEntry } from '@gotchagent/protocol'
 import type { AgentType } from './types'
 import { AgentFlavorIcon } from '@/components/AgentFlavorIcon'
 import { useTranslation } from '@/lib/use-translation'

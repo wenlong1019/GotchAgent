@@ -7,13 +7,13 @@ async function main(): Promise<void> {
     // happen before any module side effects.
     await handleDisclaimExecEntry()
     const fallbackNote = takeDisclaimFallbackNote()
-    // Dependency-free, so `--help` and `--version` work even when HAPI_HOME cannot be created.
+    // Dependency-free, so `--help` and `--version` work even when GOTCHAGENT_HOME cannot be created.
     const { captureLauncherPid } = await import('./runtime/launcherPid')
     captureLauncherPid()
     const { runCli } = await import('./commands/runCli')
     if (fallbackNote) {
         try {
-            // The logger creates HAPI_HOME; the note is best effort.
+            // The logger creates GOTCHAGENT_HOME; the note is best effort.
             const { logger } = await import('./ui/logger')
             logger.debug(`[WARN] [DISCLAIM] ${fallbackNote}`)
         } catch {

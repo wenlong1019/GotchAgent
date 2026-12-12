@@ -1,5 +1,5 @@
 ---
-description: "How HAPI tracks and syncs per-session read state and unread counts across clients."
+description: "How GotchAgent tracks and syncs per-session read state and unread counts across clients."
 ---
 
 # Session read state

@@ -1,7 +1,7 @@
-import type { AttachedJob } from '@hapi/protocol'
+import type { AttachedJob } from '@gotchagent/protocol'
 
-import { isAttachedJobStale } from '@hapi/protocol'
-export { ATTACHED_JOB_STALE_MS, isAttachedJobStale } from '@hapi/protocol'
+import { isAttachedJobStale } from '@gotchagent/protocol'
+export { ATTACHED_JOB_STALE_MS, isAttachedJobStale } from '@gotchagent/protocol'
 
 /**
  * Compact lettered elapsed duration for list chrome.

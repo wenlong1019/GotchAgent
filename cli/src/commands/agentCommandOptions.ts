@@ -1,5 +1,5 @@
-import type { PermissionMode } from '@hapi/protocol/types'
-import type { LaunchPermissionTraits } from '@hapi/protocol/modes'
+import type { PermissionMode } from '@gotchagent/protocol/types'
+import type { LaunchPermissionTraits } from '@gotchagent/protocol/modes'
 
 export type RemoteAgentCommandOptions<
     TPermissionMode extends PermissionMode = PermissionMode,
@@ -15,7 +15,7 @@ export type RemoteAgentCommandOptions<
     /** Intentional reopen/resume of an existing hub row (`--existing-session-id`). */
     existingSessionId?: string
     /**
-     * Fresh machine-spawn prealloc stub (`--hapi-session-id`). Distinct from
+     * Fresh machine-spawn prealloc stub (`--gotchagent-session-id`). Distinct from
      * existingSessionId — must route to bootstrapSession({ reservedSessionId }),
      * never bootstrapExistingSession (#1911 M3).
      */
@@ -33,7 +33,7 @@ export type RemoteAgentCommandOptionsConfig<
     startingModes?: readonly TStartingMode[]
 }
 
-const DEFAULT_STARTING_MODE_ERROR = 'Invalid --hapi-starting-mode (expected local, remote, or pty)'
+const DEFAULT_STARTING_MODE_ERROR = 'Invalid --gotchagent-starting-mode (expected local, remote, or pty)'
 
 /** Resolve a flavor-owned permission-mode flag, including the declaration's --yolo target. */
 export function permissionModeForFlag<TMode extends PermissionMode>(
@@ -76,7 +76,7 @@ export function parseRemoteAgentCommandOptions<
         const flagMode = hasExplicitPermissionMode ? undefined : permissionModeForFlag(arg, declaration)
         if (arg === '--started-by') {
             options.startedBy = args[++i] as 'runner' | 'terminal'
-        } else if (arg === '--hapi-starting-mode') {
+        } else if (arg === '--gotchagent-starting-mode') {
             const value = args[++i]
             if (startingModes.includes(value)) {
                 options.startingMode = value as TStartingMode
@@ -97,12 +97,12 @@ export function parseRemoteAgentCommandOptions<
         } else if (flagMode !== undefined) {
             // --yolo resolves to the declaration's auto-approve launch mode.
             options.permissionMode = flagMode
-        } else if (arg === '--hapi-session-id') {
+        } else if (arg === '--gotchagent-session-id') {
             // Fresh prealloc / adopt-stub. Intentional reopen uses
             // --existing-session-id (buildCliArgs already splits them).
             const id = args[++i]
             if (!id) {
-                throw new Error('Missing --hapi-session-id value')
+                throw new Error('Missing --gotchagent-session-id value')
             }
             options.reservedSessionId = id
         } else if (arg === '--resume') {
@@ -112,7 +112,7 @@ export function parseRemoteAgentCommandOptions<
             }
             options.resumeSessionId = sessionId
         } else if (arg === '-s' || arg === '--session') {
-            // OpenCode-native resume flags (hapi opencode -s / --session <id>)
+            // OpenCode-native resume flags (gotchagent opencode -s / --session <id>)
             const sessionId = args[++i]
             if (!sessionId) {
                 throw new Error(`Missing ${arg} value`)

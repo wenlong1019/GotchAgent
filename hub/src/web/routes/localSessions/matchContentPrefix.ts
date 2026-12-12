@@ -1,4 +1,4 @@
-import type { LocalTranscript } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript } from '@gotchagent/protocol/localTranscript'
 import type { Store } from '../../../store'
 import type { StoredMessage } from '../../../store'
 import type { SyncEngine } from '../../../sync/syncEngine'
@@ -6,7 +6,7 @@ import { truncateOversizedMessageContent } from '../../../store/contentCodec'
 import { stableSerializeContent } from './compare'
 
 /**
- * Content-prefix target matching: pick the reusable HAPI session whose
+ * Content-prefix target matching: pick the reusable GotchAgent session whose
  * stored comparable keys form a prefix of the source transcript's keys.
  * Codex's current behavior, with one tolerance for duplicate runs.
  *
@@ -166,7 +166,7 @@ export function matchContentPrefix(options: {
     if (related.some((candidate) => candidate.active)) {
         return {
             status: 'session_active',
-            message: 'Cannot sync the local transcript while the matching HAPI session is active'
+            message: 'Cannot sync the local transcript while the matching GotchAgent session is active'
         }
     }
 
@@ -175,7 +175,7 @@ export function matchContentPrefix(options: {
     let bestSessionId: string | null = null
     let bestDeltaStart = -1
 
-    // Sessions that own the thread come before ones that only name it as their source (HAPI forks).
+    // Sessions that own the thread come before ones that only name it as their source (GotchAgent forks).
     const owners = related.filter((candidate) => candidate.metadata?.[nativeIdKeys[0]!] === transcript.id)
     // Most recently updated first: on a tie the newest session wins.
     const ordered = [...(owners.length > 0 ? owners : related)].sort((a, b) => b.updatedAt - a.updatedAt)
@@ -185,7 +185,7 @@ export function matchContentPrefix(options: {
         const lastConsumed = alignStoredPrefix(storedKeys, transcriptKeys)
         if (lastConsumed === null) continue
         // Uncompared rows (tools, usage) stored after the last compared one are
-        // already in HAPI: skip as many transcript rows, up to its next compared row.
+        // already in GotchAgent: skip as many transcript rows, up to its next compared row.
         const storedTail = storedMessages.length - 1 - (storedKeys.at(-1)?.messageIndex ?? -1)
         const deltaStart = Math.min(
             (lastConsumed === -1 ? 0 : transcriptKeys[lastConsumed]!.messageIndex + 1) + storedTail,
@@ -199,10 +199,10 @@ export function matchContentPrefix(options: {
     }
 
     if (bestSessionId === null || bestDeltaStart < 0) {
-        // A thread this machine already has in HAPI no longer matches (rewound,
-        // edited, or history HAPI cannot reconcile). A new row would hide the
+        // A thread this machine already has in GotchAgent no longer matches (rewound,
+        // edited, or history GotchAgent cannot reconcile). A new row would hide the
         // original in the sidebar (#2044), so refuse before writing. Rows that
-        // only name the thread as their source (HAPI forks) do not block.
+        // only name the thread as their source (GotchAgent forks) do not block.
         const original = sourceMachineId
             ? owners.find((candidate) => candidate.metadata?.machineId === sourceMachineId)
             : undefined
@@ -210,7 +210,7 @@ export function matchContentPrefix(options: {
             return {
                 status: 'transcript_diverged',
                 targetSessionId: original.sessionId,
-                message: 'The local Codex history no longer matches the existing HAPI session, so nothing was imported and that session was left unchanged. To import this history as a separate session, delete the existing one first.'
+                message: 'The local Codex history no longer matches the existing GotchAgent session, so nothing was imported and that session was left unchanged. To import this history as a separate session, delete the existing one first.'
             }
         }
         return { status: 'ok', targetSessionId: null, deltaStartIndex: 0 }

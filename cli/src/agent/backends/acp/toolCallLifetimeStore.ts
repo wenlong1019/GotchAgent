@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, chmodSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { resolveHapiHomeDir } from '@/configuration';
-import { HAPI_SESSION_ID_ENV } from '@/agent/hapiSessionEnv';
-import { isObject } from '@hapi/protocol';
+import { resolveGotchAgentHomeDir } from '@/configuration';
+import { GOTCHAGENT_SESSION_ID_ENV } from '@/agent/gotchagentSessionEnv';
+import { isObject } from '@gotchagent/protocol';
 import { logger } from '@/ui/logger';
 import type { StoredToolCallLifetime } from './toolCallLifetimes';
 
@@ -120,7 +120,7 @@ function removeOrphanedTemporaryFiles(base: string): void {
 }
 
 /**
- * Per ACP session, a JSON snapshot plus an append-only journal under the HAPI
+ * Per ACP session, a JSON snapshot plus an append-only journal under the GotchAgent
  * home of this machine (the agent process is a child of this CLI process, so
  * the session resumes on the same machine). Files are only ever removed by
  * their own session: on a clean exit, or when its open set becomes empty.
@@ -189,11 +189,11 @@ export function createFileToolCallLifetimeStore(directory: string, namespace = '
 }
 
 /**
- * The store for this process: per HAPI session, so only a real session (one
+ * The store for this process: per GotchAgent session, so only a real session (one
  * that exported its id at bootstrap) persists anything.
  */
 export function defaultToolCallLifetimeStore(env: NodeJS.ProcessEnv = process.env): ToolCallLifetimeStore | null {
-    const hapiSessionId = env[HAPI_SESSION_ID_ENV];
-    if (!hapiSessionId) return null;
-    return createFileToolCallLifetimeStore(join(resolveHapiHomeDir(env), 'acp-tool-call-lifetimes'), hapiSessionId);
+    const gotchagentSessionId = env[GOTCHAGENT_SESSION_ID_ENV];
+    if (!gotchagentSessionId) return null;
+    return createFileToolCallLifetimeStore(join(resolveGotchAgentHomeDir(env), 'acp-tool-call-lifetimes'), gotchagentSessionId);
 }

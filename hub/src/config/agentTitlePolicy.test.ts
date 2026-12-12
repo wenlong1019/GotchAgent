@@ -14,7 +14,7 @@ afterEach(async () => {
 
 describe('readAgentTitlePolicy', () => {
     it('applies a persisted name_once policy to the store flag (hub restart path)', async () => {
-        const dataDir = await mkdtemp(join(tmpdir(), 'hapi-agent-title-policy-'))
+        const dataDir = await mkdtemp(join(tmpdir(), 'gotchagent-agent-title-policy-'))
         directories.push(dataDir)
         await writeFile(
             join(dataDir, 'settings.json'),

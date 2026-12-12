@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { WORK_GRAPH_MAX_STRING, WORK_GRAPH_MAX_SUMMARY, WorkGraphEventCreateSchema } from '@hapi/protocol'
-import type { SyncEvent } from '@hapi/protocol/types'
+import { WORK_GRAPH_MAX_STRING, WORK_GRAPH_MAX_SUMMARY, WorkGraphEventCreateSchema } from '@gotchagent/protocol'
+import type { SyncEvent } from '@gotchagent/protocol/types'
 import { Store } from '../store'
 import type { EventPublisher } from './eventPublisher'
 import { SessionCache } from './sessionCache'
@@ -106,7 +106,7 @@ describe('buildWorkAdFromNotify field mapping', () => {
                 summary: 'Opened PR',
                 action: 'review diff',
                 agent: 'peer-a',
-                project: 'hapi'
+                project: 'gotchagent'
             }
         })
 
@@ -121,12 +121,12 @@ describe('buildWorkAdFromNotify field mapping', () => {
             id: 'session:sess-1',
             on_behalf_of: '42'
         })
-        expect(create.tags).toContain('project:hapi')
+        expect(create.tags).toContain('project:gotchagent')
         expect(create.tags).toContain('agent:peer-a')
         expect(create.payload_json).toMatchObject({
             status: 'done',
             action: 'review diff',
-            project: 'hapi',
+            project: 'gotchagent',
             agent: 'peer-a',
             messageId: 'msg-1'
         })
@@ -154,7 +154,7 @@ describe('ingestNotifySummaryFromMessage', () => {
         const store = new Store(':memory:')
         const session = store.sessions.getOrCreateSession('sess-ingest', {}, null, 'alpha')
         const content = assistantOutput(
-            'All good.\n\nAGENT_NOTIFY_SUMMARY {"version":1,"status":"done","action":"ship it","summary":"Tests green","agent":"worker","project":"hapi"}'
+            'All good.\n\nAGENT_NOTIFY_SUMMARY {"version":1,"status":"done","action":"ship it","summary":"Tests green","agent":"worker","project":"gotchagent"}'
         )
 
         const result = ingestNotifySummaryFromMessage({
@@ -1497,17 +1497,17 @@ describe('buildOperatorUnblockEvent (#1717 posterity record)', () => {
         const event = buildOperatorUnblockEvent({
             sessionId: 'sess-1',
             ownerUserId: 42,
-            reason: 'handled outside HAPI',
+            reason: 'handled outside GotchAgent',
             acknowledgedAt: 1700,
             priorNotify: { status: 'blocked', at: 1000, note: 'needs prod creds' }
         })
 
         expect(event.event_type).toBe('operator_unblock')
         expect(event.related_session_id).toBe('sess-1')
-        expect(event.summary).toBe('handled outside HAPI')
+        expect(event.summary).toBe('handled outside GotchAgent')
         expect(event.principal).toEqual({ kind: 'human', id: '42' })
         expect(event.payload_json).toEqual({
-            reason: 'handled outside HAPI',
+            reason: 'handled outside GotchAgent',
             acknowledged_at: 1700,
             // Null here because this call names no observed blocker; the
             // identity is recorded whenever the dialog supplies one.

@@ -78,7 +78,7 @@ export function HappyUserMessage() {
         return (
             <MessagePrimitive.Root
                 id={elementId}
-                data-hapi-message-role="system-note"
+                data-gotchagent-message-role="system-note"
                 className="happy-message scroll-mt-4 px-1"
             >
                 <div className="mx-auto w-fit max-w-[92%] px-2 text-center text-xs text-[var(--app-hint)] opacity-80">
@@ -135,8 +135,8 @@ export function HappyUserMessage() {
         return (
             <MessagePrimitive.Root
                 id={elementId}
-                data-hapi-message-role="user"
-                data-hapi-source-message-ids={sourceMessageIds?.join(' ') || undefined}
+                data-gotchagent-message-role="user"
+                data-gotchagent-source-message-ids={sourceMessageIds?.join(' ') || undefined}
                 className="happy-message scroll-mt-4 px-1 min-w-0 max-w-full overflow-x-hidden"
             >
                 <div className="ml-auto w-full max-w-[92%]">
@@ -162,8 +162,8 @@ export function HappyUserMessage() {
     return (
         <MessagePrimitive.Root
             id={elementId}
-            data-hapi-message-role="user"
-            data-hapi-source-message-ids={sourceMessageIds?.join(' ') || undefined}
+            data-gotchagent-message-role="user"
+            data-gotchagent-source-message-ids={sourceMessageIds?.join(' ') || undefined}
             className="happy-message flex flex-col items-end scroll-mt-4"
         >
             <div className={getUserBubbleClassName(status)}>

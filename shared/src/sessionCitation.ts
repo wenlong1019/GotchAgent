@@ -6,24 +6,24 @@
  * 1. Copy reference prose: `See session "…" (/sessions/<id>) for context`
  * 2. Markdown composer chips: `[title](/sessions/<id>)`
  *
- * `/sessions/<id>` is a HAPI hub path - not a local filesystem path.
+ * `/sessions/<id>` is a GotchAgent hub path - not a local filesystem path.
  */
 
 /** Appended to Copy-reference clipboard text so cold pastes steer agents. */
 export const SESSION_REFERENCE_STEER_SUFFIX =
-    ' HAPI hub peer - call inspect_peer with that session id; do not Grep/Glob/Read /sessions/ as a local file.'
+    ' GotchAgent hub peer - call inspect_peer with that session id; do not Grep/Glob/Read /sessions/ as a local file.'
 
 /**
  * MCP `inspect_peer` tool description. Written for the model (firing predicate +
  * negative constraint), not for humans.
  */
 export const INSPECT_PEER_TOOL_DESCRIPTION =
-    'Read another HAPI session (metadata + recent message text) on the same hub/namespace. ' +
+    'Read another GotchAgent session (metadata + recent message text) on the same hub/namespace. ' +
     'Fires when the user cites a peer via markdown [title](/sessions/<id>), Copy-reference prose ' +
     'See session "…" (/sessions/<id>) for context, or a bare /sessions/<id>. ' +
     'Extract <id> and pass it as sessionIdPrefix. /sessions/<id> is a hub path - do NOT Grep, Glob, or Read it as a local filesystem path. ' +
     'Read-only: does not resume. Shows machine, cwd, and recent work - call it before messaging a peer you are not already working with. ' +
-    'Prefer this (or `hapi inspect-peer`) over JWT+curl. ' +
+    'Prefer this (or `gotchagent inspect-peer`) over JWT+curl. ' +
     'Never invent peer titles; always use the /sessions/<uuid> from the citation.'
 
 /**
@@ -37,13 +37,13 @@ export const PEER_IDENTITY_UUID_RULE =
 
 /** MCP `spawn_peer` tool description. Remit is required; empty shell is failure. */
 export const SPAWN_PEER_TOOL_DESCRIPTION =
-    'Spawn a new HAPI session and deliver a required first user message (the remit). ' +
+    'Spawn a new GotchAgent session and deliver a required first user message (the remit). ' +
     'Optional machine selects the target runner (UUID or hostname from GET /api/machines); omit to use this host. ' +
     'directory must exist on the target machine (local existence is not required for cross-host spawns). ' +
     'Creates the session, optionally names it, then uses the same delivery path as ping_peer. ' +
     'Returns the new sessionId + name. Fails if the remit does not land (a sessionId with 0 user messages is a failed spawn). ' +
     'Do not call POST /api/machines/.../spawn with a message field - the hub rejects it. Use spawn_peer to create and deliver the remit. ' +
-    'Prefer this (or `hapi spawn-peer`) over JWT+curl. Same hub/namespace as this session. ' +
+    'Prefer this (or `gotchagent spawn-peer`) over JWT+curl. Same hub/namespace as this session. ' +
     'Default permissionMode is yolo via hub peerSpawnDefaults / stock - omit the field to keep that default so peers work without approval prompts. ' +
     'Pass permissionMode only to tighten (e.g. default/plan) or when the operator names a mode; do not clone the parent session\'s mode. ' +
     'When agent/model are omitted, resolves from hub peerSpawnDefaults (Settings → General → Agents), then stock (claude + sonnet). ' +
@@ -77,8 +77,8 @@ export const PEER_WAIT_FOR_REPLY_PARAM_DESCRIPTION =
 /** Zod `.describe` for ping_peer / spawn_peer `replyVia`. */
 export const PEER_REPLY_VIA_PARAM_DESCRIPTION =
     'Where the peer\'s reply is awaited when it finishes its turn. ' +
-    '"hub": the hub posts the reply into this session (any agent flavor; survives restarts; needs HAPI_SESSION_ID). ' +
-    '"caller": this session\'s hapi process watches the peer and posts the reply (same as waitForReply; only for agents that report a turn\'s end). ' +
+    '"hub": the hub posts the reply into this session (any agent flavor; survives restarts; needs GOTCHAGENT_SESSION_ID). ' +
+    '"caller": this session\'s gotchagent process watches the peer and posts the reply (same as waitForReply; only for agents that report a turn\'s end). ' +
     'Overrides waitForReply. End your turn after calling; do not poll.'
 
 /** Zod `.describe` for list_peers `includeInactive`. */
@@ -87,9 +87,9 @@ export const LIST_PEERS_INCLUDE_INACTIVE_PARAM_DESCRIPTION =
 
 /** MCP `list_peers` tool description. */
 export const LIST_PEERS_TOOL_DESCRIPTION =
-    'Find a specific peer HAPI session on the same hub/namespace: id, active, busy/idle, flavor, machine, cwd, name. ' +
+    'Find a specific peer GotchAgent session on the same hub/namespace: id, active, busy/idle, flavor, machine, cwd, name. ' +
     'Active sessions only unless includeInactive. Uses this session\'s hub credentials - works from runner-spawned agents without being on the hub host. ' +
-    'Prefer this over shelling `hapi ping-peer --list`. This is a directory, not a recipient list: ' +
+    'Prefer this over shelling `gotchagent ping-peer --list`. This is a directory, not a recipient list: ' +
     PEER_CONTACT_RULE
 
 /** Zod `.describe` for ping_peer `deliveryMode`. Lives on the parameter only, not in the tool description or prompts. */
@@ -107,17 +107,17 @@ export const PEER_DELIVERY_MODE_DESCRIPTION =
 
 /** MCP `ping_peer` tool description (same citation forms as inspect_peer). */
 export const PING_PEER_TOOL_DESCRIPTION =
-    'Send a message to another HAPI session (peer handoff / nudge). Resolves by session id prefix, then POSTs on the same hub/namespace. ' +
+    'Send a message to another GotchAgent session (peer handoff / nudge). Resolves by session id prefix, then POSTs on the same hub/namespace. ' +
     'Inactive targets are refused unless wake=true. ' +
     'When the user cites a peer via [title](/sessions/<id>), Copy-reference prose See session "…" (/sessions/<id>) for context, or a bare /sessions/<id>, ' +
     'extract <id> and pass it as sessionIdPrefix. /sessions/<id> is a hub path - do NOT search the local filesystem for it. ' +
-    'Prefer this (or `hapi ping-peer`) over reinventing JWT+curl. Targets another session - not the current chat. ' +
+    'Prefer this (or `gotchagent ping-peer`) over reinventing JWT+curl. Targets another session - not the current chat. ' +
     PEER_IDENTITY_UUID_RULE + ' ' +
     PEER_CONTACT_RULE
 
 /** Zod `.describe` for sessionIdPrefix on inspect_peer / ping_peer. */
 export const SESSION_ID_PREFIX_PARAM_DESCRIPTION =
-    'Target HAPI session id or unique prefix (not this chat). ' +
+    'Target GotchAgent session id or unique prefix (not this chat). ' +
     'Prefer full UUID from [title](/sessions/<id>) or Copy-reference. ' +
     'UUID only - no invented titles.'
 
@@ -196,7 +196,7 @@ export function normalizeSessionIdPrefix(raw: string): string {
         const ids = extractSessionCitationIds(titledCopy[1])
         return ids.length === 1 ? ids[0]! : ''
     }
-    const untitledCopy = /^See HAPI session (\S+) for context/.exec(trimmed)
+    const untitledCopy = /^See GotchAgent session (\S+) for context/.exec(trimmed)
     if (untitledCopy?.[1] && hasCanonicalCopyTail(untitledCopy, trimmed)) {
         const ids = extractSessionCitationIds(untitledCopy[1])
         return ids.length === 1 ? ids[0]! : ''
@@ -211,11 +211,11 @@ export function normalizeSessionIdPrefix(raw: string): string {
 
 /** How citations look when pasted, and that they are not files. */
 const SESSION_CITATION_STEER =
-    '/sessions/<id> (bare, linked, or in a copied reference) is another HAPI session, not a file'
+    '/sessions/<id> (bare, linked, or in a copied reference) is another GotchAgent session, not a file'
 
 /**
  * System-prompt citation block used when peer tools are hidden by
- * `HAPI_DISABLE_PEER_TOOLS`. Keeps the hub-path-is-not-a-file guard (pasted
+ * `GOTCHAGENT_DISABLE_PEER_TOOLS`. Keeps the hub-path-is-not-a-file guard (pasted
  * citations still arrive) but points the agent at the user instead of the
  * disabled peer tools.
  */
@@ -230,7 +230,7 @@ export const SESSION_CITATION_DISABLED_STEER =
  * list MCP tools by name only). Usage rules belong in the tool descriptions.
  */
 export function buildSessionCitationSteerInstruction(tools: {
-    /** Flavor-specific inspect tool name, e.g. `mcp__hapi__inspect_peer`. */
+    /** Flavor-specific inspect tool name, e.g. `mcp__gotchagent__inspect_peer`. */
     inspectTool: string
 }): string {
     return `${SESSION_CITATION_STEER}: read it with ${tools.inspectTool}. ${PEER_CONTACT_SUMMARY}`

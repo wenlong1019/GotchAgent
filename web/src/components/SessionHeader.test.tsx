@@ -95,7 +95,7 @@ describe('resolveSessionHeaderMachineLabel', () => {
 })
 
 describe('SessionHeader', () => {
-    it('does not offer manual Codex sync while the HAPI session is active', () => {
+    it('does not offer manual Codex sync while the GotchAgent session is active', () => {
         const api = {
             getMachines: vi.fn().mockResolvedValue({ machines: [] }),
             getScratchlist: vi.fn().mockResolvedValue({ entries: [] }),
@@ -157,7 +157,7 @@ describe('SessionHeader', () => {
     it('manually syncs an inactive Pi session through its owning machine', async () => {
         const importPiSessions = vi.fn().mockResolvedValue({
             success: true,
-            results: [{ piSessionId: 'pi-native-1', hapiSessionId: 'session-1', action: 'updated', appended: 2 }]
+            results: [{ piSessionId: 'pi-native-1', gotchagentSessionId: 'session-1', action: 'updated', appended: 2 }]
         })
         const api = {
             getMachines: vi.fn().mockResolvedValue({ machines: [] }),
@@ -199,7 +199,7 @@ describe('SessionHeader', () => {
         expect(invalidateQueries).toHaveBeenCalledTimes(3)
     })
 
-    it('does not offer manual Pi sync while the HAPI session is active', () => {
+    it('does not offer manual Pi sync while the GotchAgent session is active', () => {
         const api = {
             getMachines: vi.fn().mockResolvedValue({ machines: [] }),
             importPiSessions: vi.fn()
@@ -295,7 +295,7 @@ describe('SessionHeader', () => {
     })
 
     it('hides Pi reasoning metadata when the header reasoning setting is disabled', () => {
-        localStorage.setItem('hapi-session-header-metadata', JSON.stringify({ reasoning: false }))
+        localStorage.setItem('gotchagent-session-header-metadata', JSON.stringify({ reasoning: false }))
         renderHeader(baseSession({
             metadata: { flavor: 'pi', path: '/repo', host: 'machine' },
             effort: 'max'
@@ -311,7 +311,7 @@ describe('SessionHeader', () => {
             updatedAt: fiveMinutesAgo,
             metadata: {
                 flavor: 'cursor',
-                path: '/home/heavygee/coding/hapi',
+                path: '/home/heavygee/coding/gotchagent',
                 host: 'oos-linux',
                 machineId: 'machine-deadbeef'
             }
@@ -325,24 +325,24 @@ describe('SessionHeader', () => {
         renderHeader(baseSession({
             metadata: {
                 flavor: 'cursor',
-                path: '/home/user/coding/hapi-worktrees/fix-resume',
+                path: '/home/user/coding/gotchagent-worktrees/fix-resume',
                 host: 'machine',
                 worktree: {
-                    basePath: '/home/user/coding/hapi',
+                    basePath: '/home/user/coding/gotchagent',
                     branch: 'fix/resume',
                     name: 'fix-resume',
-                    worktreePath: '/home/user/coding/hapi-worktrees/fix-resume'
+                    worktreePath: '/home/user/coding/gotchagent-worktrees/fix-resume'
                 }
             }
         }))
 
-        expect(screen.getByTestId('session-header-project')).toHaveTextContent('project: coding/hapi')
+        expect(screen.getByTestId('session-header-project')).toHaveTextContent('project: coding/gotchagent')
         expect(screen.getByText('worktree: fix/resume')).toBeInTheDocument()
     })
 
     it('hides the project label when its display setting is disabled', () => {
-        localStorage.setItem('hapi-session-header-metadata', JSON.stringify({ project: false }))
-        renderHeader(baseSession({ metadata: { flavor: 'cursor', path: '/home/user/coding/hapi', host: 'machine' } }))
+        localStorage.setItem('gotchagent-session-header-metadata', JSON.stringify({ project: false }))
+        renderHeader(baseSession({ metadata: { flavor: 'cursor', path: '/home/user/coding/gotchagent', host: 'machine' } }))
 
         expect(screen.queryByTestId('session-header-project')).not.toBeInTheDocument()
     })

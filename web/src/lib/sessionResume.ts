@@ -1,4 +1,4 @@
-import { isKnownFlavor } from '@hapi/protocol'
+import { isKnownFlavor } from '@gotchagent/protocol'
 import type { Session } from '@/types/api'
 
 /** Transport liveness alone cannot tell whether the agent process has stopped. */

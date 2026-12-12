@@ -16,9 +16,9 @@ function makeSession(metadata: Session['metadata']): Session {
 
 describe('useSessionBrowserTitle', () => {
     it('tracks session title updates and restores the app title on unmount', () => {
-        document.title = 'PaneFleet'
+        document.title = 'GotchAgent'
         const initialSession = makeSession({
-            path: '/work/hapi',
+            path: '/work/gotchagent',
             host: 'localhost',
             summary: { text: 'Initial summary', updatedAt: 1 },
         })
@@ -28,7 +28,7 @@ describe('useSessionBrowserTitle', () => {
             { initialProps: { session: initialSession } },
         )
 
-        expect(document.title).toBe('Initial summary - PaneFleet')
+        expect(document.title).toBe('Initial summary - GotchAgent')
 
         rerender({
             session: makeSession({
@@ -37,28 +37,28 @@ describe('useSessionBrowserTitle', () => {
             }),
         })
 
-        expect(document.title).toBe('Renamed session - PaneFleet')
+        expect(document.title).toBe('Renamed session - GotchAgent')
 
         unmount()
-        expect(document.title).toBe('PaneFleet')
+        expect(document.title).toBe('GotchAgent')
     })
 
     it('uses the app title while loading and the shared session fallbacks when titles are missing', () => {
-        document.title = 'Stale session - PaneFleet'
+        document.title = 'Stale session - GotchAgent'
 
         const { rerender } = renderHook(
             ({ session }: { session: Session | null }) => useSessionBrowserTitle(session),
             { initialProps: { session: null as Session | null } },
         )
 
-        expect(document.title).toBe('PaneFleet')
+        expect(document.title).toBe('GotchAgent')
 
         rerender({
-            session: makeSession({ path: '/work/hapi', host: 'localhost' }),
+            session: makeSession({ path: '/work/gotchagent', host: 'localhost' }),
         })
-        expect(document.title).toBe('hapi - PaneFleet')
+        expect(document.title).toBe('gotchagent - GotchAgent')
 
         rerender({ session: makeSession(null) })
-        expect(document.title).toBe('12345678 - PaneFleet')
+        expect(document.title).toBe('12345678 - GotchAgent')
     })
 })

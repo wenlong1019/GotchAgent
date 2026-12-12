@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { encodePasskeyUserHandle, PASSKEY_ACCOUNT_TAG_BYTES } from '@hapi/protocol/passkey'
+import { encodePasskeyUserHandle, PASSKEY_ACCOUNT_TAG_BYTES } from '@gotchagent/protocol/passkey'
 import { SignJWT, jwtVerify } from 'jose'
 import { z } from 'zod'
 
@@ -61,14 +61,14 @@ export async function verifyPasskeySession(
  */
 export function cliTokenFingerprint(jwtSecret: Uint8Array, cliApiToken: string): string {
     return createHmac('sha256', jwtSecret)
-        .update(`hapi-passkey-token:${cliApiToken}`)
+        .update(`gotchagent-passkey-token:${cliApiToken}`)
         .digest('base64url')
 }
 
 /** Stable, hub-specific WebAuthn user handle for a namespace. */
 export async function passkeyUserHandle(jwtSecret: Uint8Array, namespace: string, hub: string): Promise<Uint8Array<ArrayBuffer>> {
     const digest = createHmac('sha256', jwtSecret)
-        .update(`hapi-passkey-user:${namespace}`)
+        .update(`gotchagent-passkey-user:${namespace}`)
         .digest()
     return encodePasskeyUserHandle(hub, digest.subarray(0, PASSKEY_ACCOUNT_TAG_BYTES))
 }

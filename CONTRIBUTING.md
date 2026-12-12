@@ -1,78 +1,25 @@
-# Contributing to HAPI
+# Contributing to GotchAgent
 
-Thank you for your interest in contributing to HAPI! We welcome bug fixes, feature suggestions, and thoughtful contributions from the community.
+Start from the [setup guide](README.md). Explain the user-visible change, include reproduction steps for bugs and attach screenshots for interface changes. Use test data and redact tokens, pairing codes, paths and private messages.
 
-## Code of Conduct
+## Development
 
-- **Be friendly and respectful** - Treat everyone with kindness and professionalism
-- **Help others** - Share knowledge and assist fellow contributors
-- **Give constructive feedback** - Focus on the code, not the person
-- **Be patient** - Remember that everyone has different experience levels
+Use Bun 1.4.4 and Node.js 22.16 or later. From the repository root, run the following commands.
 
-## AI-Generated Code Policy (Vibe Coding)
+```bash
+bun install --frozen-lockfile --ignore-scripts
+bun run dev
+```
 
-If you used AI tools to generate code ("Vibe Coding"), please disclose the model in your PR description. Code is judged on merit — focused scope, tests, and the other expectations below apply equally regardless of how the code was authored.
+Use `./gotchagent build` and `./gotchagent start` to try the integrated service after initializing a workspace. Keep new work focused and include regression tests where appropriate.
 
-## Pull Request Guidelines
+## Verification
 
-### No Mega PRs
+- Run the affected package tests. For cross-package changes run `bun typecheck` and `bun run test`.
+- Regenerate shared client samples with `bun run gen:fixtures` after changing inputs. Review generated changes with the corresponding web and native tests.
+- For Agent lifecycle changes, run `bun run test:gotchagent --recovery --browser`. See [Android](android/README.md) and [iOS](ios/README.md) for platform checks.
+- Check Markdown links and examples directly in the repository.
 
-We do not accept oversized pull requests that introduce large features all at once. Large PRs are:
+## Packaging
 
-- Difficult to review thoroughly
-- More likely to introduce bugs
-- Harder to revert if issues arise
-
-**If you want to add a significant feature, please open an issue first to discuss the approach.** We can help break it down into smaller, reviewable chunks.
-
-### PR Best Practices
-
-- Keep PRs focused on a single concern
-- Write clear commit messages
-- Include relevant tests if applicable
-- Update documentation if needed
-- Reference related issues in your PR description
-
-## Bug Reports
-
-Bug reports are always welcome! When reporting a bug, please include:
-
-- A clear description of the issue
-- Steps to reproduce
-- Expected vs actual behavior
-- Your environment (OS, Node/Bun version, etc.)
-- Any relevant logs or screenshots
-
-## Feature Requests
-
-Have an idea to improve HAPI? Open an issue with:
-
-- A clear description of the feature
-- The problem it solves
-- Any implementation ideas you have
-
-## Getting Started
-
-1. Fork and clone the repository
-2. Install Bun 1.4.4, then install dependencies from the repo root:
-   ```bash
-   bun install
-   ```
-3. Start development:
-   ```bash
-   bun run dev
-   ```
-
-See the [README](README.md) for more build options.
-
-From the repo root, `bun typecheck` checks CLI, Hub, Web, and Relay;
-`bun run test` runs CLI/Web Vitest and Hub/Shared/Relay Bun tests. Native
-toolchains and checks are documented in [iOS](ios/README.md) and
-[Android](android/README.md).
-
-For documentation changes, run `bun run --cwd docs docs:build` and check
-affected links and anchors in the generated site.
-
-## Questions?
-
-If you have questions, feel free to open an issue. We're here to help!
+`bun run pack:gotchagent:all` produces the Linux x64 and arm64 npm archive in `dist/npm/`. Install that archive into a clean prefix and test the installed command before publishing. The release tag format is `gotchagent-vX.Y.Z`. The [release workflow](.github/workflows/release.yml) verifies the tag and tarball. It publishes only when npm trusted publishing is configured and the repository variable `NPM_TRUSTED_PUBLISHING` is `true`.

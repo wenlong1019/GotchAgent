@@ -551,7 +551,7 @@ describe('reduceChatBlocks', () => {
     })
 
     it('synthesizes a card for a pending permission whose sidechain tool_use was dropped by the tracer', () => {
-        // Regression (hapi#1073): background subagents arrive with no
+        // Regression (gotchagent#1073): background subagents arrive with no
         // parentToolUseId and no prompt-holding sidechain root, so the tracer
         // cannot attribute the chain to its parent Task and drops it as
         // orphans. The raw transcript still contains the tool_use id, which

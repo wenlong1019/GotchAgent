@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { LocalTranscript, LocalTranscriptMessage } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript, LocalTranscriptMessage } from '@gotchagent/protocol/localTranscript'
 import type { StoredMessage } from '../../../store'
 import { truncateOversizedMessageContent } from '../../../store/contentCodec'
 
 /**
- * Anchored target matching: the imported prefix P of the HAPI
+ * Anchored target matching: the imported prefix P of the GotchAgent
  * session must still line up with the source transcript S; the delta is what
  * follows the anchor. Reproduces OpenCode's strict prefix check and Pi's
  * append-after-leaf behavior.
@@ -13,14 +13,14 @@ import { truncateOversizedMessageContent } from '../../../store/contentCodec'
  * R2 a stored cursor must still be on the transcript's anchor order
  * R3 anchor = max(last imported position, cursor position)
  * R4 gaps before the anchor are only allowed with a cursor
- * R5 no imports and no cursor but stored messages -> already_in_hapi
+ * R5 no imports and no cursor but stored messages -> already_in_gotchagent
  * R6 active session with a delta -> session_active (enforced by the importer)
  */
 
 export type AnchoredMatchResult =
     | { status: 'ok'; delta: LocalTranscriptMessage[] }
     | { status: 'transcript_diverged'; message: string }
-    | { status: 'already_in_hapi'; message: string }
+    | { status: 'already_in_gotchagent'; message: string }
 
 export function matchAnchored(options: {
     storedMessages: StoredMessage[]
@@ -109,17 +109,17 @@ export function matchAnchored(options: {
     const delta = sourceMessages.slice(imported.length)
     const storedExtras = storedMessages.length - imported.length
     if (storedExtras > 0 && delta.length > 0) {
-        // R4/R5: without a cursor the HAPI side must not have messages outside
+        // R4/R5: without a cursor the GotchAgent side must not have messages outside
         // the imported prefix when the source still advances.
         if (imported.length === 0) {
             return {
-                status: 'already_in_hapi',
-                message: 'This HAPI session was not imported from the local history; importing would duplicate its messages'
+                status: 'already_in_gotchagent',
+                message: 'This GotchAgent session was not imported from the local history; importing would duplicate its messages'
             }
         }
         return {
             status: 'transcript_diverged',
-            message: 'The HAPI session continued past the imported history; re-importing would duplicate or reorder messages'
+            message: 'The GotchAgent session continued past the imported history; re-importing would duplicate or reorder messages'
         }
     }
     return { status: 'ok', delta }

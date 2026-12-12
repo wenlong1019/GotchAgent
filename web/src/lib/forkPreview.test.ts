@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildForkPreviewView } from './forkPreview'
-import type { ForkPreviewResponse } from '@hapi/protocol/forkBoundary'
+import type { ForkPreviewResponse } from '@gotchagent/protocol/forkBoundary'
 import type { DecryptedMessage } from '@/types/api'
 
 function userRow(id: string, seq: number, text: string): DecryptedMessage {

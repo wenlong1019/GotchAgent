@@ -43,7 +43,7 @@ import { useTransientScrollbar } from '@/hooks/useTransientScrollbar'
 import { queryKeys } from '@/lib/query-keys'
 import { useSessionInputTranslation } from '@/hooks/useSessionInputTranslation'
 import { useMinuteTick } from '@/hooks/useMinuteTick'
-import { matchesSearchQuery } from '@hapi/protocol'
+import { matchesSearchQuery } from '@gotchagent/protocol'
 
 type ScrollAnchor = {
     id: string
@@ -97,7 +97,7 @@ export function isNestedScrollEvent(event: Event): boolean {
         : typeof Node !== 'undefined' && target instanceof Node
             ? target.parentElement
             : null
-    return element?.closest('[data-hapi-nested-scroll="true"]') != null
+    return element?.closest('[data-gotchagent-nested-scroll="true"]') != null
 }
 
 function findNearestMessageElement(content: HTMLElement, clientY?: number): HTMLElement | null {
@@ -130,7 +130,7 @@ export function prependMissingUserSnapshot(
     fallbackSnapshot?: ShareTurnSnapshot
 ): ShareTurnSnapshot[] {
     const hasUser = snapshots.some((snapshot) =>
-        snapshot.role === 'user' || snapshot.html.includes('data-hapi-message-role="user"')
+        snapshot.role === 'user' || snapshot.html.includes('data-gotchagent-message-role="user"')
     )
     if (hasUser || fallbackSnapshot?.role !== 'user' || fallbackSnapshot.text.trim().length === 0) {
         return snapshots
@@ -139,9 +139,9 @@ export function prependMissingUserSnapshot(
 }
 
 const MESSAGE_ANCHOR_SELECTOR = '.happy-thread-messages > [id]'
-const SEARCH_TARGET_HIGHLIGHT_CLASS = 'hapi-message-search-target'
-const PENDING_REQUEST_TARGET_HIGHLIGHT_CLASS = 'hapi-message-pending-target'
-const SEARCH_TARGET_MATCH_ATTRIBUTE = 'data-hapi-source-search-match'
+const SEARCH_TARGET_HIGHLIGHT_CLASS = 'gotchagent-message-search-target'
+const PENDING_REQUEST_TARGET_HIGHLIGHT_CLASS = 'gotchagent-message-pending-target'
+const SEARCH_TARGET_MATCH_ATTRIBUTE = 'data-gotchagent-source-search-match'
 const SEARCH_TARGET_QUERY_RETRY_DELAY_MS = 75
 const MAX_SEARCH_TARGET_QUERY_RETRIES = 80
 const MAX_SEARCH_TARGET_CONTEXT_RETRIES = 3
@@ -255,18 +255,18 @@ export function anchorMessageIdFromAnchor(anchor: ScrollAnchor | null): string |
     const element = document.getElementById(anchor.id)
     if (element) {
         const own = element
-            .closest('[data-hapi-source-message-id]')
-            ?.getAttribute('data-hapi-source-message-id')
+            .closest('[data-gotchagent-source-message-id]')
+            ?.getAttribute('data-gotchagent-source-message-id')
         if (own) return own
 
-        for (const attribute of ['data-hapi-source-part-message-ids', 'data-hapi-source-message-ids']) {
+        for (const attribute of ['data-gotchagent-source-part-message-ids', 'data-gotchagent-source-message-ids']) {
             const ids = element.closest(`[${attribute}]`)?.getAttribute(attribute)
             const first = ids?.split(/\s+/).filter(Boolean)[0]
             if (first) return first
         }
     }
 
-    const withoutPrefix = anchor.id.replace(/^hapi-message-/, '')
+    const withoutPrefix = anchor.id.replace(/^gotchagent-message-/, '')
     const parts = withoutPrefix.split(':')
     return parts.length > 1 ? parts[1]! : null
 }
@@ -331,7 +331,7 @@ function createSearchMatchMarkerElement(sourceMessageId: string | null): HTMLEle
     marker.className = SEARCH_TARGET_HIGHLIGHT_CLASS
     marker.setAttribute(SEARCH_TARGET_MATCH_ATTRIBUTE, 'true')
     if (sourceMessageId) {
-        marker.setAttribute('data-hapi-source-message-id', sourceMessageId)
+        marker.setAttribute('data-gotchagent-source-message-id', sourceMessageId)
     }
     return marker
 }
@@ -2844,20 +2844,20 @@ export function HappyThread(props: {
         }
 
         let start: Element | null = target
-        while (start?.previousElementSibling && start.getAttribute('data-hapi-message-role') !== 'user') {
+        while (start?.previousElementSibling && start.getAttribute('data-gotchagent-message-role') !== 'user') {
             start = start.previousElementSibling
         }
-        if (!start || start.getAttribute('data-hapi-message-role') !== 'user') {
+        if (!start || start.getAttribute('data-gotchagent-message-role') !== 'user') {
             start = target
         }
 
         const snapshots: ShareTurnSnapshot[] = []
         let current: Element | null = start
         while (current instanceof HTMLElement) {
-            if (current !== start && current.getAttribute('data-hapi-message-role') === 'user') {
+            if (current !== start && current.getAttribute('data-gotchagent-message-role') === 'user') {
                 break
             }
-            const role = current.getAttribute('data-hapi-message-role')
+            const role = current.getAttribute('data-gotchagent-message-role')
             if (role === 'user' || role === 'assistant') {
                 snapshots.push({
                     html: current.outerHTML,

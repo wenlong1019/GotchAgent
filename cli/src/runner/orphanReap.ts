@@ -4,10 +4,10 @@
  *
  * Detached children (PPID=1 after KillMode=process runner bounce) can survive
  * with no tracking entry. `stopSession` must still be able to reap them when
- * the hub archives by HAPI session id — matching `--started-by runner` plus
- * an explicit `--existing-session-id` / `--hapi-session-id` flag.
+ * the hub archives by GotchAgent session id — matching `--started-by runner` plus
+ * an explicit `--existing-session-id` / `--gotchagent-session-id` flag.
  *
- * Also matches HAPI MCP stdio bridge helpers (`mcp --url … --hapi-session-id`)
+ * Also matches GotchAgent MCP stdio bridge helpers (`mcp --url … --gotchagent-session-id`)
  * which the agent spawns without `--started-by runner` (#2003).
  *
  * Windows: do not use ps-list. Its fastlist vendor binary is often missing from
@@ -39,9 +39,9 @@ export type OrphanTarget = {
     needsPublicationDrain?: false
 }
 
-/** True when cmd looks like a HAPI driver CLI (binary or bun/node src/index.ts). */
-export function isHapiDriverCliCommand(cmd: string, name = ''): boolean {
-    const isHappyBinary = name === 'hapi' || name === 'hapi.exe' || /\bhapi(\.exe)?\b/.test(cmd)
+/** True when cmd looks like a GotchAgent driver CLI (binary or bun/node src/index.ts). */
+export function isGotchAgentDriverCliCommand(cmd: string, name = ''): boolean {
+    const isHappyBinary = name === 'gotchagent' || name === 'gotchagent.exe' || /\bgotchagent(\.exe)?\b/.test(cmd)
     const isDevMode = cmd.includes('src/index.ts')
     return (
         isHappyBinary
@@ -52,39 +52,39 @@ export function isHapiDriverCliCommand(cmd: string, name = ''): boolean {
     )
 }
 
-function commandHasHapiSessionIdFlag(cmd: string, sessionId: string): boolean {
+function commandHasGotchAgentSessionIdFlag(cmd: string, sessionId: string): boolean {
     if (!sessionId) return false
     const escaped = sessionId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    // Require an explicit HAPI id flag. Do not match bare `--resume <native-id>`
-    // — that is the agent session, not the HAPI row id.
+    // Require an explicit GotchAgent id flag. Do not match bare `--resume <native-id>`
+    // — that is the agent session, not the GotchAgent row id.
     return new RegExp(
-        `(?:^|\\s)(?:--existing-session-id|--hapi-session-id)(?:\\s+|=)${escaped}(?:\\s|$)`
+        `(?:^|\\s)(?:--existing-session-id|--gotchagent-session-id)(?:\\s+|=)${escaped}(?:\\s|$)`
     ).test(cmd)
 }
 
 /**
  * Token-aware match: session id must appear as its own argv token (or after
- * `--existing-session-id=` / `--hapi-session-id=`), and the process must claim
+ * `--existing-session-id=` / `--gotchagent-session-id=`), and the process must claim
  * `--started-by runner` (or `--started-by=runner`).
  */
 export function commandMatchesRunnerSpawnedSession(cmd: string, sessionId: string): boolean {
     if (!sessionId || !cmd.includes('--started-by')) return false
     if (!/(?:^|\s)--started-by(?:\s+|=)runner(?:\s|$)/.test(cmd)) return false
-    return commandHasHapiSessionIdFlag(cmd, sessionId)
+    return commandHasGotchAgentSessionIdFlag(cmd, sessionId)
 }
 
 /**
- * HAPI MCP stdio bridge helpers (`hapi … mcp --url …`) are spawned by the agent,
+ * GotchAgent MCP stdio bridge helpers (`gotchagent … mcp --url …`) are spawned by the agent,
  * not the runner — they never carry `--started-by runner`. After #1911 roots are
  * reaped, these helpers often survive (OOM of the root only, KillMode=process
- * races) and keep holding RAM. Match them by stamped `--hapi-session-id` (#2003).
+ * races) and keep holding RAM. Match them by stamped `--gotchagent-session-id` (#2003).
  */
-export function commandMatchesHapiMcpBridgeForSession(cmd: string, sessionId: string): boolean {
+export function commandMatchesGotchAgentMcpBridgeForSession(cmd: string, sessionId: string): boolean {
     if (!sessionId) return false
     // Subcommand token `mcp` near a `--url` flag (bridge signature).
     if (!/(?:^|\s)mcp(?:\s|$)/.test(cmd)) return false
     if (!/(?:^|\s)--url(?:\s+|=)/.test(cmd)) return false
-    return commandHasHapiSessionIdFlag(cmd, sessionId)
+    return commandHasGotchAgentSessionIdFlag(cmd, sessionId)
 }
 
 export function selectOrphanTargetsForSession(
@@ -101,17 +101,17 @@ export function selectOrphanTargetsForSession(
         if (pid === self) continue
         const cmd = proc.cmd || ''
         const name = proc.name || ''
-        if (!isHapiDriverCliCommand(cmd, name)) continue
+        if (!isGotchAgentDriverCliCommand(cmd, name)) continue
         if (
             !commandMatchesRunnerSpawnedSession(cmd, sessionId)
-            && !commandMatchesHapiMcpBridgeForSession(cmd, sessionId)
+            && !commandMatchesGotchAgentMcpBridgeForSession(cmd, sessionId)
         ) {
             continue
         }
         targets.push({
             pid,
             startMarker: proc.startMarker === undefined ? null : proc.startMarker,
-            ...(!commandMatchesRunnerSpawnedSession(cmd, sessionId) && commandMatchesHapiMcpBridgeForSession(cmd, sessionId)
+            ...(!commandMatchesRunnerSpawnedSession(cmd, sessionId) && commandMatchesGotchAgentMcpBridgeForSession(cmd, sessionId)
                 ? { needsPublicationDrain: false as const } : {}),
         })
     }

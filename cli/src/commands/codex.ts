@@ -3,9 +3,9 @@ import { authAndSetupMachineIfNeeded } from '@/ui/auth'
 import { initializeToken } from '@/ui/tokenInit'
 import { maybeAutoStartServer } from '@/utils/autoStartServer'
 import type { CommandDefinition } from './types'
-import { Flavors } from '@hapi/protocol/modes'
-import type { PermissionModeOf } from '@hapi/protocol/types'
-import { CodexCollaborationModeSchema } from '@hapi/protocol/schemas'
+import { Flavors } from '@gotchagent/protocol/modes'
+import type { PermissionModeOf } from '@gotchagent/protocol/types'
+import { CodexCollaborationModeSchema } from '@gotchagent/protocol/schemas'
 import type { ReasoningEffort } from '@/codex/appServerTypes'
 import { parseReasoningEffortValue } from '@/codex/utils/reasoningEffort'
 import { resolveSharedCodex } from '@/codex/shared/launch'
@@ -65,7 +65,7 @@ export const codexCommand: CommandDefinition = {
                 if (i === 0 && arg === 'resume') {
                     const candidate = commandArgs[i + 1]
                     if (!candidate || candidate.startsWith('-')) {
-                        if (!commandArgs.includes('--last')) throw new Error('Use hapi resume to choose a HAPI session, or hapi codex resume <native-id> / --last')
+                        if (!commandArgs.includes('--last')) throw new Error('Use gotchagent resume to choose a GotchAgent session, or gotchagent codex resume <native-id> / --last')
                         options.resumeLast = true
                         continue
                     }
@@ -81,13 +81,13 @@ export const codexCommand: CommandDefinition = {
                     unknownArgs.push(...commandArgs.slice(i))
                     break
                 } else if (i === 0 && ['fork', 'exec', 'review', 'login', 'logout'].includes(arg)) {
-                    throw new Error(`Use native codex ${arg} outside HAPI, or /${arg} in an attached terminal`)
+                    throw new Error(`Use native codex ${arg} outside GotchAgent, or /${arg} in an attached terminal`)
                 } else if (arg === '--started-by') {
                     options.startedBy = commandArgs[++i] as 'runner' | 'terminal'
-                } else if (arg === '--hapi-session-id') {
+                } else if (arg === '--gotchagent-session-id') {
                     const sessionId = commandArgs[++i]
                     if (!sessionId) {
-                        throw new Error('Missing --hapi-session-id value')
+                        throw new Error('Missing --gotchagent-session-id value')
                     }
                     options.reservedSessionId = sessionId
                 } else if (arg === '--existing-session-id') {

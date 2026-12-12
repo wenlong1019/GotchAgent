@@ -1,10 +1,10 @@
 ---
-description: "Install the free HAPI web app as a Progressive Web App on your phone or desktop, enable push notifications, and sign in with a passkey."
+description: "Install the free GotchAgent web app as a Progressive Web App on your phone or desktop, enable push notifications, and sign in with a passkey."
 ---
 
 # Progressive Web App (PWA)
 
-HAPI's web interface is a fully-featured PWA that can be installed on your phone for a native app-like experience.
+GotchAgent's web interface is a fully-featured PWA that can be installed on your phone for a native app-like experience.
 
 The web app and PWA are free and full-featured. This page
 covers browser installation. For the paid iOS and Android apps, see
@@ -16,19 +16,19 @@ For Markdown image requirements, native-client differences, and display-tool gui
 
 A Progressive Web App (PWA) is a web application that can be installed on your device and works like a native app:
 
-- **Home screen icon** - Launch HAPI like any other app
+- **Home screen icon** - Launch GotchAgent like any other app
 - **Full screen mode** - No browser chrome, immersive experience
 - **Offline support** - Basic functionality works without internet
 - **Auto-updates** - Always get the latest version
 
-## Installing HAPI PWA
+## Installing GotchAgent PWA
 
 ### Android (Chrome/Edge)
 
-1. Open HAPI in Chrome or Edge browser
-2. Look for the **"Install HAPI"** banner at the bottom
+1. Open GotchAgent in Chrome or Edge browser
+2. Look for the **"Install GotchAgent"** banner at the bottom
 3. Tap **"Install"**
-4. HAPI appears on your home screen
+4. GotchAgent appears on your home screen
 
 ::: tip
 If you don't see the install banner, tap the three-dot menu and select **"Add to Home screen"** or **"Install app"**.
@@ -36,7 +36,7 @@ If you don't see the install banner, tap the three-dot menu and select **"Add to
 
 ### iOS (Safari)
 
-1. Open HAPI in Safari browser
+1. Open GotchAgent in Safari browser
 2. Tap the **Share** button (square with arrow)
 3. Scroll down and tap **"Add to Home Screen"**
 4. Tap **"Add"** in the top right corner
@@ -47,36 +47,36 @@ iOS requires Safari for PWA installation. Chrome/Firefox on iOS don't support th
 
 ### Desktop (Chrome/Edge)
 
-1. Open HAPI in your browser
+1. Open GotchAgent in your browser
 2. Click the install icon in the address bar (⊕)
-3. Or use the menu: **"Install HAPI..."**
-4. HAPI opens as a standalone window
+3. Or use the menu: **"Install GotchAgent..."**
+4. GotchAgent opens as a standalone window
 
 ## PWA Features
 
 ### Offline Mode
 
-When offline, HAPI can:
+When offline, GotchAgent can:
 
 - Display cached session lists
 - Show previously loaded messages
 
-HAPI does not queue actions taken while offline — an offline banner appears at the top when you lose connection, and live features resume once you're back online.
+GotchAgent does not queue actions taken while offline — an offline banner appears at the top when you lose connection, and live features resume once you're back online.
 
 ### Auto-Update
 
-HAPI checks for updates in the background and lets you choose when to reload:
+GotchAgent checks for updates in the background and lets you choose when to reload:
 
 - Updates are checked hourly and when you return to the tab
 - When a new version is available, a persistent in-app banner appears at the top
 - Tap **Reload** when you're ready to apply the update — the banner stays until you do
 - Expand **"Why can't I dismiss this?"** on the banner for the rationale
 
-HAPI uses a user-controlled reload instead of forcing an automatic refresh, so you choose when to reload. The banner cannot be dismissed without upgrading, so you won't forget you're on an old build.
+GotchAgent uses a user-controlled reload instead of forcing an automatic refresh, so you choose when to reload. The banner cannot be dismissed without upgrading, so you won't forget you're on an old build.
 
 ### Share Target (Android)
 
-On Android, HAPI appears in the system share sheet. When you share content to HAPI:
+On Android, GotchAgent appears in the system share sheet. When you share content to GotchAgent:
 
 1. Chrome sends a `POST /share` multipart form (title, text, URL, and files) to the app
 2. The service worker intercepts the request and stores the payload in IndexedDB
@@ -93,7 +93,7 @@ and matching rules.
 Companions that cannot use Web Share Target (for example a native app on a headset share sheet) can open the same picker with a fragment deep link:
 
 ```
-{hapiOrigin}/share#url=…&text=…&title=…
+{gotchagentOrigin}/share#url=…&text=…&title=…
 ```
 
 - Fragment params: `url`, `text`, `title` (all optional; omit empty). Optional companion file hand-off: `fileUrl`, `fileName`, `fileType` — the page fetches `fileUrl` (CORS) into the same IndexedDB `files[]` as Web Share Target (capped at the same 50 MiB upload limit). The fragment is **not** sent on the HTTP request, so shared content does not appear in hub access logs.
@@ -107,15 +107,14 @@ See [Web Share Target](https://developer.chrome.com/docs/capabilities/web-apis/w
 
 After you sign in with the access token once, open **Settings → Passkeys → Add passkey** to register Face ID, Touch ID, Windows Hello, or a security key. Next time, choose **Sign in with a passkey** on the login screen. The browser then no longer keeps your access token.
 
-- Configure the Hub's `HAPI_PUBLIC_URL` as its canonical HTTPS origin and open the web app over HTTPS. Allow the authentication popup.
-- Registration and sign-in open the isolated static page at `auth.hapi.run`. Passkeys created from the web and the official apps work in both, for the same Hub.
+- Configure the Hub's `GOTCHAGENT_PUBLIC_URL` as its canonical HTTPS origin and open the web app over HTTPS. Allow the authentication popup.
+- Registration and sign-in open the isolated static page at `auth.hapi.run`. Native passkeys require domain association with the signed app.
 - A separately hosted web app must have its exact origin in the Hub's `CORS_ORIGINS`; a wildcard is not enough for authentication callbacks.
 - Rotating `CLI_API_TOKEN` disables all passkeys. Sign in with the new token and add them again.
-- Credentials from the previous domain-specific/`hapi.run` RP design must be registered again.
 
 ## Caching Strategy
 
-HAPI uses intelligent caching:
+GotchAgent uses intelligent caching:
 
 | Content | Strategy | Duration |
 |---------|----------|----------|
@@ -129,13 +128,13 @@ HAPI uses intelligent caching:
 
 ## Notifications
 
-HAPI supports push notifications to alert you when agents need attention.
+GotchAgent supports push notifications to alert you when agents need attention.
 
 ### Enable Notifications
 
 1. Open **Settings → General** and enable **Push notifications on this device**.
-2. Tap **Allow** in the browser permission prompt. On iPhone and iPad, first add HAPI to the Home Screen and open it there.
-3. If permission was blocked, allow notifications in the browser or device settings. You can turn off the subscription from the same HAPI setting.
+2. Tap **Allow** in the browser permission prompt. On iPhone and iPad, first add GotchAgent to the Home Screen and open it there.
+3. If permission was blocked, allow notifications in the browser or device settings. You can turn off the subscription from the same GotchAgent setting.
 
 ### Notification Types
 
@@ -160,13 +159,13 @@ If push notifications don't work in your region (e.g., FCM unavailable), use [Te
 
 ### Windows taskbar badge
 
-When HAPI is installed as a PWA from Microsoft Edge or Chrome on Windows, users can show the number of sessions with activity newer than the local last-seen watermark on its taskbar icon. The setting is disabled by default because some Edge/Windows configurations render the same host badge as overlapping layers, with one layer offset and clipped by the taskbar. Use Settings > Display > Session list > Taskbar unread badge to opt in or out for this PWA. The badge is updated while the PWA has a current session snapshot; it is not shown for a normal browser tab, and the read state remains local to that browser/PWA profile.
+When GotchAgent is installed as a PWA from Microsoft Edge or Chrome on Windows, users can show the number of sessions with activity newer than the local last-seen watermark on its taskbar icon. The setting is disabled by default because some Edge/Windows configurations render the same host badge as overlapping layers, with one layer offset and clipped by the taskbar. Use Settings > Display > Session list > Taskbar unread badge to opt in or out for this PWA. The badge is updated while the PWA has a current session snapshot; it is not shown for a normal browser tab, and the read state remains local to that browser/PWA profile.
 
 ## Managing Your PWA
 
 ### Check Install Status
 
-HAPI shows different UI based on install status:
+GotchAgent shows different UI based on install status:
 
 - **Not installed** - Shows install prompt
 - **Installing** - Shows progress indicator
@@ -175,23 +174,23 @@ HAPI shows different UI based on install status:
 ### Uninstalling
 
 **Android:**
-1. Long-press the HAPI icon
+1. Long-press the GotchAgent icon
 2. Drag to "Uninstall" or tap the X
 
 **iOS:**
-1. Long-press the HAPI icon
+1. Long-press the GotchAgent icon
 2. Tap "Remove App" → "Delete App"
 
 **Desktop:**
-1. Open HAPI
+1. Open GotchAgent
 2. Click the three-dot menu
-3. Select "Uninstall HAPI"
+3. Select "Uninstall GotchAgent"
 
 ### Clearing Cache
 
 If you experience issues:
 
-1. Open HAPI in browser (not installed version)
+1. Open GotchAgent in browser (not installed version)
 2. Open Developer Tools (F12)
 3. Go to Application → Storage
 4. Click "Clear site data"
@@ -200,13 +199,13 @@ If you experience issues:
 
 ### Battery Optimization
 
-On Android, disable battery optimization for HAPI to ensure notifications arrive promptly.
+On Android, disable battery optimization for GotchAgent to ensure notifications arrive promptly.
 
-Settings → Apps → HAPI → Battery → Unrestricted
+Settings → Apps → GotchAgent → Battery → Unrestricted
 
 ### Data Usage
 
-HAPI uses minimal data:
+GotchAgent uses minimal data:
 
 - Initial load: ~500KB
 - Cached after first load
@@ -214,7 +213,7 @@ HAPI uses minimal data:
 
 ### Multiple Devices
 
-You can install HAPI on multiple devices:
+You can install GotchAgent on multiple devices:
 
 - All devices use the same server
 - Sessions sync across devices

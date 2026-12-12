@@ -6,7 +6,7 @@ import {
     useOpenExternalLinksInNewTab,
 } from './useOpenExternalLinksInNewTab'
 
-const STORAGE_KEY = 'hapi-open-external-links-in-new-tab'
+const STORAGE_KEY = 'gotchagent-open-external-links-in-new-tab'
 
 describe('useOpenExternalLinksInNewTab helpers', () => {
     beforeEach(() => {
@@ -67,7 +67,7 @@ describe('useOpenExternalLinksInNewTab', () => {
 
         act(() => {
             window.dispatchEvent(new StorageEvent('storage', {
-                key: 'hapi-other-setting',
+                key: 'gotchagent-other-setting',
                 newValue: 'false',
             }))
         })

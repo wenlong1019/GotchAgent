@@ -5,7 +5,7 @@ import { traceMessages, type TracedMessage } from '@/chat/tracer'
 import { dedupeAgentEvents, foldApiErrorEvents } from '@/chat/reducerEvents'
 import { collectTitleChanges, ensureToolBlock, getPermissions } from '@/chat/reducerTools'
 import { reduceTimeline } from '@/chat/reducerTimeline'
-import { isRedundantGoalStatusMessageText } from '@hapi/protocol/messages'
+import { isRedundantGoalStatusMessageText } from '@gotchagent/protocol/messages'
 
 // Calculate context size from usage data
 function calculateContextSize(usage: UsageData): number {
@@ -155,7 +155,7 @@ export function reduceChatBlocks(
     // no prompt-holding sidechain root — e.g. background subagents), so a
     // raw-id check suppresses this fallback for a card that was never
     // rendered, leaving the pending permission answerable nowhere
-    // (hapi#1073).
+    // (gotchagent#1073).
     const renderedToolBlockIds = new Set<string>()
     const collectRenderedToolBlockIds = (list: ChatBlock[]): void => {
         for (const block of list) {

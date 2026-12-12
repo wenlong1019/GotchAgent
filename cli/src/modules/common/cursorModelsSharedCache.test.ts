@@ -8,12 +8,12 @@ import {
     _resetSharedCursorModelsCacheForTests
 } from './cursorModelsSharedCache';
 
-// Isolate the on-disk cursor-models cache to this file's own HAPI_HOME so
-// parallel vitest workers don't race on the shared $HAPI_HOME/cache path
+// Isolate the on-disk cursor-models cache to this file's own GOTCHAGENT_HOME so
+// parallel vitest workers don't race on the shared $GOTCHAGENT_HOME/cache path
 // (see heavygee/hapi#101).
-const previousHapiHome = process.env.HAPI_HOME;
-const testHapiHome = mkdtempSync(join(tmpdir(), 'hapi-cursor-models-shared-cache-'));
-process.env.HAPI_HOME = testHapiHome;
+const previousGotchAgentHome = process.env.GOTCHAGENT_HOME;
+const testGotchAgentHome = mkdtempSync(join(tmpdir(), 'gotchagent-cursor-models-shared-cache-'));
+process.env.GOTCHAGENT_HOME = testGotchAgentHome;
 
 afterEach(() => {
     _resetSharedCursorModelsCacheForTests();
@@ -22,9 +22,9 @@ afterEach(() => {
 // Remove the per-file temp root after the suite so runs don't leak dirs into
 // the system temp dir (afterEach only clears the cache file inside it).
 afterAll(() => {
-    if (previousHapiHome === undefined) delete process.env.HAPI_HOME;
-    else process.env.HAPI_HOME = previousHapiHome;
-    rmSync(testHapiHome, { recursive: true, force: true });
+    if (previousGotchAgentHome === undefined) delete process.env.GOTCHAGENT_HOME;
+    else process.env.GOTCHAGENT_HOME = previousGotchAgentHome;
+    rmSync(testGotchAgentHome, { recursive: true, force: true });
 });
 
 describe('cursorModelsSharedCache', () => {
@@ -63,9 +63,9 @@ describe('cursorModelsSharedCache', () => {
     test('ignores pre-versioned cache files that carry synthesized wire ids', () => {
         // v1 files carried `[fast=…]` wires Cursor rejects; a runner must re-probe
         // instead of serving them forever (listCursorModels trusts the cache).
-        mkdirSync(join(testHapiHome, 'cache'), { recursive: true });
+        mkdirSync(join(testGotchAgentHome, 'cache'), { recursive: true });
         writeFileSync(
-            join(testHapiHome, 'cache', 'cursor-models.json'),
+            join(testGotchAgentHome, 'cache', 'cursor-models.json'),
             JSON.stringify({
                 success: true,
                 availableModels: [{ modelId: 'grok-4.6[fast=false]', name: 'Cursor Grok 4.6' }],

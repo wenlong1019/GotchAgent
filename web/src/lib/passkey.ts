@@ -1,4 +1,4 @@
-import { PASSKEY_ORIGIN, passkeyBase64url } from '@hapi/protocol/passkey'
+import { PASSKEY_ORIGIN, passkeyBase64url } from '@gotchagent/protocol/passkey'
 import {
     browserSupportsWebAuthn,
     WebAuthnError
@@ -18,7 +18,7 @@ export function isPasskeyCancelled(error: unknown): boolean {
     return error instanceof Error && error.name === 'NotAllowedError'
 }
 
-const CALLBACK_MESSAGE = 'hapi-passkey-callback'
+const CALLBACK_MESSAGE = 'gotchagent-passkey-callback'
 
 function cancelled(): Error {
     return new DOMException('Passkey sign-in cancelled', 'NotAllowedError')
@@ -92,7 +92,7 @@ export function completePasskeyCallback(): void {
         }, window.location.origin)
         window.close()
     }
-    document.body.textContent = 'Return to the HAPI window to finish signing in.'
+    document.body.textContent = 'Return to the GotchAgent window to finish signing in.'
 }
 
 /** Best-effort label for a new passkey, e.g. "Chrome on macOS". */

@@ -15,7 +15,9 @@ test.use({
     ...devices['Pixel 5'],
     viewport: { width: 412, height: 915 },
     deviceScaleFactor: 1,
-    launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] }
+    launchOptions: async ({ launchOptions }, use) => {
+        await use({ ...launchOptions, ignoreDefaultArgs: ['--hide-scrollbars'] })
+    }
 })
 
 test.describe('session scrollbar auto-hide', () => {
@@ -115,7 +117,7 @@ for (const isMobile of [true, false]) {
         test.use({ isMobile, hasTouch: true })
 
         test('keeps two expanded projects stable while the fallback thumb catches up with a shorter viewport', async ({ page }) => {
-            await page.addInitScript(() => localStorage.setItem('hapi-session-preview-limit', '99'))
+            await page.addInitScript(() => localStorage.setItem('gotchagent-session-preview-limit', '99'))
             await page.goto('/e2e-fixtures/session-list-scrollbar-fixture.html?two-projects')
             const viewport = page.locator('.session-list-scrollbar-left')
             await expect(viewport).toBeVisible()

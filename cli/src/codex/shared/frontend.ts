@@ -23,14 +23,14 @@ export async function runtimeControl(runtime: CodexRuntimeRecord, method: string
 }
 
 export async function attachSharedSession(runtime: CodexRuntimeRecord, sessionId: string, args: string[] = [], signal?: AbortSignal): Promise<void> {
-    if (runtime.kind === 'attached') throw new Error('This is an external bridge, not an owned terminal runtime. Use hapi attach to manage it.');
+    if (runtime.kind === 'attached') throw new Error('This is an external bridge, not an owned terminal runtime. Use gotchagent attach to manage it.');
     const session = await (await ApiClient.create()).getSession(sessionId);
     if (runtime.sessions[sessionId]?.namespace !== session.namespace) throw new Error('Shared runtime namespace mismatch');
-    const { threadId } = z.object({ threadId: z.string() }).parse(await runtimeControl(runtime, 'hapi/attach', sessionId));
+    const { threadId } = z.object({ threadId: z.string() }).parse(await runtimeControl(runtime, 'gotchagent/attach', sessionId));
     if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error(`Native Codex attachment needs a terminal: ${sessionId}`);
     signal?.throwIfAborted();
     const env: NodeJS.ProcessEnv = { ...process.env, CODEX_HOME: runtime.codexHome };
-    const authEnv = 'HAPI_CODEX_REMOTE_TOKEN';
+    const authEnv = 'GOTCHAGENT_CODEX_REMOTE_TOKEN';
     if (runtime.token) env[authEnv] = runtime.token;
     // The resume picker can leave Bun reading the TTY after Ink unmounts.
     releaseStdinForChild();
@@ -62,7 +62,7 @@ export async function runSharedCodex(raw: SharedLaunchOptions): Promise<void> {
     if (options.existingSessionId && !options.reservedSessionId) {
         const api = await ApiClient.create();
         const session = await api.getSession(options.existingSessionId);
-        if (session.metadata?.codexRuntime?.kind === 'attached') throw new Error('Use hapi attach for this external thread; owned resume is disabled');
+        if (session.metadata?.codexRuntime?.kind === 'attached') throw new Error('Use gotchagent attach for this external thread; owned resume is disabled');
         const runtime = await findRuntime(session.id);
         if (runtime) {
             if (options.startedBy === 'runner') throw new Error('Shared session is already running; attach instead of spawning another execution');
@@ -70,11 +70,11 @@ export async function runSharedCodex(raw: SharedLaunchOptions): Promise<void> {
         }
         if (session.active) throw new Error('Existing session is active in another or legacy runtime. Stop it explicitly before cold resume; no hot migration.');
         options.resumeSessionId ??= session.metadata?.codexSessionId;
-        if (!options.resumeSessionId) throw new Error('Existing HAPI session has no Codex thread binding');
+        if (!options.resumeSessionId) throw new Error('Existing GotchAgent session has no Codex thread binding');
     }
     const runner = await readRunnerState();
     if (runner && isProcessAlive(runner.pid) && !runner.sharedCodexRuntime) {
-        throw new Error('Running HAPI runner predates shared Codex sessions. Upgrade/restart the runner first; existing sessions are not migrated or stopped automatically.');
+        throw new Error('Running GotchAgent runner predates shared Codex sessions. Upgrade/restart the runner first; existing sessions are not migrated or stopped automatically.');
     }
     const launch = sharedLaunchConfig(options, options.workingDirectory!);
     if (options.startedBy === 'runner') return runSharedRuntime(options);

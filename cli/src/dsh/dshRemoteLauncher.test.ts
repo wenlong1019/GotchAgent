@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MessageQueue2 } from '@/utils/MessageQueue2'
 import type { DshMode } from './types'
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods'
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods'
 
 const FLASH = '["deepseek-official","deepseek-flash"]'
 const PRO = '["deepseek-official","deepseek-v4-pro"]'
@@ -170,8 +170,8 @@ vi.mock('./utils/dshPromptContent', async (importOriginal) => {
     }
 })
 
-vi.mock('@/codex/utils/buildHapiMcpBridge', () => ({
-    buildHapiMcpBridge: vi.fn(async () => ({
+vi.mock('@/codex/utils/buildGotchAgentMcpBridge', () => ({
+    buildGotchAgentMcpBridge: vi.fn(async () => ({
         server: { url: 'http://127.0.0.1:0/mcp', stop: vi.fn() },
         mcpServers: {}
     }))
@@ -225,7 +225,7 @@ function createQueue() {
 function createSession(queue = createQueue(), sessionId: string | null = null) {
     const session = {
         path: '/tmp/dsh-test',
-        logPath: '/tmp/dsh-test/hapi.log',
+        logPath: '/tmp/dsh-test/gotchagent.log',
         client: {
             rpcHandlerManager: { registerHandler: vi.fn() },
             updateMetadata: vi.fn((fn: (metadata: unknown) => unknown) => fn({})),
@@ -590,8 +590,8 @@ describe('DshRemoteLauncher', () => {
         expect(session.client.flushMetadata).toHaveBeenCalled()
     })
 
-    it('persists the native id when an explicit resume opens a fresh HAPI row', async () => {
-        // `hapi dsh --resume <id>` without --existing-session-id starts from a
+    it('persists the native id when an explicit resume opens a fresh GotchAgent row', async () => {
+        // `gotchagent dsh --resume <id>` without --existing-session-id starts from a
         // new row whose metadata has no dshSessionId; the launcher must pin
         // the id even though the resume returns exactly the requested one.
         harness.supportsResume = true
@@ -1594,10 +1594,10 @@ describe('DshRemoteLauncher', () => {
         // Park the bridge build: the picker's catalog query arrives while the
         // bridge HTTP server is still being created — before the first
         // establishment has run at all.
-        const { buildHapiMcpBridge } = await import('@/codex/utils/buildHapiMcpBridge')
+        const { buildGotchAgentMcpBridge } = await import('@/codex/utils/buildGotchAgentMcpBridge')
         let releaseBridge!: () => void
         const bridgeBlocker = new Promise<void>((resolve) => { releaseBridge = resolve })
-        vi.mocked(buildHapiMcpBridge).mockImplementationOnce(async () => {
+        vi.mocked(buildGotchAgentMcpBridge).mockImplementationOnce(async () => {
             await bridgeBlocker
             return {
                 server: { url: 'http://127.0.0.1:0/mcp', stop: vi.fn() },
@@ -1856,13 +1856,13 @@ describe('DshRemoteLauncher', () => {
         expect([...lines]).not.toContain('Turn truncated: context limit reached')
     })
 
-    it('mounts the hapi MCP bridge servers on the ACP session', async () => {
-        const { buildHapiMcpBridge } = await import('@/codex/utils/buildHapiMcpBridge')
+    it('mounts the gotchagent MCP bridge servers on the ACP session', async () => {
+        const { buildGotchAgentMcpBridge } = await import('@/codex/utils/buildGotchAgentMcpBridge')
         const stop = vi.fn()
-        vi.mocked(buildHapiMcpBridge).mockResolvedValueOnce({
+        vi.mocked(buildGotchAgentMcpBridge).mockResolvedValueOnce({
             server: { url: 'http://127.0.0.1:9/mcp', stop },
             mcpServers: {
-                hapi: { command: '/usr/local/bin/hapi', args: ['mcp', '--url', 'http://127.0.0.1:9/mcp'], tools: {} }
+                gotchagent: { command: '/usr/local/bin/gotchagent', args: ['mcp', '--url', 'http://127.0.0.1:9/mcp'], tools: {} }
             }
         } as never)
         const session = createSessionWithMode()
@@ -1870,15 +1870,15 @@ describe('DshRemoteLauncher', () => {
 
         await launcher.launch()
 
-        expect(buildHapiMcpBridge).toHaveBeenCalledWith(session.client, {
+        expect(buildGotchAgentMcpBridge).toHaveBeenCalledWith(session.client, {
             enableChangeTitle: false,
             skillLookup: { workingDirectory: '/tmp/dsh-test', flavor: 'dsh' }
         })
         expect(harness.newSessionCalls[0]).toEqual({
             cwd: '/tmp/dsh-test',
             mcpServers: [{
-                name: 'hapi',
-                command: '/usr/local/bin/hapi',
+                name: 'gotchagent',
+                command: '/usr/local/bin/gotchagent',
                 args: ['mcp', '--url', 'http://127.0.0.1:9/mcp'],
                 env: []
             }]

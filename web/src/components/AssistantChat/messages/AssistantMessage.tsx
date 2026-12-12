@@ -89,8 +89,8 @@ export function HappyAssistantMessage() {
     return (
         <MessagePrimitive.Root
             id={elementId}
-            data-hapi-message-role="assistant"
-            data-hapi-source-message-ids={sourceMessageIds?.join(' ') || undefined}
+            data-gotchagent-message-role="assistant"
+            data-gotchagent-source-message-ids={sourceMessageIds?.join(' ') || undefined}
             className={`happy-message ${rootClass} scroll-mt-4`}
         >
             {isCliOutput

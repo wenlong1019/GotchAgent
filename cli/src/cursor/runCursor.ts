@@ -15,7 +15,7 @@ import {
 import { formatMessageWithAttachments } from '@/utils/attachmentFormatter';
 import { getInvokedCwd } from '@/utils/invokedCwd';
 import { enqueueCursorUserMessage } from './cursorUserMessageQueue';
-import { RPC_METHODS } from '@hapi/protocol/rpcMethods';
+import { RPC_METHODS } from '@gotchagent/protocol/rpcMethods';
 import { setAutoBridgeTransientModelErrors } from './cursorModelErrorBridgePrefs';
 
 const formatFailureReason = (message: string): string => {
@@ -35,7 +35,7 @@ export async function runCursor(opts: {
     resumeSessionId?: string;
     model?: string;
     existingSessionId?: string;
-    /** Fresh-spawn reserved hub id from `--hapi-session-id` (create/getOrCreate). */
+    /** Fresh-spawn reserved hub id from `--gotchagent-session-id` (create/getOrCreate). */
     reservedSessionId?: string;
     workingDirectory?: string;
 }): Promise<void> {

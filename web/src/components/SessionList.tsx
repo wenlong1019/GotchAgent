@@ -1,4 +1,4 @@
-import { isLiveLifecycleState } from '@hapi/protocol/sessionLifecycle'
+import { isLiveLifecycleState } from '@gotchagent/protocol/sessionLifecycle'
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import * as Popover from '@radix-ui/react-popover'
 import { SessionListScrollAnchor } from './SessionListScrollAnchor'
@@ -126,7 +126,7 @@ import {
     BLOCKED_NOTIFY_STALE_MS,
     compareDescWithKeyTiebreak,
     compareSessionsByOrderKeyDesc
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { createSessionComparator, getSessionSortKey } from '@/lib/sessionListOrder'
 import {
     classifySessionAttention,
@@ -170,7 +170,7 @@ import {
     DEFAULT_PR_CHIP_DISPLAY,
     getPrimaryGithubPrRef,
     resolveGithubPrChipDisplay
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { formatGithubPrChipDetailParts, SessionPrChip } from '@/components/SessionPrChip'
 import { useScratchlistSessionIds } from '@/hooks/queries/useScratchlistSessionIds'
 import { CalendarIcon, formatDateValue, parseLocalDate, SessionDateRangePicker } from '@/components/SessionDateFilter'
@@ -3565,19 +3565,19 @@ export function SessionList(props: {
         const visibleKeys = new Set(groups.map((group) => group.key))
         return allDirectoryGroups.filter((group) => !visibleKeys.has(group.key))
     }, [groups, allDirectoryGroups, effectivePinInProgressMode, blockedSectionIds, showBlockedOnly])
-    // Disambiguate colliding project basenames on the same machine (`work/hapi`
-    // vs `oss/hapi`) while keeping unique basenames compact (`hapi`).
+    // Disambiguate colliding project basenames on the same machine (`work/gotchagent`
+    // vs `oss/gotchagent`) while keeping unique basenames compact (`gotchagent`).
     const projectGroupTitles = useMemo(
         () => disambiguateProjectGroupTitles([...groups, ...actionOnlyGroups]),
         [groups, actionOnlyGroups]
     )
     // Save explicit folds only, never temporary search expansion or inferred liveness.
     const identity = api?.getReadStateScope?.()
-    const foldKey = identity ? `hapi.closed-projects.v1:${identity}` : null
+    const foldKey = identity ? `gotchagent.closed-projects.v1:${identity}` : null
     const [foldRevision, setFoldRevision] = useState(0)
     const savedFolds = useMemo(() => readClosedProjects(foldKey), [foldKey, foldRevision])
     // Member lists start folded; only explicit opens are saved.
-    const memberListKey = identity ? `hapi.open-session-groups.v1:${identity}` : null
+    const memberListKey = identity ? `gotchagent.open-session-groups.v1:${identity}` : null
     const savedOpenMemberLists = useMemo(() => readClosedProjects(memberListKey), [memberListKey, foldRevision])
     const [memberListOverrides, setMemberListOverrides] = useState<Map<string, boolean>>(
         () => new Map()

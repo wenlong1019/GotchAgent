@@ -27,7 +27,7 @@ const COMMON_ASSETS: EmbeddedAsset[] = [
 ];
 
 async function selectEmbeddedAssets(): Promise<EmbeddedAsset[]> {
-    if (feature('HAPI_TARGET_DARWIN_ARM64')) {
+    if (feature('GOTCHAGENT_TARGET_DARWIN_ARM64')) {
         const [
             { default: difftasticArm64Darwin },
             { default: ripgrepArm64Darwin },
@@ -45,7 +45,7 @@ async function selectEmbeddedAssets(): Promise<EmbeddedAsset[]> {
         ];
     }
 
-    if (feature('HAPI_TARGET_DARWIN_X64')) {
+    if (feature('GOTCHAGENT_TARGET_DARWIN_X64')) {
         const [
             { default: difftasticX64Darwin },
             { default: ripgrepX64Darwin },
@@ -63,7 +63,7 @@ async function selectEmbeddedAssets(): Promise<EmbeddedAsset[]> {
         ];
     }
 
-    if (feature('HAPI_TARGET_LINUX_ARM64')) {
+    if (feature('GOTCHAGENT_TARGET_LINUX_ARM64')) {
         const [
             { default: difftasticArm64Linux },
             { default: ripgrepArm64Linux },
@@ -71,17 +71,17 @@ async function selectEmbeddedAssets(): Promise<EmbeddedAsset[]> {
         ] = await Promise.all([
             import('../../tools/archives/difftastic-arm64-linux.tar.gz', { assert: { type: 'file' } }),
             import('../../tools/archives/ripgrep-arm64-linux.tar.gz', { assert: { type: 'file' } }),
-            import('../../../shared/tools/tunwg/tunwg-arm64-linux', { assert: { type: 'file' } })
+            feature('GOTCHAGENT_WITHOUT_TUNNEL') ? { default: '' } : import('../../../shared/tools/tunwg/tunwg-arm64-linux', { assert: { type: 'file' } })
         ]);
         return [
             ...COMMON_ASSETS,
             asset('tools/archives/difftastic-arm64-linux.tar.gz', difftasticArm64Linux),
             asset('tools/archives/ripgrep-arm64-linux.tar.gz', ripgrepArm64Linux),
-            asset('tools/tunwg/tunwg', tunwgArm64Linux)
+            ...(tunwgArm64Linux ? [asset('tools/tunwg/tunwg', tunwgArm64Linux)] : [])
         ];
     }
 
-    if (feature('HAPI_TARGET_LINUX_X64')) {
+    if (feature('GOTCHAGENT_TARGET_LINUX_X64')) {
         const [
             { default: difftasticX64Linux },
             { default: ripgrepX64Linux },
@@ -89,17 +89,17 @@ async function selectEmbeddedAssets(): Promise<EmbeddedAsset[]> {
         ] = await Promise.all([
             import('../../tools/archives/difftastic-x64-linux.tar.gz', { assert: { type: 'file' } }),
             import('../../tools/archives/ripgrep-x64-linux.tar.gz', { assert: { type: 'file' } }),
-            import('../../../shared/tools/tunwg/tunwg-x64-linux', { assert: { type: 'file' } })
+            feature('GOTCHAGENT_WITHOUT_TUNNEL') ? { default: '' } : import('../../../shared/tools/tunwg/tunwg-x64-linux', { assert: { type: 'file' } })
         ]);
         return [
             ...COMMON_ASSETS,
             asset('tools/archives/difftastic-x64-linux.tar.gz', difftasticX64Linux),
             asset('tools/archives/ripgrep-x64-linux.tar.gz', ripgrepX64Linux),
-            asset('tools/tunwg/tunwg', tunwgX64Linux)
+            ...(tunwgX64Linux ? [asset('tools/tunwg/tunwg', tunwgX64Linux)] : [])
         ];
     }
 
-    if (feature('HAPI_TARGET_WIN32_X64')) {
+    if (feature('GOTCHAGENT_TARGET_WIN32_X64')) {
         const [
             { default: difftasticX64Win32 },
             { default: ripgrepX64Win32 },
@@ -117,7 +117,7 @@ async function selectEmbeddedAssets(): Promise<EmbeddedAsset[]> {
         ];
     }
 
-    throw new Error('No build target feature flag set. Build with --feature=HAPI_TARGET_*.');
+    throw new Error('No build target feature flag set. Build with --feature=GOTCHAGENT_TARGET_*.');
 }
 
 export async function loadEmbeddedAssets(): Promise<EmbeddedAsset[]> {

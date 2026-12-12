@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test'
 import {
-    getHapiBaseUrl,
-    installHapiAuth,
+    getGotchAgentBaseUrl,
+    installGotchAgentAuth,
     readCliAccessToken,
-} from './helpers/hapi-live'
+} from './helpers/gotchagent-live'
 
-const liveEnabled = process.env.HAPI_LIVE === '1'
+const liveEnabled = process.env.GOTCHAGENT_LIVE === '1'
 
 test('content search opens the matching message instead of the session tail', async ({ page, request }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
+    const baseUrl = getGotchAgentBaseUrl()
     const accessToken = readCliAccessToken()
     const authResponse = await request.post(`${baseUrl}/api/auth`, {
         data: { accessToken }
@@ -36,10 +36,10 @@ test('content search opens the matching message instead of the session tail', as
     }
     const hit = content.results[0]!
 
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.addInitScript(() => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.removeItem('hapi-color-theme')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.removeItem('gotchagent-color-theme')
     })
     await page.goto(`${baseUrl}/sessions`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
 
@@ -70,9 +70,9 @@ test('content search opens the matching message instead of the session tail', as
     await row.click()
 
     await expect.poll(() => new URL(page.url()).pathname).toBe(`/sessions/${hit.session.id}`)
-    const match = page.locator(`[${'data-hapi-source-search-match'}="true"]`)
+    const match = page.locator(`[${'data-gotchagent-source-search-match'}="true"]`)
     await expect(match).toHaveCount(1, { timeout: 30_000 })
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', hit.match.messageId)
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', hit.match.messageId)
     await expect.poll(() => match.evaluate((element) => {
         const style = getComputedStyle(element)
         return {
@@ -98,11 +98,11 @@ test('content search opens the matching message instead of the session tail', as
 })
 
 test('content search shows its loading state before the debounce completes', async ({ page }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
+    const baseUrl = getGotchAgentBaseUrl()
     const accessToken = readCliAccessToken()
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.route('**/api/sessions/content-search', async (route) => {
         await new Promise((resolve) => setTimeout(resolve, 1_000))
         await route.continue()
@@ -123,9 +123,9 @@ test('content search shows its loading state before the debounce completes', asy
 })
 
 test('content search navigates between multiple matching messages in one session', async ({ page, request }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
+    const baseUrl = getGotchAgentBaseUrl()
     const accessToken = readCliAccessToken()
     const authResponse = await request.post(`${baseUrl}/api/auth`, { data: { accessToken } })
     expect(authResponse.ok()).toBe(true)
@@ -165,10 +165,10 @@ test('content search navigates between multiple matching messages in one session
         return
     }
 
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.addInitScript(() => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.removeItem('hapi-color-theme')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.removeItem('gotchagent-color-theme')
     })
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(
@@ -179,23 +179,23 @@ test('content search navigates between multiple matching messages in one session
     const navigation = page.getByTestId('search-match-navigation')
     await expect(navigation).toBeVisible({ timeout: 60_000 })
     await expect(navigation).toContainText(`1/${sessionHit.total}`)
-    const match = page.locator('[data-hapi-source-search-match="true"]')
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', sessionHit.matches[0]!.messageId, {
+    const match = page.locator('[data-gotchagent-source-search-match="true"]')
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', sessionHit.matches[0]!.messageId, {
         timeout: 60_000
     })
 
     await navigation.getByRole('button', { name: 'Next match' }).click()
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', sessionHit.matches[1]!.messageId, {
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', sessionHit.matches[1]!.messageId, {
         timeout: 60_000
     })
     await expect(navigation).toContainText(`2/${sessionHit.total}`)
 })
 
 test('content search keeps both arrows usable for a single matching message', async ({ page, request }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
-    const query = process.env.HAPI_SINGLE_RESULT_QUERY ?? 'cache'
+    const baseUrl = getGotchAgentBaseUrl()
+    const query = process.env.GOTCHAGENT_SINGLE_RESULT_QUERY ?? 'cache'
     const accessToken = readCliAccessToken()
     const authResponse = await request.post(`${baseUrl}/api/auth`, { data: { accessToken } })
     expect(authResponse.ok()).toBe(true)
@@ -234,10 +234,10 @@ test('content search keeps both arrows usable for a single matching message', as
         return
     }
 
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.addInitScript(() => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.removeItem('hapi-color-theme')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.removeItem('gotchagent-color-theme')
     })
     await page.goto(
         `${baseUrl}/sessions/${singleHit.sessionId}?messageId=${encodeURIComponent(singleHit.messageId)}&messageQuery=${encodeURIComponent(query)}`,
@@ -252,33 +252,33 @@ test('content search keeps both arrows usable for a single matching message', as
     await expect(previous).toBeEnabled()
     await expect(next).toBeEnabled()
 
-    const match = page.locator('[data-hapi-source-search-match="true"]')
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', singleHit.messageId, {
+    const match = page.locator('[data-gotchagent-source-search-match="true"]')
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', singleHit.messageId, {
         timeout: 60_000
     })
     const gotIt = page.getByRole('button', { name: 'Got it' })
     if (await gotIt.isVisible().catch(() => false)) {
         await gotIt.click()
     }
-    const screenshotPath = process.env.HAPI_SINGLE_RESULT_SCREENSHOT
+    const screenshotPath = process.env.GOTCHAGENT_SINGLE_RESULT_SCREENSHOT
     if (screenshotPath) {
         await page.screenshot({ path: screenshotPath })
     }
 
     await previous.click()
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', singleHit.messageId, {
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', singleHit.messageId, {
         timeout: 30_000
     })
     await next.click()
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', singleHit.messageId, {
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', singleHit.messageId, {
         timeout: 30_000
     })
 })
 
 test('content search loads and opens a matching message outside the initial latest page', async ({ page, request }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
+    const baseUrl = getGotchAgentBaseUrl()
     const accessToken = readCliAccessToken()
     const authResponse = await request.post(`${baseUrl}/api/auth`, {
         data: { accessToken }
@@ -343,10 +343,10 @@ test('content search loads and opens a matching message outside the initial late
         }
     })
 
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.addInitScript(() => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.removeItem('hapi-color-theme')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.removeItem('gotchagent-color-theme')
     })
     await page.goto(`${baseUrl}/sessions`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
 
@@ -369,9 +369,9 @@ test('content search loads and opens a matching message outside the initial late
     const locatingStatus = page.getByTestId('search-target-status')
     await expect(locatingStatus).toBeVisible({ timeout: 5_000 })
     await expect(locatingStatus).toContainText('Locating message')
-    const match = page.locator(`[${'data-hapi-source-search-match'}="true"]`)
+    const match = page.locator(`[${'data-gotchagent-source-search-match'}="true"]`)
     await expect(match).toHaveCount(1, { timeout: 45_000 })
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', coldHit.match.messageId)
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', coldHit.match.messageId)
     expect(contextRequests.length).toBeGreaterThan(0)
 
     const viewportHeight = await page.evaluate(() => window.innerHeight)
@@ -384,9 +384,9 @@ test('content search loads and opens a matching message outside the initial late
 })
 
 test('content search can jump to the same historical message repeatedly', async ({ page, request }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
+    const baseUrl = getGotchAgentBaseUrl()
     const accessToken = readCliAccessToken()
     const authResponse = await request.post(`${baseUrl}/api/auth`, {
         data: { accessToken }
@@ -443,10 +443,10 @@ test('content search can jump to the same historical message repeatedly', async 
         }
     })
 
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.addInitScript(() => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.removeItem('hapi-color-theme')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.removeItem('gotchagent-color-theme')
     })
 
     let firstOpen = true
@@ -473,10 +473,10 @@ test('content search can jump to the same historical message repeatedly', async 
 
         await expect.poll(() => new URL(page.url()).pathname)
             .toBe(`/sessions/${coldHit!.session.id}`)
-        const match = page.locator(`[${'data-hapi-source-search-match'}="true"]`)
+        const match = page.locator(`[${'data-gotchagent-source-search-match'}="true"]`)
         await expect.poll(async () => {
             const state = await match.evaluateAll((elements) => elements.map((element) => ({
-                sourceMessageId: element.getAttribute('data-hapi-source-message-id'),
+                sourceMessageId: element.getAttribute('data-gotchagent-source-message-id'),
             })))
             return state.length === 1 && state[0]?.sourceMessageId === coldHit!.match.messageId
         }, { timeout: 45_000 }).toBe(true)
@@ -488,7 +488,7 @@ test('content search can jump to the same historical message repeatedly', async 
         // snap back to the latest messages.
         await page.waitForTimeout(3_000)
         await expect(match).toHaveCount(1)
-        await expect(match).toHaveAttribute('data-hapi-source-message-id', coldHit!.match.messageId)
+        await expect(match).toHaveAttribute('data-gotchagent-source-message-id', coldHit!.match.messageId)
         await expect.poll(async () => {
             const matchBox = await match.boundingBox()
             return matchBox !== null
@@ -504,9 +504,9 @@ test('content search can jump to the same historical message repeatedly', async 
 })
 
 test('content search locates the reported ancient hit without fetching the oversized latest page', async ({ page, request }) => {
-    test.skip(!liveEnabled, 'Set HAPI_LIVE=1 to run against a real hub session')
+    test.skip(!liveEnabled, 'Set GOTCHAGENT_LIVE=1 to run against a real hub session')
 
-    const baseUrl = getHapiBaseUrl()
+    const baseUrl = getGotchAgentBaseUrl()
     const accessToken = readCliAccessToken()
     const authResponse = await request.post(`${baseUrl}/api/auth`, { data: { accessToken } })
     expect(authResponse.ok()).toBe(true)
@@ -540,19 +540,19 @@ test('content search locates the reported ancient hit without fetching the overs
         }
     })
 
-    await installHapiAuth(page, baseUrl, accessToken)
+    await installGotchAgentAuth(page, baseUrl, accessToken)
     await page.addInitScript(() => {
-        localStorage.setItem('hapi-appearance', 'dark')
-        localStorage.removeItem('hapi-color-theme')
+        localStorage.setItem('gotchagent-appearance', 'dark')
+        localStorage.removeItem('gotchagent-color-theme')
     })
     await page.goto(
         `${baseUrl}/sessions/${hit.session.id}?messageId=${encodeURIComponent(hit.match.messageId)}&messageQuery=${encodeURIComponent('你好')}`,
         { waitUntil: 'domcontentloaded', timeout: 60_000 }
     )
 
-    const match = page.locator('[data-hapi-source-search-match="true"]')
+    const match = page.locator('[data-gotchagent-source-search-match="true"]')
     await expect(match).toHaveCount(1, { timeout: 60_000 })
-    await expect(match).toHaveAttribute('data-hapi-source-message-id', hit.match.messageId)
+    await expect(match).toHaveAttribute('data-gotchagent-source-message-id', hit.match.messageId)
     await expect(page.getByTestId('search-target-status')).toHaveCount(0)
     expect(contextRequests.length).toBeGreaterThan(0)
     expect(latestRequests).toEqual([])

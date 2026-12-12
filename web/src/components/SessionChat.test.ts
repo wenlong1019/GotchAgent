@@ -223,7 +223,7 @@ describe('shouldRouteToScratchlist', () => {
     }
 
     function hubAttachment(): AttachmentMetadata {
-        return attachment('hapi-hub:scratchlist/default/session-1/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-a.png')
+        return attachment('gotchagent-hub:scratchlist/default/session-1/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-a.png')
     }
 
     it('returns false when scratchlist mode is off, regardless of payload', () => {
@@ -295,7 +295,7 @@ describe('mergeStagedAttachmentsInOrder', () => {
     }
 
     it('replaces staged hub attachments without changing mixed attachment order', () => {
-        const hubAttachment = attachment('hub-a', 'hapi-hub:scratchlist/default/session/hub-a.png')
+        const hubAttachment = attachment('hub-a', 'gotchagent-hub:scratchlist/default/session/hub-a.png')
         const normalAttachment = attachment('normal-b', '/tmp/normal-b.png')
         const stagedAttachment = attachment('hub-a', '/tmp/staged-hub-a.png')
 
@@ -471,7 +471,7 @@ describe('applyGlobalSelectAll', () => {
         const header = document.createElement('div')
         header.textContent = 'Files'
         const scroll = document.createElement('div')
-        scroll.setAttribute('data-hapi-file-scroll', 'true')
+        scroll.setAttribute('data-gotchagent-file-scroll', 'true')
         scroll.textContent = 'const answer = 42'
         panel.append(header, scroll)
         document.body.appendChild(panel)

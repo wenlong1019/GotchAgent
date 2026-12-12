@@ -1,5 +1,5 @@
-import type { AgentFlavor, CodexCollaborationMode, CopilotAgentMode, PermissionMode } from '@hapi/protocol/types'
-import { DEFAULT_RPC_TIMEOUT_MS, getSessionStopPreparationMethod, PERMISSION_REQUEST_NOT_FOUND_MESSAGE, RPC_METHODS, type SessionStopPreparationLease } from '@hapi/protocol/rpcMethods'
+import type { AgentFlavor, CodexCollaborationMode, CopilotAgentMode, PermissionMode } from '@gotchagent/protocol/types'
+import { DEFAULT_RPC_TIMEOUT_MS, getSessionStopPreparationMethod, PERMISSION_REQUEST_NOT_FOUND_MESSAGE, RPC_METHODS, type SessionStopPreparationLease } from '@gotchagent/protocol/rpcMethods'
 import {
     UsageQueryResultSchema,
     UsageQuerySettingsResponseSchema,
@@ -8,7 +8,7 @@ import {
     type UsageQueryResult,
     type UsageQuerySettingsResponse,
     type UsageQueryTemplate
-} from '@hapi/protocol/usageQuery'
+} from '@gotchagent/protocol/usageQuery'
 import {
     ArchiveCodexSessionRpcResponseSchema,
     AgentAvailabilityResponseSchema,
@@ -18,10 +18,10 @@ import {
     ListOpencodeSessionsRpcResponseSchema,
     ListPiSessionsRpcResponseSchema,
     PrepareCursorImportRpcResponseSchema
-} from '@hapi/protocol/apiTypes'
-import type { PrepareCursorImportRpcResponse } from '@hapi/protocol/apiTypes'
-import { ListLocalSessionsRpcResponseSchema } from '@hapi/protocol/localTranscript'
-import type { ListLocalSessionsRpcResponse, LocalSessionFlavor } from '@hapi/protocol/localTranscript'
+} from '@gotchagent/protocol/apiTypes'
+import type { PrepareCursorImportRpcResponse } from '@gotchagent/protocol/apiTypes'
+import { ListLocalSessionsRpcResponseSchema } from '@gotchagent/protocol/localTranscript'
+import type { ListLocalSessionsRpcResponse, LocalSessionFlavor } from '@gotchagent/protocol/localTranscript'
 import type {
     AbortChunkedUploadResponse,
     AgyModelsResponse,
@@ -70,7 +70,7 @@ import type {
     WorkspaceGitDiffNumstatRequest,
     WorkspaceGitDiffFileRequest,
     WorkspaceRipgrepRequest
-} from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol/apiTypes'
 import type { Server } from 'socket.io'
 import type { RpcRegistry } from '../socket/rpcRegistry'
 
@@ -323,7 +323,7 @@ export class RpcGateway {
         copilotAgentMode?: CopilotAgentMode,
         startingMode?: 'remote' | 'pty',
         // Hub session id for this spawn (preallocated stub or reopen). Runner
-        // stamps `--existing-session-id` or `--hapi-session-id` by flavor; the
+        // stamps `--existing-session-id` or `--gotchagent-session-id` by flavor; the
         // latter is adopt-stub (create/getOrCreate with id), not reopen.
         forkSession?: boolean,
         /** Fresh machine-spawn stub — distinct from reopen existingSessionId. */
@@ -801,20 +801,20 @@ export class RpcGateway {
     async forkConversation(
         sessionId: string,
         params: { messageLocalId?: string; latestCompleted?: boolean; lastTurnId?: string }
-    ): Promise<import('@hapi/protocol/apiTypes').ForkConversationRpcResponse> {
+    ): Promise<import('@gotchagent/protocol/apiTypes').ForkConversationRpcResponse> {
         return await this.sessionRpc(
             sessionId,
             RPC_METHODS.ForkConversation,
             params,
             120_000
-        ) as import('@hapi/protocol/apiTypes').ForkConversationRpcResponse
+        ) as import('@gotchagent/protocol/apiTypes').ForkConversationRpcResponse
     }
 
     /** Ask a preview-capable shared runtime where its fork boundary sits. */
     async previewForkBoundary(
         sessionId: string,
-        params: import('@hapi/protocol/apiTypes').PreviewForkBoundaryRequest
-    ): Promise<import('@hapi/protocol/apiTypes').PreviewForkBoundaryResult> {
+        params: import('@gotchagent/protocol/apiTypes').PreviewForkBoundaryRequest
+    ): Promise<import('@gotchagent/protocol/apiTypes').PreviewForkBoundaryResult> {
         // A CLI handler failure arrives as a RESOLVED {error} envelope
         // (RpcHandlerManager serializes thrown errors), not a rejected RPC:
         // unwrapped, the cast would answer the preview with a cut of
@@ -824,12 +824,12 @@ export class RpcGateway {
             RPC_METHODS.PreviewForkBoundary,
             params,
             30_000
-        ) as import('@hapi/protocol/apiTypes').PreviewForkBoundaryResult & { error?: unknown }
+        ) as import('@gotchagent/protocol/apiTypes').PreviewForkBoundaryResult & { error?: unknown }
         if (typeof result?.error === 'string' && result.error) throw new Error(result.error)
         return result
     }
 
-    async forkArchivedCodex(machineId: string, request: import('@hapi/protocol/apiTypes').ForkArchivedCodexRequest): Promise<import('@hapi/protocol/apiTypes').ForkArchivedCodexResponse> {
+    async forkArchivedCodex(machineId: string, request: import('@gotchagent/protocol/apiTypes').ForkArchivedCodexRequest): Promise<import('@gotchagent/protocol/apiTypes').ForkArchivedCodexResponse> {
         const result = await this.machineRpc(machineId, RPC_METHODS.ForkArchivedCodex, request, 120_000) as Record<string, unknown>
         if (typeof result?.error === 'string') return { error: result.error, rollbackSafe: result.rollbackSafe === true }
         if (typeof result?.nativeSessionId !== 'string' || !result.nativeSessionId) throw new Error('Native archived fork did not return a session id')
@@ -846,14 +846,14 @@ export class RpcGateway {
 
     async rewindConversation(
         sessionId: string,
-        params: { messageLocalId: string; discardedThroughSeq?: number; opencodeRewind?: import('@hapi/protocol/schemas').OpenCodeRewindOperation }
-    ): Promise<import('@hapi/protocol/apiTypes').RewindConversationRpcResult> {
+        params: { messageLocalId: string; discardedThroughSeq?: number; opencodeRewind?: import('@gotchagent/protocol/schemas').OpenCodeRewindOperation }
+    ): Promise<import('@gotchagent/protocol/apiTypes').RewindConversationRpcResult> {
         return await this.sessionRpc(
             sessionId,
             RPC_METHODS.RewindConversation,
             params,
             120_000
-        ) as import('@hapi/protocol/apiTypes').RewindConversationRpcResult
+        ) as import('@gotchagent/protocol/apiTypes').RewindConversationRpcResult
     }
 
     async listOpencodeReasoningEffortOptionsForSession(sessionId: string): Promise<RpcListOpencodeReasoningEffortOptionsResponse> {
@@ -886,8 +886,13 @@ export class RpcGateway {
         return await this.rpcCall(`${sessionId}:${method}`, params, timeoutMs)
     }
 
-    async paneFleet(machineId: string, request: unknown): Promise<unknown> {
-        return this.machineRpc(machineId, RPC_METHODS.PaneFleet, request, 120_000)
+    fleetReady(machineId: string): boolean {
+        const socket = this.rpcRegistry.getSocketIdForMethod(`${machineId}:${RPC_METHODS.GotchAgent}`)
+        return !!socket && this.io.of('/cli').sockets.has(socket)
+    }
+
+    async fleet(machineId: string, request: unknown): Promise<unknown> {
+        return this.machineRpc(machineId, RPC_METHODS.GotchAgent, request, 120_000)
     }
 
     private async machineRpc(

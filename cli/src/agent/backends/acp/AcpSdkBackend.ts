@@ -1,6 +1,6 @@
-import type { AgentFlavor } from '@hapi/protocol';
+import type { AgentFlavor } from '@gotchagent/protocol';
 import type { AgentBackend, AgentMessage, AgentSessionConfig, FormElicitationRequest, FormElicitationResponse, PermissionRequest, PermissionResponse, PromptContent } from '@/agent/types';
-import { asString, isObject } from '@hapi/protocol';
+import { asString, isObject } from '@gotchagent/protocol';
 import { AcpStdioTransport, isAcpIndeterminateError, type AcpStderrError } from './AcpStdioTransport';
 import { AcpMessageHandler, type AcpTextChunkMode } from './AcpMessageHandler';
 import { ACP_SESSION_UPDATE_TYPES, OPENCODE_CHILD_SESSION_UPDATES, OPENCODE_CHILD_UPDATE_METHOD } from './constants';
@@ -144,7 +144,7 @@ export class AcpSdkBackend implements AgentBackend {
     private stderrErrorHandler: ((error: AcpStderrError) => void) | null = null;
     private readonly pendingPermissions = new Map<string, PendingPermission>();
     /**
-     * HAPI id per agent tool call lifetime. Agents may reuse their ids every
+     * GotchAgent id per agent tool call lifetime. Agents may reuse their ids every
      * turn (for example, `question:0`, `shell:0`), so every tool message,
      * permission request and form elicitation leaves this backend under the
      * lifetime id instead of the agent's id. Kept across prompts and child
@@ -276,7 +276,7 @@ export class AcpSdkBackend implements AgentBackend {
         flavor?: AgentFlavor;
         /**
          * Where open tool call lifetimes survive a restart. Defaults to a file
-         * per ACP session under the HAPI home when this process serves a HAPI
+         * per ACP session under the GotchAgent home when this process serves a GotchAgent
          * session; `null` disables persistence.
          */
         toolCallLifetimeStore?: ToolCallLifetimeStore | null;
@@ -357,7 +357,7 @@ export class AcpSdkBackend implements AgentBackend {
                     }
                 },
                 clientInfo: {
-                    name: 'hapi',
+                    name: 'gotchagent',
                     version: packageJson.version
                 }
             }),
@@ -582,7 +582,7 @@ export class AcpSdkBackend implements AgentBackend {
     /**
      * Resume a persisted session through DSH's ACP extension. Unlike
      * `session/load`, DSH returns config options without replaying history;
-     * HAPI's Hub remains the transcript source for the chat UI.
+     * GotchAgent's Hub remains the transcript source for the chat UI.
      */
     async resumeSession(
         config: AgentSessionConfig & { sessionId: string },
@@ -812,7 +812,7 @@ export class AcpSdkBackend implements AgentBackend {
     /**
      * Called when ACP reports foreground state / permission for harness wake (#1470 / #1502).
      * `true` = sustained `running` (debounced), `requires_action`, or permission.
-     * `false` = `state_update` idle (skipped while a HAPI prompt turn is still draining).
+     * `false` = `state_update` idle (skipped while a GotchAgent prompt turn is still draining).
      * Launchers should ignore no-ops when session.thinking already matches.
      */
     setAgentActivityListener(listener: AgentActivityListener | null): void {
@@ -1349,7 +1349,7 @@ export class AcpSdkBackend implements AgentBackend {
     /**
      * Drop buffered speech on the current message handler without emitting.
      * Cursor post-done silence (#2267): call while the silence gate still
-     * applies, before opening the next HAPI prompt, so prompt()'s pre-swap
+     * applies, before opening the next GotchAgent prompt, so prompt()'s pre-swap
      * drain cannot resurrect a suppressed harness-resume live snapshot.
      */
     async discardPendingMessageBuffers(): Promise<void> {
@@ -1420,7 +1420,7 @@ export class AcpSdkBackend implements AgentBackend {
     }
 
     /**
-     * The HAPI id of the agent tool call `agentToolCallId` for an event of
+     * The GotchAgent id of the agent tool call `agentToolCallId` for an event of
      * `kind`. For launcher code that receives agent ids outside session
      * updates (extension requests), so its cards match the tool messages.
      */
@@ -1494,7 +1494,7 @@ export class AcpSdkBackend implements AgentBackend {
         }
         this.activeSessionId = sessionId;
         // Calls of this session still open when a previous process stopped
-        // keep their ids (an agent that outlives HAPI's restart may report them).
+        // keep their ids (an agent that outlives GotchAgent's restart may report them).
         const stored = this.toolCallLifetimeStore?.load(sessionId) ?? [];
         if (stored.length > 0) this.toolCallLifetimes.restore(stored);
     }
@@ -1897,7 +1897,7 @@ export class AcpSdkBackend implements AgentBackend {
             ? this.resolveToolCallLifetimeId(agentToolCallId, 'request', sessionId)
             : `tool-${randomUUID()}`;
         // Its own id per request; toolCallId keeps it on the call's card.
-        const hapiRequestId = agentToolCallId ? this.toolCallLifetimes.allocateRequestId(toolCallId) : toolCallId;
+        const gotchagentRequestId = agentToolCallId ? this.toolCallLifetimes.allocateRequestId(toolCallId) : toolCallId;
         const title = asString(toolCall.title) ?? undefined;
         const kind = asString(toolCall.kind) ?? undefined;
         const rawInput = 'rawInput' in toolCall ? toolCall.rawInput : undefined;
@@ -1913,7 +1913,7 @@ export class AcpSdkBackend implements AgentBackend {
             : [];
 
         const request: PermissionRequest = {
-            id: hapiRequestId,
+            id: gotchagentRequestId,
             sessionId,
             toolCallId,
             title,
@@ -1924,8 +1924,8 @@ export class AcpSdkBackend implements AgentBackend {
         };
 
         const responsePromise = new Promise((resolve) => {
-            this.pendingPermissions.set(hapiRequestId, { resolve });
-            this.liveRequestIds.add(hapiRequestId);
+            this.pendingPermissions.set(gotchagentRequestId, { resolve });
+            this.liveRequestIds.add(gotchagentRequestId);
         });
 
         if (this.permissionHandler) {
@@ -1934,14 +1934,14 @@ export class AcpSdkBackend implements AgentBackend {
                 this.agentActivityListener?.(true, 'permission');
                 this.permissionHandler(request);
             } catch (error) {
-                this.pendingPermissions.delete(hapiRequestId);
-                this.liveRequestIds.delete(hapiRequestId);
+                this.pendingPermissions.delete(gotchagentRequestId);
+                this.liveRequestIds.delete(gotchagentRequestId);
                 throw error;
             }
         } else {
             logger.debug('[ACP] No permission handler registered; cancelling request');
-            this.pendingPermissions.delete(hapiRequestId);
-            this.liveRequestIds.delete(hapiRequestId);
+            this.pendingPermissions.delete(gotchagentRequestId);
+            this.liveRequestIds.delete(gotchagentRequestId);
             return { outcome: { outcome: 'cancelled' } };
         }
 
@@ -2056,7 +2056,7 @@ export class AcpSdkBackend implements AgentBackend {
     /**
      * The agent's own per-prompt turn count when its result carries one
      * (google-antigravity/antigravity-cli#1045: agy ACP does not report it —
-     * HAPI then counts model calls from agy's transcript instead). Accepted
+     * GotchAgent then counts model calls from agy's transcript instead). Accepted
      * from `usage.num_turns`/`numTurns`, the response top level, or `_meta`.
      */
     extractNumTurns(response: unknown): number | undefined {

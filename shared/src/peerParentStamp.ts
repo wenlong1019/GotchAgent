@@ -148,7 +148,7 @@ export function ensureParentStamp(
         if (requireParent) {
             throw new ParentStampError(
                 'in-session spawn requires a parent session id '
-                + '(HAPI_SESSION_ID / MCP client session). '
+                + '(GOTCHAGENT_SESSION_ID / MCP client session). '
                 + 'Refusing unattributed remit for an orchestrated child.'
             )
         }

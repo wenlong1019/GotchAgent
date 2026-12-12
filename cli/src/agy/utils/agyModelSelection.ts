@@ -4,7 +4,7 @@ import {
     splitAgyModelSelection,
     type AgyEffortLevel,
     type AgyModelSummary,
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 
 export type AgyModelSelection = { model: string | null; effort: AgyEffortLevel | null }
 

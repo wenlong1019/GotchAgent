@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 async function saveScreenshot(page: Page, name: string) {
-    const directory = process.env.HAPI_CODE_WRAP_SCREENSHOT_DIR
+    const directory = process.env.GOTCHAGENT_CODE_WRAP_SCREENSHOT_DIR
     if (directory) await page.screenshot({ path: join(directory, `${name}.png`) })
 }
 
@@ -21,10 +21,10 @@ for (const { name, width, height, hasTouch } of [
             const messages = viewport.locator('.happy-thread-messages > [id]')
             const earlierBlock = messages.filter({ hasText: 'Earlier code block 1130' })
             const target = messages.filter({ hasText: 'Code block to keep in view' })
-            const matches = '[data-hapi-code-wrap-toggle="true"]'
+            const matches = '[data-gotchagent-code-wrap-toggle="true"]'
             const earlierToggle = earlierBlock.locator(matches)
             const toggle = target.locator(matches)
-            const earlierGrid = earlierBlock.locator('[data-hapi-code-grid="true"]')
+            const earlierGrid = earlierBlock.locator('[data-gotchagent-code-grid="true"]')
             const top = () => toggle.evaluate(el => el.getBoundingClientRect().top)
             const gridHeight = () => earlierGrid.evaluate(el => el.getBoundingClientRect().height)
 
@@ -87,7 +87,7 @@ for (const { mode, label, selector, startsCollapsed } of [
         await placeInHistory(page, panelToggle)
         if (startsCollapsed) await panelToggle.click()
         const panel = page.locator(selector).filter({ hasText: 'Target nested code' })
-        const toggle = panel.locator('[data-hapi-code-wrap-toggle="true"]').nth(1)
+        const toggle = panel.locator('[data-gotchagent-code-wrap-toggle="true"]').nth(1)
         const measure = () => toggle.evaluate(el => {
             const top = el.getBoundingClientRect().top
             return { top, nestedOffset: top - el.closest('.overflow-y-auto')!.getBoundingClientRect().top }
@@ -107,10 +107,10 @@ for (const { mode, label, selector, startsCollapsed } of [
 }
 
 test('lets an in-progress jump to the latest message finish when wrap is turned off', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('hapi-code-wrap', '1'))
+    await page.addInitScript(() => localStorage.setItem('gotchagent-code-wrap', '1'))
     await page.goto('/e2e-fixtures/history-load-fixture.html?navigationShell=1&codeWrap=1')
     const toggle = page.locator('.happy-thread-messages > [id]').filter({ hasText: 'Code block to keep in view' })
-        .locator('[data-hapi-code-wrap-toggle="true"]')
+        .locator('[data-gotchagent-code-wrap-toggle="true"]')
     const { viewport, jump } = await placeInHistory(page, toggle)
     await expect(toggle).toBeInViewport({ ratio: 1 })
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
@@ -135,10 +135,10 @@ test('keeps following the latest message when wrapping makes a reasoning panel o
     const bottomDistance = () => viewport.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)
     await expect(page.getByText('Fixture message 1200', { exact: true })).toBeInViewport()
     await expect.poll(bottomDistance).toBeLessThanOrEqual(1)
-    const panel = page.locator('[data-hapi-nested-scroll="true"]')
+    const panel = page.locator('[data-gotchagent-nested-scroll="true"]')
     await expect(panel).toHaveAttribute('tabindex', '0')
     const panelOverflow = () => panel.evaluate(el => el.scrollHeight - el.clientHeight)
-    const toggle = panel.locator('[data-hapi-code-wrap-toggle="true"]').nth(1)
+    const toggle = panel.locator('[data-gotchagent-code-wrap-toggle="true"]').nth(1)
     await expect(toggle).toBeInViewport({ ratio: 1 })
     await expect.poll(panelOverflow).toBe(0)
     await expect.poll(bottomDistance).toBeLessThanOrEqual(1)
@@ -162,7 +162,7 @@ for (const { mode, description } of [
         const viewport = page.locator('.chat-scroll-y')
         const messages = viewport.locator('.happy-thread-messages > [id]')
         const toggle = messages.filter({ hasText: 'Code block to keep in view' })
-            .locator('[data-hapi-code-wrap-toggle="true"]')
+            .locator('[data-gotchagent-code-wrap-toggle="true"]')
         await expect(page.getByText('Fixture message 1200', { exact: true })).toBeInViewport()
         await expect.poll(() => viewport.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(1)
         await expect(toggle).toBeInViewport({ ratio: 1 })
@@ -187,7 +187,7 @@ for (const { startingWrapped, name } of [
 ]) {
     test(`does not resume tail-follow after ${name} while reading inside a reasoning pane`, async ({ page }) => {
         await page.setViewportSize({ width: 1024, height: 900 })
-        if (startingWrapped) await page.addInitScript(() => localStorage.setItem('hapi-code-wrap', '1'))
+        if (startingWrapped) await page.addInitScript(() => localStorage.setItem('gotchagent-code-wrap', '1'))
         await page.goto('/e2e-fixtures/history-load-fixture.html?navigationShell=1&codeWrap=reasoning-tail-paused')
         const viewport = page.locator('.chat-scroll-y')
         const bottomDistance = () => viewport.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)
@@ -198,7 +198,7 @@ for (const { startingWrapped, name } of [
         await page.waitForTimeout(2000)
         const panel = page.locator('.aui-reasoning-scroll')
         await expect(panel).toHaveAttribute('tabindex', '0')
-        const toggle = panel.locator('[data-hapi-code-wrap-toggle="true"]').first()
+        const toggle = panel.locator('[data-gotchagent-code-wrap-toggle="true"]').first()
         await expect.poll(() => panel.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(50)
         await expect.poll(bottomDistance).toBeLessThanOrEqual(1)
         await panel.evaluate(el => {
@@ -230,11 +230,11 @@ for (const { startingWrapped, name } of [
 
 test('loads the next search history page if disabling wrap clamps the viewport to its end', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 })
-    await page.addInitScript(() => localStorage.setItem('hapi-code-wrap', '1'))
+    await page.addInitScript(() => localStorage.setItem('gotchagent-code-wrap', '1'))
     await page.goto('/e2e-fixtures/history-load-fixture.html?navigationShell=1&codeWrap=search-forward')
     const viewport = page.locator('.chat-scroll-y')
     const toggle = viewport.locator('.happy-thread-messages > [id]').filter({ hasText: 'Code block to keep in view' })
-        .locator('[data-hapi-code-wrap-toggle="true"]')
+        .locator('[data-gotchagent-code-wrap-toggle="true"]')
     const bottomDistance = () => viewport.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)
     await expect(page.getByText('Fixture message 1200', { exact: true })).toBeInViewport()
     await expect.poll(bottomDistance).toBeLessThanOrEqual(1)

@@ -25,7 +25,7 @@ export function FueDot(props: {
     ariaLabel?: string
     className?: string
 }) {
-    const color = props.color ?? 'bg-amber-500'
+    const color = props.color ?? 'bg-[var(--app-link)]'
     return (
         <span
             role={props.ariaLabel ? 'status' : undefined}
@@ -90,10 +90,8 @@ export function computeFueCalloutPlacement(params: {
  * which clips the popover otherwise). Position is computed from the
  * anchor's bounding rect on mount and on viewport changes.
  *
- * Lifetime is owned by the parent (typically by useFue's `status`):
- * mount when `status === 'engaging'`, unmount when status becomes
- * `acknowledged` or the user hits the dismiss button. The 5-second
- * auto-acknowledge timer lives in useFue, so this component just renders.
+ * Inside a modal, render inline to keep the controls in its focus scope.
+ * The parent owns the lifetime via useFue's status.
  */
 export function FueCallout(props: {
     title: string
@@ -107,6 +105,8 @@ export function FueCallout(props: {
     /** Aria label for the small X close button. Defaults to "Dismiss". */
     closeAriaLabel?: string
     anchorRef: RefObject<HTMLElement | null>
+    /** Place the note in normal tab order and let the host dialog handle Escape. */
+    inline?: boolean
     /** Override the default panel width. */
     width?: number
     style?: CSSProperties
@@ -121,6 +121,7 @@ export function FueCallout(props: {
 
     // Esc-to-dismiss for keyboard users.
     useEffect(() => {
+        if (props.inline) return
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') props.onDismiss()
         }
@@ -134,6 +135,7 @@ export function FueCallout(props: {
     // bodies are taller than the old 96px estimate and would overlap the
     // composer if we kept the hard-code.
     useLayoutEffect(() => {
+        if (props.inline) return
         const anchor = props.anchorRef.current
         if (!anchor) return
 
@@ -176,21 +178,19 @@ export function FueCallout(props: {
             window.visualViewport?.removeEventListener('resize', measure)
             window.visualViewport?.removeEventListener('scroll', measure)
         }
-    }, [props.anchorRef, panelWidth, props.title, props.body])
+    }, [props.inline, props.anchorRef, panelWidth, props.title, props.body])
 
     if (typeof document === 'undefined') return null
 
     const node = (
         <div
             ref={panelRef}
-            role="dialog"
+            role={props.inline ? 'note' : 'dialog'}
             aria-label={props.title}
-            // Portals to document.body, so ancestor-containment checks (blur
-            // collapse, Radix dialog outside-interaction) can't see this as
-            // "inside". Callers detect it via this marker instead.
+            // Callers use this marker to detect interactions with portaled hints.
             data-fue-callout="true"
             style={
-                pos
+                props.inline ? props.style : pos
                     ? {
                           position: 'fixed',
                           top: pos.top,
@@ -208,18 +208,18 @@ export function FueCallout(props: {
                       }
                     : { position: 'fixed', visibility: 'hidden', width: panelWidth }
             }
-            // Solid theme-aware bg + solid amber border. The badge-warning CSS
+            // Solid theme-aware background. The badge-warning CSS
             // vars are alpha 0.2 (designed to layer over chat content); using
             // them here made the popover translucent and unreadable when the
             // scratchlist drawer (same vars) was open behind it.
-            className="z-[60] rounded-lg border-2 border-amber-500 bg-[var(--app-bg)] shadow-2xl p-3 text-xs text-[var(--app-fg)]"
+            className={`rounded-2xl border border-[var(--app-border)] bg-[var(--app-bg)] p-4 text-[13px] text-[var(--app-fg)] ${props.inline ? 'shrink-0' : 'z-[60] shadow-lg'}`}
         >
             <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
-                    <div className="font-semibold mb-1 text-amber-500">
+                    <div className="font-semibold mb-1 text-[var(--app-link)]">
                         {props.title}
                     </div>
-                    <div className="text-[var(--app-fg)] leading-snug">
+                    <div className="text-[var(--app-hint)] leading-relaxed">
                         {props.body}
                     </div>
                 </div>
@@ -252,7 +252,7 @@ export function FueCallout(props: {
                 <button
                     type="button"
                     onClick={props.onDismiss}
-                    className="rounded-md bg-amber-500 px-3 py-1 text-xs font-medium text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    className="rounded-lg bg-[var(--app-button)] px-3 py-2 text-xs font-medium text-[var(--app-button-text)] hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-link)]"
                 >
                     {props.dismissLabel ?? 'Got it'}
                 </button>
@@ -260,5 +260,5 @@ export function FueCallout(props: {
         </div>
     )
 
-    return createPortal(node, document.body)
+    return props.inline ? node : createPortal(node, document.body)
 }

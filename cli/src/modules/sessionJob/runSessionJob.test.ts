@@ -1105,7 +1105,7 @@ describe('runSessionJob', () => {
         expect(lastPatch.status).toBe('completed')
     })
 
-    it('refuses wrapping hapi-restart-hub in job run before creating a meter', async () => {
+    it('refuses wrapping gotchagent-restart-hub in job run before creating a meter', async () => {
         const http = {
             post: vi.fn(async () => ({ status: 200, data: { token: 'jwt' } })),
             get: vi.fn(async (url: string) => {
@@ -1125,13 +1125,13 @@ describe('runSessionJob', () => {
             sessionIdPrefix: 'aaaa',
             jobKey: 'restart-hub',
             label: 'Patient hub restart',
-            command: ['env', 'HAPI_AGENT_LABEL=x', 'hapi-restart-hub'],
+            command: ['env', 'GOTCHAGENT_AGENT_LABEL=x', 'gotchagent-restart-hub'],
             accessToken: 'token',
             apiUrl: 'http://127.0.0.1:3006',
             http: http as never
         })).rejects.toMatchObject({
             code: 'bad_args',
-            message: expect.stringMatching(/hapi-restart-hub|outside the job|hub restart/i)
+            message: expect.stringMatching(/gotchagent-restart-hub|outside the job|hub restart/i)
         })
         expect(http.put).not.toHaveBeenCalled()
         expect(http.patch).not.toHaveBeenCalled()
@@ -1230,17 +1230,17 @@ describe('runSessionJob', () => {
             }))
         }
         const prev = {
-            ready: process.env.HAPI_JOB_READY_FILE,
-            ack: process.env.HAPI_JOB_ACK_FILE,
-            cancel: process.env.HAPI_JOB_CANCEL_FILE,
-            supervisor: process.env.HAPI_JOB_RUN_SUPERVISOR,
-            cwd: process.env.HAPI_JOB_WORKLOAD_CWD
+            ready: process.env.GOTCHAGENT_JOB_READY_FILE,
+            ack: process.env.GOTCHAGENT_JOB_ACK_FILE,
+            cancel: process.env.GOTCHAGENT_JOB_CANCEL_FILE,
+            supervisor: process.env.GOTCHAGENT_JOB_RUN_SUPERVISOR,
+            cwd: process.env.GOTCHAGENT_JOB_WORKLOAD_CWD
         }
-        process.env.HAPI_JOB_READY_FILE = '/tmp/ready'
-        process.env.HAPI_JOB_ACK_FILE = '/tmp/ack'
-        process.env.HAPI_JOB_CANCEL_FILE = '/tmp/cancel'
-        process.env.HAPI_JOB_RUN_SUPERVISOR = '1'
-        process.env.HAPI_JOB_WORKLOAD_CWD = '/tmp/cwd'
+        process.env.GOTCHAGENT_JOB_READY_FILE = '/tmp/ready'
+        process.env.GOTCHAGENT_JOB_ACK_FILE = '/tmp/ack'
+        process.env.GOTCHAGENT_JOB_CANCEL_FILE = '/tmp/cancel'
+        process.env.GOTCHAGENT_JOB_RUN_SUPERVISOR = '1'
+        process.env.GOTCHAGENT_JOB_WORKLOAD_CWD = '/tmp/cwd'
         let spawnedEnv: NodeJS.ProcessEnv | undefined
         const spawnImpl = vi.fn((
             _cmd: string,
@@ -1264,18 +1264,18 @@ describe('runSessionJob', () => {
                 clearIntervalImpl: (() => undefined) as never
             })
             expect(spawnImpl).toHaveBeenCalled()
-            expect(spawnedEnv?.HAPI_JOB_READY_FILE).toBeUndefined()
-            expect(spawnedEnv?.HAPI_JOB_ACK_FILE).toBeUndefined()
-            expect(spawnedEnv?.HAPI_JOB_CANCEL_FILE).toBeUndefined()
-            expect(spawnedEnv?.HAPI_JOB_RUN_SUPERVISOR).toBeUndefined()
-            expect(spawnedEnv?.HAPI_JOB_WORKLOAD_CWD).toBeUndefined()
+            expect(spawnedEnv?.GOTCHAGENT_JOB_READY_FILE).toBeUndefined()
+            expect(spawnedEnv?.GOTCHAGENT_JOB_ACK_FILE).toBeUndefined()
+            expect(spawnedEnv?.GOTCHAGENT_JOB_CANCEL_FILE).toBeUndefined()
+            expect(spawnedEnv?.GOTCHAGENT_JOB_RUN_SUPERVISOR).toBeUndefined()
+            expect(spawnedEnv?.GOTCHAGENT_JOB_WORKLOAD_CWD).toBeUndefined()
         } finally {
             for (const [key, value] of Object.entries({
-                HAPI_JOB_READY_FILE: prev.ready,
-                HAPI_JOB_ACK_FILE: prev.ack,
-                HAPI_JOB_CANCEL_FILE: prev.cancel,
-                HAPI_JOB_RUN_SUPERVISOR: prev.supervisor,
-                HAPI_JOB_WORKLOAD_CWD: prev.cwd
+                GOTCHAGENT_JOB_READY_FILE: prev.ready,
+                GOTCHAGENT_JOB_ACK_FILE: prev.ack,
+                GOTCHAGENT_JOB_CANCEL_FILE: prev.cancel,
+                GOTCHAGENT_JOB_RUN_SUPERVISOR: prev.supervisor,
+                GOTCHAGENT_JOB_WORKLOAD_CWD: prev.cwd
             })) {
                 if (value === undefined) delete process.env[key]
                 else process.env[key] = value
@@ -1339,7 +1339,7 @@ describe('runSessionJob', () => {
         const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs')
         const { tmpdir } = await import('node:os')
         const { join } = await import('node:path')
-        const cancelDir = mkdtempSync(join(tmpdir(), 'hapi-job-cancel-test-'))
+        const cancelDir = mkdtempSync(join(tmpdir(), 'gotchagent-job-cancel-test-'))
         const cancelFile = join(cancelDir, 'cancel')
         const job = { key: 'drain', label: 'drain', status: 'running', heartbeatAt: 1, startedAt: 1, updatedAt: 1 }
         const patchBodies: unknown[] = []

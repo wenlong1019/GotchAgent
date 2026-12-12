@@ -5,8 +5,8 @@ import { join } from 'node:path'
 
 test.use({ serviceWorkers: 'block' })
 async function screenshot(page: Page, name: string) {
-    if (!process.env.HAPI_TASK_RUNTIME) return
-    const directory = join(process.env.HAPI_TASK_RUNTIME, 'screenshots')
+    if (!process.env.GOTCHAGENT_TASK_RUNTIME) return
+    const directory = join(process.env.GOTCHAGENT_TASK_RUNTIME, 'screenshots')
     await mkdir(directory, { recursive: true })
     await page.screenshot({ path: join(directory, name + '.png') })
 }

@@ -1,0 +1,42 @@
+{
+    "name": "gotchagent",
+    "version": "0.10.0",
+    "description": "Run persistent Codex agents on Linux and share conversations across the web, Android and tmux.",
+    "license": "AGPL-3.0-only",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/wenlong1019/GotchAgent.git"
+    },
+    "bin": {
+        "gotchagent": "gotchagent.cjs"
+    },
+    "os": [
+        "linux"
+    ],
+    "cpu": [
+        "x64",
+        "arm64"
+    ],
+    "engines": {
+        "node": ">=22.16.0"
+    },
+    "files": [
+        "gotchagent.cjs",
+        "bin",
+        "NOTICE",
+        "LICENSE",
+        "README.md"
+    ],
+    "homepage": "https://github.com/wenlong1019/GotchAgent#readme",
+    "bugs": {
+        "url": "https://github.com/wenlong1019/GotchAgent/issues"
+    },
+    "keywords": [
+        "codex",
+        "coding-agents",
+        "tmux",
+        "cli",
+        "android",
+        "self-hosted"
+    ]
+}

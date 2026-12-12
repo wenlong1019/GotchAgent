@@ -23,7 +23,7 @@ import { SCHEMA_VERSION, Store } from './index'
  * steps at v39→v40/v40→v41/v41→v42, after upstream's real slots.
  */
 it('adds the #1717 blocked columns to a real upstream-origin v39 database', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'hapi-blocked-columns-v39-upgrade-'))
+    const dir = mkdtempSync(join(tmpdir(), 'gotchagent-blocked-columns-v39-upgrade-'))
     try {
         const path = join(dir, 'hub.db')
         // A fresh store already has every column this build knows about,

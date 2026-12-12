@@ -21,7 +21,7 @@ describe('registerSessionReceipt', () => {
     })
 
     it('refuses while peer tools are disabled, before any request (same gate as pingPeer / spawnPeer)', async () => {
-        vi.stubEnv('HAPI_DISABLE_PEER_TOOLS', '1')
+        vi.stubEnv('GOTCHAGENT_DISABLE_PEER_TOOLS', '1')
         const http = createHttpMock(() => ({ status: 200, data: { token: 'jwt' } }))
         await expect(registerSessionReceipt('child-1', { ...options, http: http as never }))
             .rejects.toMatchObject({ code: 'disabled' })

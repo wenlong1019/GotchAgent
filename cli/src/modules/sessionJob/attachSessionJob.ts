@@ -1,11 +1,11 @@
 /**
  * Heartbeat a session-attached job while watching an already-running PID.
- * Covers late attach when the process was started before `hapi job run`.
+ * Covers late attach when the process was started before `gotchagent job run`.
  */
 
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import type { AttachedJobUpsert } from '@hapi/protocol'
+import type { AttachedJobUpsert } from '@gotchagent/protocol'
 import { getProcessStartMarker, probeProcessLiveness } from '@/utils/process'
 import {
     SessionJobError,
@@ -180,7 +180,7 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
     }
 
     console.error(
-        `[hapi job attach] starting key=${options.jobKey} pid=${options.pid} `
+        `[gotchagent job attach] starting key=${options.jobKey} pid=${options.pid} `
         + `(will heartbeat until the process exits)`
     )
 
@@ -211,11 +211,11 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
             })
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
-            console.error(`[hapi job attach] failed to clear job after interrupt: ${message}`)
+            console.error(`[gotchagent job attach] failed to clear job after interrupt: ${message}`)
             return 1
         }
         console.error(
-            `[hapi job attach] interrupted (${reason}) — cleared key=${options.jobKey}; `
+            `[gotchagent job attach] interrupted (${reason}) — cleared key=${options.jobKey}; `
             + `pid ${options.pid} left running`
         )
         return 130
@@ -243,7 +243,7 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
             })
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
-            console.error(`[hapi job attach] registration response failed/ambiguous: ${message}`)
+            console.error(`[gotchagent job attach] registration response failed/ambiguous: ${message}`)
             if (interrupted) {
                 if (registrationFailureMayHavePersisted(error)) {
                     return await clearOwnGeneration('during registration')
@@ -267,7 +267,7 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
                     const terminalMessage = terminalError instanceof Error
                         ? terminalError.message
                         : String(terminalError)
-                    console.error(`[hapi job attach] failed to reconcile phantom registration: ${terminalMessage}`)
+                    console.error(`[gotchagent job attach] failed to reconcile phantom registration: ${terminalMessage}`)
                 }
             }
             throw error instanceof Error ? error : new Error(message)
@@ -278,7 +278,7 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
         }
 
         console.error(
-            `[hapi job attach] registered key=${options.jobKey} runId=${runId} `
+            `[gotchagent job attach] registered key=${options.jobKey} runId=${runId} `
             + `session=${resolved.sessionId}`
         )
         options.onRegistered?.({
@@ -315,7 +315,7 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
                 if (!loggedHeartbeatFailure) {
                     loggedHeartbeatFailure = true
                     const message = error instanceof Error ? error.message : String(error)
-                    console.error(`[hapi job attach] heartbeat failed (will keep trying): ${message}`)
+                    console.error(`[gotchagent job attach] heartbeat failed (will keep trying): ${message}`)
                 }
             })
         }, heartbeatMs)
@@ -336,7 +336,7 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
             // Exit code of an unrelated process is not available without being the parent.
             // Say so on stderr only: a PATCH detail would overwrite the updater's last one.
             console.error(
-                `[hapi job attach] pid ${options.pid} exited (exit code unknown — attach is not the parent)`
+                `[gotchagent job attach] pid ${options.pid} exited (exit code unknown — attach is not the parent)`
             )
             try {
                 await markTerminalWithRetry({
@@ -351,11 +351,11 @@ export async function attachSessionJob(options: AttachSessionJobOptions): Promis
                 })
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error)
-                console.error(`[hapi job attach] failed to mark job completed: ${message}`)
+                console.error(`[gotchagent job attach] failed to mark job completed: ${message}`)
                 return 1
             }
 
-            console.error(`[hapi job attach] finished key=${options.jobKey} pid=${options.pid}`)
+            console.error(`[gotchagent job attach] finished key=${options.jobKey} pid=${options.pid}`)
             return 0
         } finally {
             clearIntervalFn(heartbeat)

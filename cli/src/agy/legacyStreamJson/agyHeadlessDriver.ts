@@ -18,7 +18,7 @@ import { applyAgySessionTitleFallback } from '../agySessionTitle';
 import { resolveAgyTurnModels } from './agyConversationModel';
 import { AgyStreamProcess } from './agyStreamProcess';
 import { sendAgyTranscriptEntry } from './agyTranscript';
-import { AGY_EFFORT_LEVELS, AGY_MODEL_LABELS, splitAgyModelSelection, type AgyEffortLevel } from '@hapi/protocol';
+import { AGY_EFFORT_LEVELS, AGY_MODEL_LABELS, splitAgyModelSelection, type AgyEffortLevel } from '@gotchagent/protocol';
 import { getAgentLaunchCommand } from '@/agent/agentLaunchCommand';
 import { AGY_KEYRING_FAILURE_MESSAGE, agySignInGuidance } from '../agySignIn';
 

@@ -1,7 +1,7 @@
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from "@hapi/protocol"
-import { isObject } from '@hapi/protocol'
-import { unwrapRoleWrappedRecordEnvelope } from '@hapi/protocol/messages'
-import type { TeamState } from '@hapi/protocol/types'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from "@gotchagent/protocol"
+import { isObject } from '@gotchagent/protocol'
+import { unwrapRoleWrappedRecordEnvelope } from '@gotchagent/protocol/messages'
+import type { TeamState } from '@gotchagent/protocol/types'
 
 type TeamStateDelta = Partial<TeamState> & { _action?: 'create' | 'delete' | 'update' }
 

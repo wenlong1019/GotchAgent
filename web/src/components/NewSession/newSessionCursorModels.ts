@@ -1,4 +1,4 @@
-import type { AgentFlavor } from '@hapi/protocol'
+import type { AgentFlavor } from '@gotchagent/protocol'
 import {
     buildCursorCatalogFromSources,
     buildCursorPickerState,

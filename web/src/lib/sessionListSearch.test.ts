@@ -47,7 +47,7 @@ describe('search field match helpers', () => {
         expect(searchFieldHasBoundaryMatch('homelab', 'home')).toBe(false)
         expect(searchFieldHasBoundaryMatch('home-lab', 'home')).toBe(true)
         expect(searchFieldHasBoundaryMatch('Home Assistant', 'home')).toBe(true)
-        expect(searchFieldHasBoundaryMatch('/home/heavygee/coding/hapi', 'home')).toBe(true)
+        expect(searchFieldHasBoundaryMatch('/home/heavygee/coding/gotchagent', 'home')).toBe(true)
     })
 })
 
@@ -55,11 +55,11 @@ describe('sessionMatchesQuery', () => {
     it('keeps path searchable including OS home prefixes', () => {
         const underHome = makeSession({
             id: 'meta',
-            metadata: { path: '/home/heavygee/coding/hapi', name: 'meta HAPI triage' },
+            metadata: { path: '/home/heavygee/coding/gotchagent', name: 'meta GotchAgent triage' },
         })
         expect(sessionMatchesQuery(underHome, 'home', 'oos')).toBe(true)
-        expect(sessionMatchesQuery(underHome, 'hapi', 'oos')).toBe(true)
-        expect(sessionMatchesQuery(underHome, 'hap', 'oos')).toBe(true)
+        expect(sessionMatchesQuery(underHome, 'gotchagent', 'oos')).toBe(true)
+        expect(sessionMatchesQuery(underHome, 'got', 'oos')).toBe(true)
     })
 
     it('still matches machine label substrings for shared callers', () => {
@@ -75,16 +75,16 @@ describe('sessionMatchesQuery', () => {
         const session = makeSession({
             id: 'wt',
             metadata: {
-                path: '/home/heavygee/coding/hapi',
+                path: '/home/heavygee/coding/gotchagent',
                 worktree: {
-                    basePath: '/home/heavygee/coding/hapi',
+                    basePath: '/home/heavygee/coding/gotchagent',
                     branch: 'feat/x',
                     name: 'x',
-                    worktreePath: '/home/heavygee/coding/hapi-worktrees/x',
+                    worktreePath: '/home/heavygee/coding/gotchagent-worktrees/x',
                 },
             },
         })
-        expect(sessionMatchesQuery(session, '*coding/hapi', 'oos')).toBe(true)
+        expect(sessionMatchesQuery(session, '*coding/gotchagent', 'oos')).toBe(true)
     })
 })
 
@@ -107,8 +107,8 @@ describe('session search relevance ranking', () => {
             id: 'meta-triage',
             updatedAt: 9_000,
             metadata: {
-                path: '/home/heavygee/coding/hapi',
-                name: 'meta HAPI triage/problems',
+                path: '/home/heavygee/coding/gotchagent',
+                name: 'meta GotchAgent triage/problems',
                 machineId: 'oos',
             },
         })

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import type { BranchConversationRequest } from '@hapi/protocol/apiTypes'
+import type { BranchConversationRequest } from '@gotchagent/protocol/apiTypes'
 import type { ApiClient } from '@/api/client'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'

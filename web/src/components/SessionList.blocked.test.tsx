@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
-import { BLOCKED_NOTIFY_STALE_MS } from '@hapi/protocol'
+import { BLOCKED_NOTIFY_STALE_MS } from '@gotchagent/protocol'
 import type { SessionSummary } from '@/types/api'
 import { I18nProvider } from '@/lib/i18n-context'
 import { ToastProvider } from '@/lib/toast-context'
@@ -10,10 +10,10 @@ import { SessionList } from './SessionList'
 
 afterEach(() => {
     cleanup()
-    localStorage.removeItem('hapi-session-preview-limit')
-    localStorage.removeItem('hapi-pin-in-progress-sessions')
-    localStorage.removeItem('hapi-session-list-status')
-    localStorage.removeItem('hapi-session-list-machine-filter')
+    localStorage.removeItem('gotchagent-session-preview-limit')
+    localStorage.removeItem('gotchagent-pin-in-progress-sessions')
+    localStorage.removeItem('gotchagent-session-list-status')
+    localStorage.removeItem('gotchagent-session-list-machine-filter')
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
 })
 
@@ -138,7 +138,7 @@ describe('SessionList blocked chrome (#1717)', () => {
         // connected sat silently in the quiet pinned in-progress bucket. The
         // pin has to be on (`all` activity) or the duplication path is never
         // exercised.
-        localStorage.setItem('hapi-pin-in-progress-sessions', 'all')
+        localStorage.setItem('gotchagent-pin-in-progress-sessions', 'all')
         renderList([
             blocked('stuck-one', { active: true }),
             makeSession({ id: 'busy-one', active: true, thinking: true })
@@ -200,7 +200,7 @@ describe('SessionList blocked chrome (#1717)', () => {
     })
 
     it('does not strand a pending session in both Blocked and the pending bucket', () => {
-        localStorage.setItem('hapi-pin-in-progress-sessions', 'true')
+        localStorage.setItem('gotchagent-pin-in-progress-sessions', 'true')
         renderList([pending('awaiting-one')])
 
         expect(document.querySelectorAll('[data-session-id="awaiting-one"]')).toHaveLength(1)
@@ -397,7 +397,7 @@ describe('SessionList blocked chrome (#1717)', () => {
             makeSession({
                 id: 'acked-one',
                 lastNotify: { status: 'blocked', at: Date.now() - 1000, note: 'old' },
-                blockedAck: { at: Date.now(), reason: 'handled outside HAPI' }
+                blockedAck: { at: Date.now(), reason: 'handled outside GotchAgent' }
             })
         ])
 
@@ -408,12 +408,12 @@ describe('SessionList blocked chrome (#1717)', () => {
     it('counts a disconnected blocked agent even with "active sessions only" on', () => {
         // The count is meant to be fleet-wide. A blocked agent whose CLI
         // dropped is precisely the one worth surfacing, and it is not active.
-        localStorage.setItem('hapi-show-active-sessions-only', 'true')
+        localStorage.setItem('gotchagent-show-active-sessions-only', 'true')
         try {
             renderList([blocked('stuck-offline'), makeSession({ id: 'live-one', active: true })])
             expect(within(screen.getByTestId('blocked-jump-pill')).getByText('1')).toBeTruthy()
         } finally {
-            localStorage.removeItem('hapi-show-active-sessions-only')
+            localStorage.removeItem('gotchagent-show-active-sessions-only')
         }
     })
 
@@ -552,7 +552,7 @@ describe('SessionList blocked chrome (#1717)', () => {
         // in-flight jump may cross machines, and only while it holds its
         // exemption — so the exception keys off `revealBlockedSessionId`, not
         // `filterExemptId`, which falls back to the selected session.
-        localStorage.setItem('hapi-session-list-machine-filter', 'machine-b')
+        localStorage.setItem('gotchagent-session-list-machine-filter', 'machine-b')
         const onA = makeSession({
             id: 'on-machine-a',
             active: true,
@@ -598,7 +598,7 @@ describe('SessionList blocked chrome (#1717)', () => {
         // list will not render until the jump exempts it.
         // jsdom has no layout, so it ships no `scrollIntoView` at all.
         Element.prototype.scrollIntoView = vi.fn()
-        localStorage.setItem('hapi-session-list-status', 'archived')
+        localStorage.setItem('gotchagent-session-list-status', 'archived')
         renderList([pending('stuck-one'), makeSession({ id: 'old-one' })])
 
         expect(document.querySelector('[data-session-id="stuck-one"]')).toBeNull()
@@ -648,7 +648,7 @@ describe('SessionList blocked chrome (#1717)', () => {
         // the exemption unmounts the row out from under the keystroke and
         // keyboard navigation loses its place.
         Element.prototype.scrollIntoView = vi.fn()
-        localStorage.setItem('hapi-session-list-status', 'archived')
+        localStorage.setItem('gotchagent-session-list-status', 'archived')
         vi.useFakeTimers()
         try {
             renderList([pending('stuck-one'), makeSession({ id: 'old-one' })])
@@ -689,7 +689,7 @@ describe('SessionList blocked chrome (#1717)', () => {
         // the open menu and unmounted the row (and the menu with it)
         // while the operator was choosing an action.
         Element.prototype.scrollIntoView = vi.fn()
-        localStorage.setItem('hapi-session-list-status', 'archived')
+        localStorage.setItem('gotchagent-session-list-status', 'archived')
         vi.useFakeTimers()
         try {
             renderList([pending('stuck-one'), makeSession({ id: 'old-one' })])

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+export PATH="$root/.local/bin:$PATH"
+export GOTCHAGENT_HOME="${GOTCHAGENT_HOME:-$root/.local/home}"
+export GOTCHAGENT_INVOKED_CWD="$PWD"
+export GOTCHAGENT_API_URL="${GOTCHAGENT_API_URL:-http://127.0.0.1:${GOTCHAGENT_LISTEN_PORT:-3006}}"
+export GOTCHAGENT_LAUNCHER="$root/gotchagent"
+unset GOTCHAGENT_BASE_VERSION
+case "${1:-help}" in
+    build) cd "$root"; exec bun run build ;;
+    tmux) shift; exec tmux "$@" ;;
+    *) exec bun --cwd "$root/cli" "$root/cli/src/index.ts" "$@" ;;
+esac

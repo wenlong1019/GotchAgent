@@ -1,8 +1,8 @@
 import { join } from 'path'
 import { tmpdir } from 'os'
 
-export const HAPI_BLOBS_DIR_NAME = 'hapi-blobs'
+export const GOTCHAGENT_BLOBS_DIR_NAME = 'gotchagent-blobs'
 
-export function getHapiBlobsDir(): string {
-    return join(tmpdir(), HAPI_BLOBS_DIR_NAME)
+export function getGotchAgentBlobsDir(): string {
+    return join(tmpdir(), GOTCHAGENT_BLOBS_DIR_NAME)
 }

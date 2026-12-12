@@ -20,7 +20,7 @@ type MarkdownImageState = {
 }
 
 function resolveChatMarkdownImage(src: string, workspacePath: string | null | undefined): ChatMarkdownImageTarget {
-    const target = resolveMarkdownFileImage('.hapi-chat-message.md', src, { workspacePath })
+    const target = resolveMarkdownFileImage('.gotchagent-chat-message.md', src, { workspacePath })
     if (target.kind === 'local' || target.kind === 'remote') return target
     return { kind: 'inert', href: src }
 }
@@ -31,7 +31,7 @@ function markdownImageFallback(props: { label?: string; source: string; classNam
             role="img"
             aria-label={props.label || 'Image unavailable'}
             title={props.source}
-            data-hapi-markdown-image-fallback="true"
+            data-gotchagent-markdown-image-fallback="true"
             className={cn('aui-md-img-fallback my-3 text-[var(--app-hint)]', props.className)}
         >
             {props.label || 'Image unavailable'}
@@ -44,7 +44,7 @@ function markdownImageLoading(props: { label?: string; className?: string }) {
         <span
             role="img"
             aria-label={props.label || 'Loading image'}
-            data-hapi-markdown-image-loading="true"
+            data-gotchagent-markdown-image-loading="true"
             className={cn('aui-md-img-loading my-3 text-[var(--app-hint)]', props.className)}
         >
             {props.label || 'Loading image'}

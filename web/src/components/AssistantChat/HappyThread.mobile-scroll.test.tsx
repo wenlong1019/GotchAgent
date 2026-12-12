@@ -598,8 +598,8 @@ describe('width reflow', () => {
     it('keeps the first visible message in place when the chat width changes', () => {
         searchTargetTestState.renderMessages = () => (
             <>
-                <div id="hapi-message-session:a">a</div>
-                <div id="hapi-message-session:b">b</div>
+                <div id="gotchagent-message-session:a">a</div>
+                <div id="gotchagent-message-session:b">b</div>
             </>
         )
         const { viewport, container } = renderThread()
@@ -607,8 +607,8 @@ describe('width reflow', () => {
             vi.advanceTimersByTime(1_800)
         })
         const content = container.querySelector<HTMLElement>('.chat-scroll-content')!
-        const first = container.querySelector<HTMLElement>('[id="hapi-message-session:a"]')!
-        const second = container.querySelector<HTMLElement>('[id="hapi-message-session:b"]')!
+        const first = container.querySelector<HTMLElement>('[id="gotchagent-message-session:a"]')!
+        const second = container.querySelector<HTMLElement>('[id="gotchagent-message-session:b"]')!
         // Narrow layouts wrap message "a" onto more lines, pushing "b" down.
         let width = 800
         const firstHeight = () => (width === 800 ? 300 : 500)
@@ -641,8 +641,8 @@ describe('width reflow inside a long message', () => {
     it('keeps the same relative spot when the anchored message itself shrinks', () => {
         searchTargetTestState.renderMessages = () => (
             <>
-                <div id="hapi-message-session:a">a</div>
-                <div id="hapi-message-session:b">b</div>
+                <div id="gotchagent-message-session:a">a</div>
+                <div id="gotchagent-message-session:b">b</div>
             </>
         )
         const { viewport, container } = renderThread()
@@ -650,8 +650,8 @@ describe('width reflow inside a long message', () => {
             vi.advanceTimersByTime(1_800)
         })
         const content = container.querySelector<HTMLElement>('.chat-scroll-content')!
-        const first = container.querySelector<HTMLElement>('[id="hapi-message-session:a"]')!
-        const second = container.querySelector<HTMLElement>('[id="hapi-message-session:b"]')!
+        const first = container.querySelector<HTMLElement>('[id="gotchagent-message-session:a"]')!
+        const second = container.querySelector<HTMLElement>('[id="gotchagent-message-session:b"]')!
         // Closing the panel widens the chat: the long reply "a" shrinks from 1000px to 500px.
         let width = 500
         const firstHeight = () => (width === 500 ? 1_000 : 500)
@@ -682,8 +682,8 @@ describe('width reflow inside a long message', () => {
     it('keeps the pre-reflow anchor when a drag changes the width again before the scroll frame runs', () => {
         searchTargetTestState.renderMessages = () => (
             <>
-                <div id="hapi-message-session:a">a</div>
-                <div id="hapi-message-session:b">b</div>
+                <div id="gotchagent-message-session:a">a</div>
+                <div id="gotchagent-message-session:b">b</div>
             </>
         )
         const { viewport, container } = renderThread()
@@ -691,8 +691,8 @@ describe('width reflow inside a long message', () => {
             vi.advanceTimersByTime(1_800)
         })
         const content = container.querySelector<HTMLElement>('.chat-scroll-content')!
-        const first = container.querySelector<HTMLElement>('[id="hapi-message-session:a"]')!
-        const second = container.querySelector<HTMLElement>('[id="hapi-message-session:b"]')!
+        const first = container.querySelector<HTMLElement>('[id="gotchagent-message-session:a"]')!
+        const second = container.querySelector<HTMLElement>('[id="gotchagent-message-session:b"]')!
         let width = 800
         const heights: Record<number, number> = { 800: 300, 650: 400, 500: 500 }
         const rect = (top: number, height: number) => ({ top, bottom: top + height, height, left: 0, right: width, width, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
@@ -731,7 +731,7 @@ describe('search target loading', () => {
         const onInitialTargetConsumed = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">target</div>
+            <div data-gotchagent-source-message-id="target-message">target</div>
         )
 
         const { queryClient, renderHappyThread } = renderSearchThread({
@@ -787,7 +787,7 @@ describe('search target loading', () => {
         const onInitialTargetConsumed = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">stale target</div>
+            <div data-gotchagent-source-message-id="target-message">stale target</div>
         )
 
         const options = {
@@ -827,7 +827,7 @@ describe('search target loading', () => {
         const onInitialTargetConsumed = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">cached target</div>
+            <div data-gotchagent-source-message-id="target-message">cached target</div>
         )
 
         const { renderHappyThread } = renderSearchThread({
@@ -865,7 +865,7 @@ describe('search target loading', () => {
         searchTargetTestState.renderMessages = () => (
             <details>
                 <summary>Collapsed details</summary>
-                <div id="hapi-message-tool-call:call-1" data-hapi-source-message-id="tool-call:call-1">tool card</div>
+                <div id="gotchagent-message-tool-call:call-1" data-gotchagent-source-message-id="tool-call:call-1">tool card</div>
             </details>
         )
 
@@ -893,12 +893,12 @@ describe('search target loading', () => {
             for (const callback of resizeCallbacks) callback()
         })
         expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ behavior: 'instant' }))
-        const target = result.container.querySelector<HTMLElement>('[data-hapi-source-message-id="tool-call:call-1"]')
+        const target = result.container.querySelector<HTMLElement>('[data-gotchagent-source-message-id="tool-call:call-1"]')
         expect(result.container.querySelector('details')).toHaveProperty('open', true)
-        expect(target).toHaveClass('hapi-message-pending-target')
-        expect(target).not.toHaveClass('hapi-message-search-target')
+        expect(target).toHaveClass('gotchagent-message-pending-target')
+        expect(target).not.toHaveClass('gotchagent-message-search-target')
         act(() => { vi.advanceTimersByTime(1_800) })
-        expect(target).not.toHaveClass('hapi-message-pending-target')
+        expect(target).not.toHaveClass('gotchagent-message-pending-target')
     })
 
     it('navigates a synthesized pending card without loading transcript context', async () => {
@@ -906,7 +906,7 @@ describe('search target loading', () => {
         const onInitialTargetConsumed = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="tool-call:cursor-question">synthesized question</div>
+            <div data-gotchagent-source-message-id="tool-call:cursor-question">synthesized question</div>
         )
 
         const { renderHappyThread } = renderSearchThread({
@@ -925,8 +925,8 @@ describe('search target loading', () => {
             await Promise.resolve()
         })
 
-        const target = result.container.querySelector<HTMLElement>('[data-hapi-source-message-id="tool-call:cursor-question"]')
-        expect(target).toHaveClass('hapi-message-pending-target')
+        const target = result.container.querySelector<HTMLElement>('[data-gotchagent-source-message-id="tool-call:cursor-question"]')
+        expect(target).toHaveClass('gotchagent-message-pending-target')
         expect(onLoadMessageContext).not.toHaveBeenCalled()
         expect(onInitialTargetConsumed).toHaveBeenCalledOnce()
     })
@@ -935,7 +935,7 @@ describe('search target loading', () => {
         const onInitialTargetConsumed = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">target card</div>
+            <div data-gotchagent-source-message-id="target-message">target card</div>
         )
 
         const options = {
@@ -953,8 +953,8 @@ describe('search target loading', () => {
             await Promise.resolve()
         })
 
-        const target = result.container.querySelector<HTMLElement>('[data-hapi-source-message-id="target-message"]')
-        expect(target).toHaveClass('hapi-message-search-target')
+        const target = result.container.querySelector<HTMLElement>('[data-gotchagent-source-message-id="target-message"]')
+        expect(target).toHaveClass('gotchagent-message-search-target')
         expect(onInitialTargetConsumed).toHaveBeenCalledTimes(1)
 
         options.initialTargetMessageId = undefined
@@ -964,7 +964,7 @@ describe('search target loading', () => {
             result.rerender(renderHappyThread())
         })
 
-        expect(target).not.toHaveClass('hapi-message-search-target')
+        expect(target).not.toHaveClass('gotchagent-message-search-target')
     })
 
     it('visibly highlights a markdown match spanning rendered text nodes', async () => {
@@ -972,7 +972,7 @@ describe('search target loading', () => {
         const onInitialTargetConsumed = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">
+            <div data-gotchagent-source-message-id="target-message">
                 KV <strong>Cache</strong>
             </div>
         )
@@ -993,12 +993,12 @@ describe('search target loading', () => {
         })
 
         const markers = result.container.querySelectorAll<HTMLElement>(
-            '[data-hapi-source-search-match="true"]'
+            '[data-gotchagent-source-search-match="true"]'
         )
         expect(markers.length).toBeGreaterThan(1)
         expect(Array.from(markers).map((marker) => marker.textContent).join(''))
             .toContain('KV Cache')
-        expect(result.container.querySelector('strong [data-hapi-source-search-match="true"]'))
+        expect(result.container.querySelector('strong [data-gotchagent-source-search-match="true"]'))
             .toBeInTheDocument()
         expect(onInitialTargetConsumed).toHaveBeenCalledTimes(1)
     })
@@ -1065,7 +1065,7 @@ describe('search target loading', () => {
         expect(onInitialTargetConsumed).not.toHaveBeenCalled()
 
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">cache hit</div>
+            <div data-gotchagent-source-message-id="target-message">cache hit</div>
         )
         searchTargetTestState.extras = { messagesVersion: 2, historyVersion: 1 }
         options.messagesVersion = 2
@@ -1077,7 +1077,7 @@ describe('search target loading', () => {
 
         expect(onLoadMessageContext).toHaveBeenCalledTimes(1)
         expect(onInitialTargetConsumed).toHaveBeenCalledTimes(1)
-        expect(result.container.querySelector('[data-hapi-source-search-match="true"]')).toBeInTheDocument()
+        expect(result.container.querySelector('[data-gotchagent-source-search-match="true"]')).toBeInTheDocument()
     })
 
     it('does not let a later initial render reset a consumed historical jump to tail', async () => {
@@ -1103,7 +1103,7 @@ describe('search target loading', () => {
             await Promise.resolve()
         })
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">target</div>
+            <div data-gotchagent-source-message-id="target-message">target</div>
         )
         searchTargetTestState.extras = { messagesVersion: 2, historyVersion: 1 }
         options.messagesVersion = 2
@@ -1159,7 +1159,7 @@ describe('search target loading', () => {
         expect(onInitialTargetConsumed).not.toHaveBeenCalled()
 
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">target</div>
+            <div data-gotchagent-source-message-id="target-message">target</div>
         )
         searchTargetTestState.extras = { messagesVersion: 2, historyVersion: 1 }
         options.messagesVersion = 2
@@ -1235,7 +1235,7 @@ describe('search target loading', () => {
         expect(onLoadMessageContext).toHaveBeenCalledTimes(1)
 
         searchTargetTestState.renderMessages = () => (
-            <div data-hapi-source-message-id="target-message">target</div>
+            <div data-gotchagent-source-message-id="target-message">target</div>
         )
         searchTargetTestState.extras = { messagesVersion: 2, historyVersion: 1 }
         options.messagesVersion = 2
@@ -1622,7 +1622,7 @@ describe('session switch tail anchoring', () => {
         const onViewModeChange = vi.fn()
         searchTargetTestState.extras = { messagesVersion: 1, historyVersion: 0 }
         searchTargetTestState.renderMessages = () => (
-            <div id="hapi-message-tool-group:tg-1">merged tools</div>
+            <div id="gotchagent-message-tool-group:tg-1">merged tools</div>
         )
 
         const props: SwitchThreadProps = {
@@ -1655,7 +1655,7 @@ describe('session switch tail anchoring', () => {
             top: -viewport.scrollTop,
             bottom: 1 - viewport.scrollTop
         } as DOMRect))
-        const card = container.querySelector<HTMLElement>('#hapi-message-tool-group\\:tg-1')!
+        const card = container.querySelector<HTMLElement>('#gotchagent-message-tool-group\\:tg-1')!
         vi.spyOn(card, 'getBoundingClientRect').mockImplementation(() => ({
             top: cardDocTop - viewport.scrollTop,
             bottom: cardDocTop + cardHeight - viewport.scrollTop,

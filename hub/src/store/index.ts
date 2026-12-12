@@ -1069,7 +1069,7 @@ export class Store {
 
     /**
      * tiann/hapi#921 (scratchlist v2.2): attachment metadata JSON column.
-     * Bytes live on hub filesystem under HAPI_HOME/scratchlist-attachments/.
+     * Bytes live on hub filesystem under GOTCHAGENT_HOME/scratchlist-attachments/.
      * Upstream ladder: V11→V12 = session_scratchlist (#896); V12–V14 =
      * message_epochs reconciliation; this step is V14→V15 for attachments.
      *

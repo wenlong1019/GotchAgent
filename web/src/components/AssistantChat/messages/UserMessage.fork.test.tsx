@@ -182,7 +182,7 @@ describe('UserMessage historical fork affordance', () => {
         const userCards = await screen.findAllByText(/Fixture user message \d/)
         expect(userCards).toHaveLength(3)
         for (const text of userCards) {
-            const card = text.closest('[data-hapi-message-role="user"]')
+            const card = text.closest('[data-gotchagent-message-role="user"]')
             expect(card).not.toBeNull()
             expect(card!.querySelectorAll('[data-testid="message-fork"]')).toHaveLength(1)
         }
@@ -197,7 +197,7 @@ describe('UserMessage historical fork affordance', () => {
         )
         await screen.findAllByText(/Fixture user message \d/)
         expect(boundaryProbe.id).toMatch(/^agent-text:/)
-        const anchor = document.getElementById(`hapi-message-${boundaryProbe.id}`)
+        const anchor = document.getElementById(`gotchagent-message-${boundaryProbe.id}`)
         expect(anchor).not.toBeNull()
         expect(anchor!.querySelectorAll('[data-testid="message-fork"]')).toHaveLength(1)
     })
@@ -254,8 +254,8 @@ describe('UserMessage historical fork affordance', () => {
         )
         const user = await screen.findByText('Fixture user message 3')
         const assistant = await screen.findByText('Fixture assistant reply 3')
-        const userCard = user.closest<HTMLElement>('[data-hapi-message-role="user"]')
-        const assistantCard = assistant.closest<HTMLElement>('[data-hapi-message-role="assistant"]')
+        const userCard = user.closest<HTMLElement>('[data-gotchagent-message-role="user"]')
+        const assistantCard = assistant.closest<HTMLElement>('[data-gotchagent-message-role="assistant"]')
         expect(userCard).not.toBeNull()
         expect(assistantCard).not.toBeNull()
         expect(within(userCard!).getByRole('button', { name: 'Branch with options' })).toBeEnabled()

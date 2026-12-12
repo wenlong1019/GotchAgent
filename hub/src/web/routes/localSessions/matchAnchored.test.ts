@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import type { LocalTranscript, LocalTranscriptMessage } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript, LocalTranscriptMessage } from '@gotchagent/protocol/localTranscript'
 import type { StoredMessage } from '../../../store'
 import { matchAnchored } from './matchAnchored'
 
@@ -21,7 +21,7 @@ function transcriptMessage(id: string, text: string, anchor?: string): LocalTran
 function storedMessage(localId: string, text: string): StoredMessage {
     return {
         id: `stored-${localId}`,
-        sessionId: 'hapi-1',
+        sessionId: 'gotchagent-1',
         content: userContent(text),
         createdAt: 1,
         seq: 1,
@@ -161,15 +161,15 @@ describe('anchored match: R4/R5 without a cursor', () => {
         expect(result.status).toBe('transcript_diverged')
     })
 
-    it('reports already_in_hapi for a HAPI-created session with a delta (R5)', () => {
-        const stored = [storedMessage('local-1', 'hello from hapi')]
+    it('reports already_in_gotchagent for a GOTCHAGENT-created session with a delta (R5)', () => {
+        const stored = [storedMessage('local-1', 'hello from gotchagent')]
         const result = matchAnchored({
             storedMessages: stored,
             transcript: transcript([transcriptMessage(`${PREFIX}a`, 'one')]),
             importPrefix: PREFIX,
             cursor: null
         })
-        expect(result.status).toBe('already_in_hapi')
+        expect(result.status).toBe('already_in_gotchagent')
     })
 
     it('keeps a fully imported transcript unchanged', () => {
@@ -183,8 +183,8 @@ describe('anchored match: R4/R5 without a cursor', () => {
         expect(result).toEqual({ status: 'ok', delta: [] })
     })
 
-    it('ignores HAPI-side extras when the transcript has no delta', () => {
-        const stored = [storedMessage(`${PREFIX}a`, 'one'), storedMessage('local-1', 'hapi turn')]
+    it('ignores GOTCHAGENT-side extras when the transcript has no delta', () => {
+        const stored = [storedMessage(`${PREFIX}a`, 'one'), storedMessage('local-1', 'gotchagent turn')]
         const result = matchAnchored({
             storedMessages: stored,
             transcript: transcript([transcriptMessage(`${PREFIX}a`, 'one')]),

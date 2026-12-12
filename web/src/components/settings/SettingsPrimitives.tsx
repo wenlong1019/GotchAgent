@@ -6,7 +6,7 @@ export function SettingsFieldLabel(props: { children: ReactNode; hidden?: boolea
     return (
         <div className="mb-2">
             <div className="text-sm font-medium text-[var(--app-fg)]">{props.children}</div>
-            <div className="mt-0.5 text-xs leading-snug text-[var(--app-hint)]">{props.description}</div>
+            <div className="mt-1 text-xs leading-relaxed text-[var(--app-hint)]">{props.description}</div>
         </div>
     )
 }
@@ -29,7 +29,7 @@ export function CheckIcon(props: { className?: string }) {
 
 export function SettingsPageContent(props: { description?: string; children: ReactNode }) {
     return (
-        <div className="mx-auto w-full max-w-[720px] space-y-5 pl-3 pr-[10px] py-4 lg:px-6 lg:py-6">
+        <div className="mx-auto w-full max-w-[720px] space-y-6 px-4 py-5 lg:px-7 lg:py-8">
             <div>
                 {props.description ? <p className="text-sm text-[var(--app-hint)]">{props.description}</p> : null}
             </div>
@@ -43,7 +43,7 @@ export function SettingsSection(props: { title?: string; description?: string; c
         <section>
             {props.title ? <h2 className="mb-2 text-base font-semibold text-[var(--app-fg)]">{props.title}</h2> : null}
             {props.description ? <p className="mb-2 text-sm text-[var(--app-hint)]">{props.description}</p> : null}
-            <div className="overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] shadow-sm divide-y divide-[var(--app-divider)]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[var(--app-bg)] shadow-sm divide-y divide-[var(--app-divider)]">
                 {props.children}
             </div>
         </section>
@@ -54,11 +54,11 @@ export function SettingsRow(props: { label: string; description?: string; traili
     return (
         <div
             aria-disabled={props.disabled || undefined}
-            className={`flex min-h-12 items-center justify-between gap-3 px-3 py-3 ${props.disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+            className={`flex min-h-14 items-center justify-between gap-4 px-4 py-3.5 ${props.disabled ? 'cursor-not-allowed opacity-50' : ''}`}
         >
             <div className="min-w-0">
                 <div className="text-sm font-medium text-[var(--app-fg)]">{props.label}</div>
-                {props.description ? <div className="mt-0.5 text-xs leading-snug text-[var(--app-hint)]">{props.description}</div> : null}
+                {props.description ? <div className="mt-1 text-xs leading-relaxed text-[var(--app-hint)]">{props.description}</div> : null}
                 {props.children}
             </div>
             {props.trailing ? <div className="shrink-0">{props.trailing}</div> : null}

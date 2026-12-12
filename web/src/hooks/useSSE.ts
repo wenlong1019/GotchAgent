@@ -1,4 +1,4 @@
-import { mergeReadState } from '@hapi/protocol'
+import { mergeReadState } from '@gotchagent/protocol'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -12,8 +12,8 @@ import {
     isObject,
     toSessionSummary,
     toSessionSummaryMetadata
-} from '@hapi/protocol'
-import { MachinePatchSchema, MachineSchema, SessionPatchSchema, SessionSchema } from '@hapi/protocol/schemas'
+} from '@gotchagent/protocol'
+import { MachinePatchSchema, MachineSchema, SessionPatchSchema, SessionSchema } from '@gotchagent/protocol/schemas'
 import type {
     Machine,
     MachinesResponse,

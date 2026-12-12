@@ -72,9 +72,9 @@ import {
     resolveMessageDeliveryMode,
     type ComposerSendIntent,
 } from '@/lib/messageDelivery'
-import type { MessageDeliveryMode } from '@hapi/protocol'
-import { hasActiveSteeringTurn } from '@hapi/protocol'
-import { AGY_MODEL_LABELS, AGY_MODEL_PRESETS, getAgyModelChoices, splitAgyModelSelection, getClaudeEffortLevelsForModel, resolveClaudeEffortForModel } from '@hapi/protocol'
+import type { MessageDeliveryMode } from '@gotchagent/protocol'
+import { hasActiveSteeringTurn } from '@gotchagent/protocol'
+import { AGY_MODEL_LABELS, AGY_MODEL_PRESETS, getAgyModelChoices, splitAgyModelSelection, getClaudeEffortLevelsForModel, resolveClaudeEffortForModel } from '@gotchagent/protocol'
 import { getClaudeCatalogOptions } from '@/components/AssistantChat/modelOptions'
 import { createAttachmentAdapter } from '@/lib/attachmentAdapter'
 import { rewindMessageWindow, type OlderLoadOutcome } from '@/lib/message-window-store'
@@ -93,10 +93,11 @@ import {
     type ScratchlistParkResult,
 } from '@/lib/scratchlistAttachmentFlow'
 import type { ScratchlistEntry } from '@/lib/scratchlist'
-import { isHubScratchlistAttachmentPath } from '@hapi/protocol'
+import { isHubScratchlistAttachmentPath } from '@gotchagent/protocol'
 import {
     type AttachmentDraftInput,
 } from '@/lib/composer-attachment-drafts'
+import { FleetHistoryPicker } from '@/fleet/FleetHistoryPicker'
 import { useTranslation } from '@/lib/use-translation'
 import { useOptionalAddToast } from '@/lib/toast-context'
 import { useSessionInputTranslation } from '@/hooks/useSessionInputTranslation'
@@ -393,7 +394,7 @@ export function applyGlobalSelectAll(e: KeyboardEvent): boolean {
     // The thread container is rendered by HappyThread; its class is the
     // stable handle between the page-level shortcut and the message DOM.
     const scope = filesPanel
-        ? filesPanel.querySelector<HTMLElement>('[data-hapi-file-scroll]') ?? filesPanel
+        ? filesPanel.querySelector<HTMLElement>('[data-gotchagent-file-scroll]') ?? filesPanel
         : document.querySelector<HTMLElement>('.happy-thread-messages')
     if (!scope || !scope.textContent) return false
     e.preventDefault()
@@ -772,7 +773,6 @@ export function SessionChat(props: SessionChatProps) {
 
 function SessionChatInner(props: SessionChatProps) {
     const [fleetPicker, setFleetPicker] = useState(false)
-    const [fleetError, setFleetError] = useState('')
     const { haptic } = usePlatform()
     const { t } = useTranslation()
     const { codexExplorationCollapsed } = useCodexExplorationCollapse()
@@ -2202,7 +2202,7 @@ function SessionChatInner(props: SessionChatProps) {
         if (restoredSendErrorIdRef.current === error.id) return
         // A retry cannot carry the original Pi streaming generation. Preserve
         // queue, but deliberately downgrade a failed turn-scoped steer to the
-        // HAPI queue so a later active turn is never steered by stale text.
+        // GotchAgent queue so a later active turn is never steered by stale text.
         pendingSendIntentRef.current = getRestoredComposerSendIntent(error.deliveryMode)
         restoredSendErrorIdRef.current = error.id
     }, [props.sendError])
@@ -2556,21 +2556,15 @@ function SessionChatInner(props: SessionChatProps) {
                     </div>
 
                     <div className={outlineOpen ? 'max-sm:hidden' : undefined}>
-                        {fleetPicker && props.fleetCommand && <section className="mx-auto max-w-content px-4 py-2 text-sm">
-                            <label>切换对话 <select defaultValue="" onChange={e => {
-                                const target = e.target.value
-                                if (target) void props.fleetCommand!(target).then(() => setFleetPicker(false)).catch(e => setFleetError(String(e)))
-                            }}>
-                                <option value="">选择历史对话</option>
-                                {props.fleetHistory?.filter(row => row.id !== props.session.id).map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
-                            </select></label>
-                            <button className="ml-2 underline" onClick={() => setFleetPicker(false)}>关闭</button>
-                            {fleetError && <p role="alert">{fleetError}</p>}
-                        </section>}
+                        {fleetPicker && props.fleetCommand && <FleetHistoryPicker
+                            history={props.fleetHistory?.filter(row => row.id !== props.session.id) ?? []}
+                            onSelect={props.fleetCommand}
+                            onClose={() => setFleetPicker(false)}
+                        />}
                         {props.session.active && props.viewMode === 'tail' && Object.entries(props.session.agentState?.fleetDrafts ?? {}).map(([key, text]) =>
                             props.messages.some(msg => msg.localId === key) ? null : <div key={key}
                                 className="mx-auto max-h-32 w-full max-w-content overflow-auto whitespace-pre-wrap px-4 py-2 text-sm"
-                                aria-label="Codex 正在回复">{text}</div>)}
+                                aria-label={t('fleet.replying')}>{text}</div>)}
                         {codexCollaborationModeSupported && codexModelsState.error ? (
                             <div className="px-3 pb-2">
                                 <div className="mx-auto w-full max-w-content rounded-md bg-[var(--app-subtle-bg)] p-3 text-sm text-red-600">

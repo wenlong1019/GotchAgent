@@ -145,14 +145,14 @@ describe('MachineSummaryRow', () => {
         expect(screen.getByText('CPU 12% · RAM 88%')).toBeTruthy()
         // Not a filter control: the inline row has no button (the only button
         // anywhere is the tooltip body's "?" help toggle).
-        const content = screen.getByText('Teemo').parentElement!
+        const content = screen.getByText('Teemo').closest<HTMLElement>('[aria-describedby]')!
         expect(within(content).queryByRole('button')).toBeNull()
     })
 
     it('keeps full capacity details in a hover popup like the filter chips', () => {
         renderSummary(defaultMachines[1])
 
-        const content = screen.getByText('Teemo').parentElement!
+        const content = screen.getByText('Teemo').closest<HTMLElement>('[aria-describedby]')!
         const describedBy = content.getAttribute('aria-describedby')
         expect(describedBy).toBeTruthy()
 

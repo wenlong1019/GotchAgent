@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { ClaudeLocalSessionWithMessages } from '@hapi/protocol/apiTypes'
-import { claudeToTranscript } from '@hapi/protocol/localTranscript'
-import type { LocalTranscript } from '@hapi/protocol/localTranscript'
+import type { ClaudeLocalSessionWithMessages } from '@gotchagent/protocol/apiTypes'
+import { claudeToTranscript } from '@gotchagent/protocol/localTranscript'
+import type { LocalTranscript } from '@gotchagent/protocol/localTranscript'
 import type { Machine, SyncEngine } from '../../../sync/syncEngine'
 import { Store } from '../../../store'
 import { importLocalTranscript } from './importLocalTranscript'
@@ -115,7 +115,7 @@ describe('Claude import across a resume', () => {
         expect(first).toMatchObject({ action: 'created', appended: 2 })
 
         // The resume rotated the native id; the live machinery records it.
-        const session = store.sessions.getSessionByNamespace(first.hapiSessionId!, 'default')!
+        const session = store.sessions.getSessionByNamespace(first.gotchagentSessionId!, 'default')!
         store.sessions.updateSessionMetadata(
             session.id,
             { ...(session.metadata as Record<string, unknown>), claudeSessionId: RESUMED_SESSION, claudeSessionIdHistory: [FIRST_SESSION] },
@@ -129,7 +129,7 @@ describe('Claude import across a resume', () => {
             transcript: resumed,
             machine: machine()
         })
-        expect(outcome).toMatchObject({ hapiSessionId: session.id, action: 'updated', appended: resumed.messages.length - 2 })
+        expect(outcome).toMatchObject({ gotchagentSessionId: session.id, action: 'updated', appended: resumed.messages.length - 2 })
     })
 
     it('still rejects a copied entry whose message content changed', async () => {
@@ -140,7 +140,7 @@ describe('Claude import across a resume', () => {
             transcript: transcriptOf(FIRST_SESSION, readEntries('0-say-lol-session.jsonl')),
             machine: machine()
         })
-        const session = store.sessions.getSessionByNamespace(first.hapiSessionId!, 'default')!
+        const session = store.sessions.getSessionByNamespace(first.gotchagentSessionId!, 'default')!
         store.sessions.updateSessionMetadata(
             session.id,
             { ...(session.metadata as Record<string, unknown>), claudeSessionId: RESUMED_SESSION, claudeSessionIdHistory: [FIRST_SESSION] },

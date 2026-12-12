@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test'
-import type { LocalTranscript } from '@hapi/protocol/localTranscript'
+import type { LocalTranscript } from '@gotchagent/protocol/localTranscript'
 import { RpcRegistry } from '../../../socket/rpcRegistry'
 import { Store } from '../../../store'
 import { SyncEngine, type Machine } from '../../../sync/syncEngine'
@@ -7,7 +7,7 @@ import { importLocalTranscript } from './importLocalTranscript'
 import { CLAUDE_LOCAL_SESSION_SOURCE, CODEX_LOCAL_SESSION_SOURCE } from './sources'
 
 /**
- * An explicit import only reuses a HAPI session recorded on the machine it
+ * An explicit import only reuses a GotchAgent session recorded on the machine it
  * read the transcript from. The agent-id dedup that runs on keepalives and
  * resumes must keep the same machine boundary: it must not merge the
  * imported row into another machine's session, or the other way round.
@@ -142,8 +142,8 @@ describe('explicit import vs agent-id dedup', () => {
         engine.handleSessionAlive({ sid: otherMachineSession, time: Date.now() })
         await settle()
 
-        expect(store.sessions.getSessionByNamespace(outcome.hapiSessionId!, 'default')).not.toBeNull()
-        expect(store.messages.getAllMessages(outcome.hapiSessionId!)).toHaveLength(2)
+        expect(store.sessions.getSessionByNamespace(outcome.gotchagentSessionId!, 'default')).not.toBeNull()
+        expect(store.messages.getAllMessages(outcome.gotchagentSessionId!)).toHaveLength(2)
         expect(store.messages.getAllMessages(otherMachineSession)).toHaveLength(2)
     })
 
@@ -165,12 +165,12 @@ describe('explicit import vs agent-id dedup', () => {
         })
         expect(outcome).toMatchObject({ action: 'created', appended: 2 })
         // Create-after-import resumes the imported session on machine A.
-        engine.handleSessionAlive({ sid: outcome.hapiSessionId!, time: Date.now() })
+        engine.handleSessionAlive({ sid: outcome.gotchagentSessionId!, time: Date.now() })
         await settle()
 
         expect(store.sessions.getSessionByNamespace(otherMachineSession, 'default')).not.toBeNull()
         expect(store.messages.getAllMessages(otherMachineSession)).toHaveLength(2)
-        expect(store.messages.getAllMessages(outcome.hapiSessionId!)).toHaveLength(2)
+        expect(store.messages.getAllMessages(outcome.gotchagentSessionId!)).toHaveLength(2)
     })
 
     it('creates a new session next to an archived one for the same Codex thread without touching it', async () => {
@@ -198,8 +198,8 @@ describe('explicit import vs agent-id dedup', () => {
         expect(outcome).toMatchObject({ action: 'created', appended: 2 })
         await settle()
 
-        expect(store.sessions.getSessionByNamespace(outcome.hapiSessionId!, 'default')).not.toBeNull()
-        expect(store.messages.getAllMessages(outcome.hapiSessionId!)).toHaveLength(2)
+        expect(store.sessions.getSessionByNamespace(outcome.gotchagentSessionId!, 'default')).not.toBeNull()
+        expect(store.messages.getAllMessages(outcome.gotchagentSessionId!)).toHaveLength(2)
         const kept = store.sessions.getSessionByNamespace(archived, 'default')
         expect(kept).not.toBeNull()
         expect((kept!.metadata as Record<string, unknown>).lifecycleState).toBe('archived')
@@ -227,8 +227,8 @@ describe('explicit import vs agent-id dedup', () => {
         engine.handleSessionAlive({ sid: otherMachineSession, time: Date.now() })
         await settle()
 
-        expect(store.sessions.getSessionByNamespace(outcome.hapiSessionId!, 'default')).not.toBeNull()
-        expect(store.messages.getAllMessages(outcome.hapiSessionId!)).toHaveLength(2)
+        expect(store.sessions.getSessionByNamespace(outcome.gotchagentSessionId!, 'default')).not.toBeNull()
+        expect(store.messages.getAllMessages(outcome.gotchagentSessionId!)).toHaveLength(2)
         expect(store.messages.getAllMessages(otherMachineSession)).toHaveLength(1)
     })
 })

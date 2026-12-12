@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { RegisterSessionReceiptRequestSchema } from '@hapi/protocol'
+import { RegisterSessionReceiptRequestSchema } from '@gotchagent/protocol'
 import { SessionReceiptLimitError } from '../../sync/sessionReceiptService'
 import type { SyncEngine } from '../../sync/syncEngine'
 import type { WebAppEnv } from '../middleware/auth'

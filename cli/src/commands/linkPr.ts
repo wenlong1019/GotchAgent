@@ -1,7 +1,7 @@
 import chalk from 'chalk'
-import { buildGithubPrExternalRef, parseGithubPrInput } from '@hapi/protocol'
+import { buildGithubPrExternalRef, parseGithubPrInput } from '@gotchagent/protocol'
 import { upsertSessionExternalRef } from '@/api/upsertSessionExternalRef'
-import { HAPI_SESSION_ID_ENV } from '@/agent/hapiSessionEnv'
+import { GOTCHAGENT_SESSION_ID_ENV } from '@/agent/gotchagentSessionEnv'
 import { initializeToken } from '@/ui/tokenInit'
 import type { CommandDefinition } from './types'
 
@@ -11,18 +11,18 @@ export const linkPrCommand: CommandDefinition = {
     run: async ({ commandArgs }) => {
         const input = commandArgs[0]
         if (!input || commandArgs.includes('--help') || commandArgs.includes('-h')) {
-            console.log('Usage: hapi link-pr <url|owner/repo#N>')
-            console.log(`Requires ${HAPI_SESSION_ID_ENV} (exported into agent shells).`)
-            console.log('Auth: CLI_API_TOKEN env or ~/.hapi/settings.json (hapi auth login).')
+            console.log('Usage: gotchagent link-pr <url|owner/repo#N>')
+            console.log(`Requires ${GOTCHAGENT_SESSION_ID_ENV} (exported into agent shells).`)
+            console.log('Auth: CLI_API_TOKEN env or ~/.gotchagent/settings.json (gotchagent auth login).')
             console.log('Hub setting githubPrAwareness must be enabled.')
             process.exit(input ? 0 : 2)
         }
 
         await initializeToken()
 
-        const sessionId = process.env[HAPI_SESSION_ID_ENV]?.trim()
+        const sessionId = process.env[GOTCHAGENT_SESSION_ID_ENV]?.trim()
         if (!sessionId) {
-            console.error(chalk.red('Error:'), `${HAPI_SESSION_ID_ENV} is not set (run inside a HAPI session).`)
+            console.error(chalk.red('Error:'), `${GOTCHAGENT_SESSION_ID_ENV} is not set (run inside a GotchAgent session).`)
             process.exit(2)
         }
 

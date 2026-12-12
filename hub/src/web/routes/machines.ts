@@ -5,16 +5,16 @@ import {
     MachinePathsExistsRequestSchema,
     RenameMachineRequestSchema,
     SpawnSessionRequestSchema
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import { Hono, type Context } from 'hono'
 import {
     resolvePeerSpawnConfig,
     STOCK_PEER_SPAWN_DEFAULTS,
     type PeerSpawnDefaults,
     type ResolvedPeerSpawnDefaults
-} from '@hapi/protocol/peerSpawnDefaults'
-import { getPermissionModesForFlavor } from '@hapi/protocol/modes'
-import { RPC_TARGET_MISSING_ERROR_CODE } from '@hapi/protocol/rpcMethods'
+} from '@gotchagent/protocol/peerSpawnDefaults'
+import { getPermissionModesForFlavor } from '@gotchagent/protocol/modes'
+import { RPC_TARGET_MISSING_ERROR_CODE } from '@gotchagent/protocol/rpcMethods'
 import { readPeerSpawnDefaults } from '../../config/peerSpawnDefaults'
 import type { Machine, SyncEngine } from '../../sync/syncEngine'
 import { RpcTargetMissingError } from '../../sync/rpcGateway'
@@ -25,7 +25,7 @@ import {
     SaveUsageQuerySettingsRequestSchema,
     TestUsageQueryRequestSchema,
     UsageQueryAgentSchema
-} from '@hapi/protocol/usageQuery'
+} from '@gotchagent/protocol/usageQuery'
 
 const SPAWN_REMIT_FIELDS = ['message', 'prompt', 'text'] as const
 
@@ -243,7 +243,7 @@ export function createMachinesRoutes(
         const remitField = spawnRemitField(body)
         if (remitField) {
             return c.json({
-                error: `POST /api/machines/:id/spawn does not accept '${remitField}'. Machine spawn creates an empty composer. Use hapi spawn-peer / MCP spawn_peer, or POST /api/sessions/:id/messages after spawn.`,
+                error: `POST /api/machines/:id/spawn does not accept '${remitField}'. Machine spawn creates an empty composer. Use gotchagent spawn-peer / MCP spawn_peer, or POST /api/sessions/:id/messages after spawn.`,
                 code: 'spawn_remit_not_supported'
             }, 400)
         }

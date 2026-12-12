@@ -1,5 +1,5 @@
 import {
     getBuiltinSlashCommands,
     mergeSlashCommands
-} from '@hapi/protocol/slashCommands'
+} from '@gotchagent/protocol/slashCommands'
 export { getBuiltinSlashCommands, mergeSlashCommands }

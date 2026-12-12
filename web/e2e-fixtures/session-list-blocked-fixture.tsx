@@ -20,7 +20,7 @@ const NOW = Date.now()
 const HOUR = 60 * 60 * 1000
 
 const PROJECTS = [
-    'hapi', 'cli', 'hub', 'web', 'shared',
+    'gotchagent', 'cli', 'hub', 'web', 'shared',
     'relay', 'runner', 'protocol', 'website', 'docs',
     'android', 'ios', 'telemetry', 'billing', 'infra',
     'scratch', 'sandbox', 'bench', 'archive', 'tooling',
@@ -152,7 +152,7 @@ function Fixture() {
     React.useEffect(() => {
         ;(window as unknown as { __addBlocker?: () => void }).__addBlocker = () => {
             setExtra([{
-                ...base('late-blocker', 0, 'hapi'),
+                ...base('late-blocker', 0, 'gotchagent'),
                 lastNotify: { status: 'blocked', at: Date.now(), note: 'just now' }
             }])
         }

@@ -1,0 +1,4 @@
+{
+    "chat": { "home": "/srv/codex/chat" },
+    "api": { "home": "/srv/codex/api", "apiKeyEnv": "GOTCHAGENT_API_KEY" }
+}

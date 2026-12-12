@@ -7,7 +7,7 @@ describe('getSessionTitle', () => {
             id: 'abcdef0123456789',
             metadata: {
                 name: 'hub runner version governance',
-                summary: { text: 'HAPI Skill Lookup' },
+                summary: { text: 'GotchAgent Skill Lookup' },
                 path: '/tmp/share-title-parity',
             },
         })).toBe('hub runner version governance')
@@ -17,10 +17,10 @@ describe('getSessionTitle', () => {
         expect(getSessionTitle({
             id: 'abcdef0123456789',
             metadata: {
-                summary: { text: 'HAPI Skill Lookup' },
+                summary: { text: 'GotchAgent Skill Lookup' },
                 path: '/tmp/share-title-parity',
             },
-        })).toBe('HAPI Skill Lookup')
+        })).toBe('GotchAgent Skill Lookup')
     })
 
     it('uses the prompt title until a name or summary exists', () => {

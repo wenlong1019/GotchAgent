@@ -2,26 +2,11 @@ import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 
 import { APNS_PRODUCTION_HOST, APNS_SANDBOX_HOST } from './apnsClient'
-import { DEFAULT_PUSH_RELAY_URL } from '../push-native/relayClient'
 
-/**
- * Transport selection (PUSH SPEC v1), resolved from hub configuration —
- * env vs settings.json precedence is folded upstream (serverSettings.ts;
- * env names in parentheses):
- *   iosPushMode (HAPI_IOS_PUSH) = apns | relay | off      (default: relay)
- *   iosPushRelayUrl (HAPI_PUSH_RELAY_URL)                 (default: https://push.hapi.run)
- *   direct mode requires apnsKeyP8Path, apnsKeyId, apnsTeamId, apnsBundleId
- *   (APNS_KEY_P8_PATH, APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID);
- *   apnsEnv (APNS_ENV) = production | sandbox (default: production).
- *
- * `relay` is the default because it needs zero operator setup - and it only
- * ever carries ciphertext (see envelope.ts), so defaulting to the official
- * relay leaks nothing. Self-hosters who own an Apple developer account can
- * switch to `apns` and cut the relay out entirely.
- */
+/** GotchAgent requires an operator's own push service or a configured relay. */
 export type IosPushConfig =
     | { mode: 'off'; reason: string }
-    | { mode: 'relay'; relayUrl: string; source: 'configured' | 'default' }
+    | { mode: 'relay'; relayUrl: string; source: 'configured' }
     | {
         mode: 'apns'
         keyP8: string
@@ -45,26 +30,14 @@ export type IosPushSettings = {
 }
 
 export function resolveIosPushConfig(settings: IosPushSettings): IosPushConfig {
-    const rawMode = settings.iosPushMode?.trim().toLowerCase() || 'relay'
-    const mode = rawMode === 'apns' || rawMode === 'relay' || rawMode === 'off'
-        ? rawMode
-        : ((): 'relay' => {
-            console.warn(`[IosPush] Unknown iosPushMode value "${rawMode}"; falling back to default "relay"`)
-            return 'relay'
-        })()
-
-    if (mode === 'off') {
-        return { mode: 'off', reason: 'iosPushMode=off' }
-    }
-
+    const relayUrl = settings.iosPushRelayUrl?.trim()
+    const mode = settings.iosPushMode?.trim().toLowerCase() || (relayUrl ? 'relay' : 'off')
     if (mode === 'relay') {
-        const rawUrl = settings.iosPushRelayUrl?.trim()
-        return {
-            mode: 'relay',
-            relayUrl: rawUrl || DEFAULT_PUSH_RELAY_URL,
-            source: rawUrl ? 'configured' : 'default'
-        }
+        return relayUrl
+            ? { mode, relayUrl, source: 'configured' }
+            : { mode: 'off', reason: 'Set GOTCHAGENT_PUSH_RELAY_URL to enable the push relay' }
     }
+    if (mode !== 'apns') return { mode: 'off', reason: 'iosPushMode=' + mode }
 
     const keyP8Path = (settings.apnsKeyP8Path?.trim() ?? '').replace(/^~/, homedir())
     const keyId = settings.apnsKeyId?.trim() ?? ''

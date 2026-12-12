@@ -1,6 +1,6 @@
-import { Flavors } from '@hapi/protocol/modes';
-import type { CopilotAgentMode } from '@hapi/protocol';
-import type { PermissionModeOf } from '@hapi/protocol/types';
+import { Flavors } from '@gotchagent/protocol/modes';
+import type { CopilotAgentMode } from '@gotchagent/protocol';
+import type { PermissionModeOf } from '@gotchagent/protocol/types';
 import type { SlashCommand } from '@/modules/common/slashCommands';
 
 export type CopilotSlashResolution =

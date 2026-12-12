@@ -11,7 +11,7 @@ import { getProjectPath } from "./utils/path";
 import { awaitFileExist } from "@/modules/watcher/awaitFileExist";
 import { getSystemPrompt } from "./utils/systemPrompt";
 import { PermissionResult } from "./sdk/types";
-import { getHapiBlobsDir } from "@/constants/uploadPaths";
+import { getGotchAgentBlobsDir } from "@/constants/uploadPaths";
 import { getDefaultClaudeCodePath } from "./sdk/utils";
 import { filterCatalogAffectingClaudeArgs } from "./sdk/metadataExtractor";
 import { buildCompactCompletionEvent } from "./utils/compactCompletion";
@@ -450,7 +450,7 @@ export async function claudeRemote(opts: {
 
     // Prepare SDK options. For --fork-session, start query() before waiting for the
     // first child prompt so the native fork materializes at the clicked source state.
-    const hapiSystemPrompt = getSystemPrompt();
+    const gotchagentSystemPrompt = getSystemPrompt();
     const sdkOptions: Options = {
         additionalArgs: filterCatalogAffectingClaudeArgs(opts.claudeArgs),
         cwd: opts.path,
@@ -463,11 +463,11 @@ export async function claudeRemote(opts: {
         effort: bootstrapMode.effort,
         fallbackModel: bootstrapMode.fallbackModel,
         customSystemPrompt: bootstrapMode.customSystemPrompt
-            ? bootstrapMode.customSystemPrompt + '\n\n' + hapiSystemPrompt
+            ? bootstrapMode.customSystemPrompt + '\n\n' + gotchagentSystemPrompt
             : undefined,
         appendSystemPrompt: bootstrapMode.appendSystemPrompt
-            ? bootstrapMode.appendSystemPrompt + '\n\n' + hapiSystemPrompt
-            : hapiSystemPrompt,
+            ? bootstrapMode.appendSystemPrompt + '\n\n' + gotchagentSystemPrompt
+            : gotchagentSystemPrompt,
         allowedTools: bootstrapMode.allowedTools
             ? bootstrapMode.allowedTools.concat(opts.allowedTools)
             : opts.allowedTools,
@@ -476,7 +476,7 @@ export async function claudeRemote(opts: {
         abort: opts.signal,
         pathToClaudeCodeExecutable: getDefaultClaudeCodePath(),
         settingsPath: opts.hookSettingsPath,
-        additionalDirectories: [getHapiBlobsDir()],
+        additionalDirectories: [getGotchAgentBlobsDir()],
         // Steering acks a mid-turn message by its echo.
         replayUserMessages: true,
     }
@@ -492,11 +492,11 @@ export async function claudeRemote(opts: {
         sdkOptions.effort = first.mode.effort;
         sdkOptions.fallbackModel = first.mode.fallbackModel;
         sdkOptions.customSystemPrompt = first.mode.customSystemPrompt
-            ? first.mode.customSystemPrompt + '\n\n' + hapiSystemPrompt
+            ? first.mode.customSystemPrompt + '\n\n' + gotchagentSystemPrompt
             : undefined;
         sdkOptions.appendSystemPrompt = first.mode.appendSystemPrompt
-            ? first.mode.appendSystemPrompt + '\n\n' + hapiSystemPrompt
-            : hapiSystemPrompt;
+            ? first.mode.appendSystemPrompt + '\n\n' + gotchagentSystemPrompt
+            : gotchagentSystemPrompt;
         sdkOptions.allowedTools = first.mode.allowedTools
             ? first.mode.allowedTools.concat(opts.allowedTools)
             : opts.allowedTools;
@@ -862,7 +862,7 @@ export async function claudeRemote(opts: {
                     if (clearFollowUp?.uuid !== uuid || !clearFollowUp.earlyResult) continue;
                     // With an accounting callback, usage already counted it on arrival.
                     message = opts.onDroppedResult
-                        ? { ...clearFollowUp.earlyResult, hapi_held_result: true }
+                        ? { ...clearFollowUp.earlyResult, gotchagent_held_result: true }
                         : clearFollowUp.earlyResult;
                 }
             }
@@ -922,8 +922,8 @@ export async function claudeRemote(opts: {
             if (!isClearResult && !isManualCompactBoundaryMessage(message) && !isCompactEchoMessage(message)) {
                 opts.onMessage(isCompactTurnResult || staleUsageSession ? {
                     ...message,
-                    ...(isCompactTurnResult ? { hapi_compact_turn: true } : {}),
-                    ...(staleUsageSession ? { hapi_skip_usage: true } : {})
+                    ...(isCompactTurnResult ? { gotchagent_compact_turn: true } : {}),
+                    ...(staleUsageSession ? { gotchagent_skip_usage: true } : {})
                 } : message);
             }
 
@@ -1071,7 +1071,7 @@ export async function claudeRemote(opts: {
                     if (clear.nativeAlias) {
                         // An alias result still carrying the previous session id must not rebase usage.
                         const staleUsage = rotatedId && message.type === 'result' && message.session_id !== rotatedId;
-                        opts.onMessage(staleUsage ? { ...message, hapi_skip_usage: true } : message);
+                        opts.onMessage(staleUsage ? { ...message, gotchagent_skip_usage: true } : message);
                     }
                     else if (rotatedId && message.type === 'result' && message.session_id === rotatedId) {
                         // The suppressed /clear result rebases usage for the rotated session.

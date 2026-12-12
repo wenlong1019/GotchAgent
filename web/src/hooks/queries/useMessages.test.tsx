@@ -23,7 +23,7 @@ describe('useMessages search-target initialization', () => {
             seq: 1,
             invokedAt: 1_000,
         } as unknown as DecryptedMessage
-        sessionStorage.setItem(`hapi:message-window:v2:${sessionId}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${sessionId}`, JSON.stringify({
             messages: [cachedMessage],
             hasMore: true,
             oldestPositionAt: 1_000,
@@ -64,7 +64,7 @@ describe('useMessages cachedTailFirstFrame composition', () => {
             seq: 2,
             invokedAt: 2_000,
         } as unknown as DecryptedMessage
-        sessionStorage.setItem(`hapi:message-window:v2:${tailSessionId}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${tailSessionId}`, JSON.stringify({
             messages: [cachedMessage],
             hasMore: false,
             oldestPositionAt: 2_000,

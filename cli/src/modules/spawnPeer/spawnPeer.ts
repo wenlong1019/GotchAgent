@@ -1,5 +1,5 @@
 /**
- * Spawn a new HAPI session with a required first user message (remit).
+ * Spawn a new GotchAgent session with a required first user message (remit).
  *
  * Machine spawn (`POST /api/machines/:id/spawn`) creates an idle composer.
  * A spawn body with `message`/`prompt`/`text` is HTTP 400
@@ -8,31 +8,31 @@
  * user message. HTTP 200 + sessionId with 0 messages is a failed spawn
  * (tiann/hapi#1509).
  *
- * Shared by `hapi spawn-peer` and MCP `spawn_peer`. Same hub JWT /
+ * Shared by `gotchagent spawn-peer` and MCP `spawn_peer`. Same hub JWT /
  * namespace as ping-peer. Callers must not invent parallel auth.
  */
 
 import { existsSync, statSync } from 'node:fs'
 import { posix, resolve as resolvePath, win32 } from 'node:path'
 import axios, { type AxiosInstance } from 'axios'
-import { isObject, SESSION_NAME_MAX_LENGTH } from '@hapi/protocol'
+import { isObject, SESSION_NAME_MAX_LENGTH } from '@gotchagent/protocol'
 import {
     CREATABLE_AGENT_FLAVORS,
     getPermissionModesForFlavor,
     type AgentFlavor,
     type PermissionMode
-} from '@hapi/protocol/modes'
+} from '@gotchagent/protocol/modes'
 import {
     resolvePeerSpawnConfig,
     ResolvedPeerSpawnDefaultsSchema,
     type PeerSpawnDefaults,
     type ResolvedPeerSpawnDefaults
-} from '@hapi/protocol/peerSpawnDefaults'
+} from '@gotchagent/protocol/peerSpawnDefaults'
 import {
     ParentStampError,
     ensureParentStamp,
     type PeerParentIdentity,
-} from '@hapi/protocol/peerParentStamp'
+} from '@gotchagent/protocol/peerParentStamp'
 import { configuration } from '@/configuration'
 import { isPeerToolsDisabled } from '@/modules/common/peerTools'
 import { getAuthToken } from '@/api/auth'
@@ -111,8 +111,8 @@ export type SpawnPeerOptions = {
     cwd?: string
     /**
      * Orchestrator identity for rename-proof Parent stamp (heavygee/hapi#175).
-     * When omitted, falls back to `HAPI_SESSION_ID` / `HAPI_SESSION_NAME` /
-     * `HAPI_AGENT_SESSION_ID` env (in-session CLI).
+     * When omitted, falls back to `GOTCHAGENT_SESSION_ID` / `GOTCHAGENT_SESSION_NAME` /
+     * `GOTCHAGENT_AGENT_SESSION_ID` env (in-session CLI).
      */
     parent?: PeerParentIdentity | null
     /**
@@ -138,8 +138,8 @@ const DEFAULT_WAIT_ACTIVE_SECS = 60
 const POLL_VERIFY_MS = 1_000
 
 const AUTH_RECOVERY_HINT =
-    'On a remote runner, set HAPI_API_URL to the runner hub, and set CLI_API_TOKEN ' +
-    'or run `hapi auth login` to save the token. Inside a HAPI session prefer MCP ' +
+    'On a remote runner, set GOTCHAGENT_API_URL to the runner hub, and set CLI_API_TOKEN ' +
+    'or run `gotchagent auth login` to save the token. Inside a GotchAgent session prefer MCP ' +
     '`spawn_peer`, which uses the session CLI credentials.'
 
 function defaultSleep(ms: number): Promise<void> {
@@ -150,14 +150,14 @@ function defaultSleep(ms: number): Promise<void> {
 export function parentIdentityFromEnv(
     env: NodeJS.ProcessEnv = process.env
 ): PeerParentIdentity | null {
-    const sessionId = (env.HAPI_SESSION_ID ?? '').trim()
+    const sessionId = (env.GOTCHAGENT_SESSION_ID ?? '').trim()
     if (!sessionId) {
         return null
     }
     return {
         sessionId,
-        name: (env.HAPI_SESSION_NAME ?? '').trim() || null,
-        agentSessionId: (env.HAPI_AGENT_SESSION_ID ?? '').trim() || null,
+        name: (env.GOTCHAGENT_SESSION_NAME ?? '').trim() || null,
+        agentSessionId: (env.GOTCHAGENT_AGENT_SESSION_ID ?? '').trim() || null,
     }
 }
 
@@ -166,7 +166,7 @@ function resolveApiUrl(apiUrl?: string): string {
     if (!raw) {
         throw new SpawnPeerError(
             'bad_args',
-            `HAPI API URL is empty. ${AUTH_RECOVERY_HINT}`
+            `GotchAgent API URL is empty. ${AUTH_RECOVERY_HINT}`
         )
     }
     return raw
@@ -182,7 +182,7 @@ function resolveAccessToken(accessToken?: string): string {
     if (!token) {
         throw new SpawnPeerError(
             'bad_args',
-            `CLI_API_TOKEN is required (run \`hapi auth login\`). ${AUTH_RECOVERY_HINT}`
+            `CLI_API_TOKEN is required (run \`gotchagent auth login\`). ${AUTH_RECOVERY_HINT}`
         )
     }
     return token
@@ -313,7 +313,7 @@ async function resolveTargetMachineId(options: {
 
     throw new SpawnPeerError(
         'bad_args',
-        `machineId is required (run \`hapi auth login\` / start the runner). ${AUTH_RECOVERY_HINT}`
+        `machineId is required (run \`gotchagent auth login\` / start the runner). ${AUTH_RECOVERY_HINT}`
     )
 }
 
@@ -482,7 +482,7 @@ export async function spawnPeer(options: SpawnPeerOptions): Promise<SpawnPeerRes
     if (isPeerToolsDisabled()) {
         throw new SpawnPeerError(
             'disabled',
-            'peer session tools are disabled on this machine (HAPI_DISABLE_PEER_TOOLS is set)'
+            'peer session tools are disabled on this machine (GOTCHAGENT_DISABLE_PEER_TOOLS is set)'
         )
     }
     const rawDirectory = (options.directory ?? '').trim()
@@ -516,7 +516,7 @@ export async function spawnPeer(options: SpawnPeerOptions): Promise<SpawnPeerRes
         } else if (!(parent?.sessionId ?? '').trim()) {
             onProgress?.(
                 'WARNING: no parent session id - remit unattributed '
-                + '(outside-session OK; in-session set HAPI_SESSION_ID or use MCP spawn_peer)'
+                + '(outside-session OK; in-session set GOTCHAGENT_SESSION_ID or use MCP spawn_peer)'
             )
         }
     } catch (error) {
@@ -560,7 +560,7 @@ export async function spawnPeer(options: SpawnPeerOptions): Promise<SpawnPeerRes
         jwt,
         http,
     })
-    // Match estate hapi-spawn-peer.sh (`MACHINE != LOCAL_MACHINE`): empty local
+    // Match estate gotchagent-spawn-peer.sh (`MACHINE != LOCAL_MACHINE`): empty local
     // settings.machineId still counts as not-equal, so explicit remote targets
     // skip the local dir check.
     const crossHost = machineId !== localMachineId

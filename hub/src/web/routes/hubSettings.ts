@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import { UpdateHubSettingsRequestSchema, type HubSettingsResponse } from '@hapi/protocol'
-import { mergePeerSpawnDefaults } from '@hapi/protocol/peerSpawnDefaults'
+import { UpdateHubSettingsRequestSchema, type HubSettingsResponse } from '@gotchagent/protocol'
+import { mergePeerSpawnDefaults } from '@gotchagent/protocol/peerSpawnDefaults'
 import {
     agentTitlePolicyFromSettings,
     applyAgentTitlePolicyRuntime,

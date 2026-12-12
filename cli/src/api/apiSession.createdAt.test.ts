@@ -102,7 +102,7 @@ describe('sendClaudeSessionMessage createdAt propagation', () => {
     }
 
     beforeEach(() => {
-        configuration._setApiUrl('https://hapi.example.com')
+        configuration._setApiUrl('https://gotchagent.example.com')
         ioMock.mockReset()
     })
 

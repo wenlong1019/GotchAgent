@@ -1,10 +1,10 @@
 ---
-description: "The HAPI hub server-sent events stream (GET /api/events): connection, event types and reconnection."
+description: "The GotchAgent hub server-sent events stream (GET /api/events): connection, event types and reconnection."
 ---
 
 # SSE stream (`GET /api/events`)
 
-**Audience:** Implementers of native HAPI clients (iOS / Android). This page specifies the hub's server-sent-events stream: subscription model, framing, resume protocol, the `SyncEvent` union, and the versioned session-patch algorithm. Companion pages: [auth](./auth.md), [REST](./rest.md), [pagination](./pagination.md), [messages](./messages.md).
+**Audience:** Implementers of native GotchAgent clients (iOS / Android). This page specifies the hub's server-sent-events stream: subscription model, framing, resume protocol, the `SyncEvent` union, and the versioned session-patch algorithm. Companion pages: [auth](./auth.md), [REST](./rest.md), [pagination](./pagination.md), [messages](./messages.md).
 
 Source of truth: `hub/src/web/routes/events.ts`, `hub/src/sse/sseManager.ts`, `hub/src/web/sseCompression.ts`, `shared/src/schemas.ts` (`SyncEventSchema`), reference client `web/src/hooks/useSSE.ts`.
 
@@ -212,7 +212,7 @@ A session can keep `active: true` indefinitely on keep-alives alone, with no mes
 `metadata.lifecycleState` is the health signal:
 
 - `running` — live working session (stamped by the CLI at session start)
-- `idle` — the hub has seen nothing but keep-alives for `HAPI_SESSION_IDLE_TIMEOUT_MS` (default 12 h). Reversible and non-destructive: `active` stays `true`, and the next message, queued prompt or background task flips it back to `running` within one hub tick
+- `idle` — the hub has seen nothing but keep-alives for `GOTCHAGENT_SESSION_IDLE_TIMEOUT_MS` (default 12 h). Reversible and non-destructive: `active` stays `true`, and the next message, queued prompt or background task flips it back to `running` within one hub tick
 - `archived` — session closed
 
 Client rules:

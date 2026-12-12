@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@hapi/protocol'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@gotchagent/protocol'
 import type { Store, StoredMessage } from '../../store'
 import { truncateOversizedMessageContent } from '../../store/contentCodec'
 import type { SyncEngine } from '../../sync/syncEngine'
@@ -35,7 +35,7 @@ const DARWIN_CODEX_APP_CANDIDATES = [
 type ScriptLogKind = 'sync' | 'restart'
 
 export const DIRECT_IMPORT_COMMAND = 'direct-import'
-const RESTART_SCRIPT_ENV_NAME = 'HAPI_CODEX_RESTART_SCRIPT'
+const RESTART_SCRIPT_ENV_NAME = 'GOTCHAGENT_CODEX_RESTART_SCRIPT'
 const RESTART_SCRIPT_DEFAULT_FILE = 'Restart-CodexDesktop.ps1'
 const RESTART_SCRIPT_ARGS = ['-Apply']
 const RESTART_SCRIPT_MESSAGE = 'Codex Desktop restart script started'
@@ -45,12 +45,12 @@ function resolveLocalPath(pathValue: string): string {
 }
 
 function getScriptRoot(): string {
-    const configured = process.env.HAPI_CODEX_SCRIPT_ROOT?.trim()
+    const configured = process.env.GOTCHAGENT_CODEX_SCRIPT_ROOT?.trim()
     return configured ? resolveLocalPath(configured) : process.cwd()
 }
 
 function getDefaultScriptPath(defaultFile: string): string {
-    const configuredRoot = process.env.HAPI_CODEX_SCRIPT_ROOT?.trim()
+    const configuredRoot = process.env.GOTCHAGENT_CODEX_SCRIPT_ROOT?.trim()
     if (configuredRoot) {
         return join(resolveLocalPath(configuredRoot), defaultFile)
     }
@@ -78,7 +78,7 @@ export function getRestartScriptPath(): string {
 }
 
 function getWorkspace(scriptPath: string): string {
-    const configured = process.env.HAPI_CODEX_WORKSPACE?.trim()
+    const configured = process.env.GOTCHAGENT_CODEX_WORKSPACE?.trim()
     return configured ? resolveLocalPath(configured) : dirname(scriptPath)
 }
 
@@ -87,7 +87,7 @@ export function getRestartScriptWorkspace(): string {
 }
 
 export function getDirectImportWorkspace(): string {
-    const configured = process.env.HAPI_CODEX_WORKSPACE?.trim()
+    const configured = process.env.GOTCHAGENT_CODEX_WORKSPACE?.trim()
     return configured ? resolveLocalPath(configured) : process.cwd()
 }
 
@@ -151,7 +151,7 @@ function findOnPath(commandName: string): string | null {
 
 function getCodexLauncherCandidates(): string[] {
     return [
-        process.env.HAPI_CODEX_COMMAND?.trim() ?? '',
+        process.env.GOTCHAGENT_CODEX_COMMAND?.trim() ?? '',
         findOnPath('codex') ?? '',
         process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', 'codex.exe') : ''
     ].filter(Boolean)
@@ -169,7 +169,7 @@ function isCodexLauncherAvailable(): boolean {
 
 function getDarwinCodexAppCandidates(): string[] {
     return [
-        process.env.HAPI_CODEX_APP_PATH?.trim() ?? '',
+        process.env.GOTCHAGENT_CODEX_APP_PATH?.trim() ?? '',
         ...DARWIN_CODEX_APP_CANDIDATES
     ].filter(Boolean)
 }
@@ -298,7 +298,7 @@ export type CodexDesktopStatusResponse = {
 // --- restart ---------------------------------------------------------------
 
 function getScriptTimeoutMs(): number {
-    const configured = Number(process.env.HAPI_CODEX_SCRIPT_TIMEOUT_MS)
+    const configured = Number(process.env.GOTCHAGENT_CODEX_SCRIPT_TIMEOUT_MS)
     if (Number.isFinite(configured) && configured > 0) {
         return configured
     }
@@ -320,7 +320,7 @@ function createLaunchArgs(scriptPath: string, workspace: string, scriptArgs: str
 }
 
 async function runPowerShellScript(scriptPath: string, workspace: string, scriptArgs: string[]): Promise<{ pid: number; command: string; output: string }> {
-    const configuredPwsh = process.env.HAPI_PWSH_PATH?.trim()
+    const configuredPwsh = process.env.GOTCHAGENT_PWSH_PATH?.trim()
     const candidates = Array.from(new Set([
         configuredPwsh || 'pwsh',
         'powershell.exe'
@@ -591,7 +591,7 @@ export type ScriptLaunchResponse = {
     codexClientAvailable?: boolean
     syncedCount?: number
     sessionIds?: string[]
-    hapiSessionIds?: string[]
+    gotchagentSessionIds?: string[]
 } | {
     success: false
     error: string
@@ -602,7 +602,7 @@ export type ScriptLaunchResponse = {
     codexClientAvailable?: boolean
     syncedCount?: number
     sessionIds?: string[]
-    hapiSessionIds?: string[]
+    gotchagentSessionIds?: string[]
 }
 
 export function stableSerialize(value: unknown): string {
@@ -708,7 +708,7 @@ export function isImportCandidateReusable(candidate: ImportCandidate): boolean {
 
 export type CodexDuplicateSessionGroup = {
     codexSessionId: string
-    hapiSessionIds: string[]
+    gotchagentSessionIds: string[]
     canonicalSessionId?: string
     removedSessionIds?: string[]
 }
@@ -782,7 +782,7 @@ export function emitImportedMessageEvents(
         return
     }
 
-    // 只有追加到已有 Hapi 会话时才逐条广播新增消息，确保当前打开的会话右侧消息区能立即刷新到最新 transcript。
+    // 只有追加到已有 GotchAgent 会话时才逐条广播新增消息，确保当前打开的会话右侧消息区能立即刷新到最新 transcript。
     for (const message of appendedMessages) {
         engine.handleRealtimeEvent({
             type: 'message-received',
@@ -833,7 +833,7 @@ async function mergeSingleDuplicateCodexSessionGroup(options: {
 
     const canonical = sessionStates[0]
     if (!canonical) {
-        throw new Error(`No duplicate Hapi session found for Codex thread: ${options.group.codexSessionId}`)
+        throw new Error(`No duplicate GotchAgent session found for Codex thread: ${options.group.codexSessionId}`)
     }
 
     const knownKeys = new Set(canonical.comparableKeys)
@@ -914,7 +914,7 @@ async function mergeSingleDuplicateCodexSessionGroup(options: {
         } else {
             const deleted = options.store.sessions.deleteSession(source.sessionId, options.namespace)
             if (!deleted) {
-                throw new Error(`Failed to delete duplicate Hapi session: ${source.sessionId}`)
+                throw new Error(`Failed to delete duplicate GotchAgent session: ${source.sessionId}`)
             }
         }
         removedSessionIds.push(source.sessionId)
@@ -958,7 +958,7 @@ async function mergeSingleDuplicateCodexSessionGroup(options: {
 
     return {
         codexSessionId: options.group.codexSessionId,
-        hapiSessionIds: sessionStates.map((candidate) => candidate.sessionId),
+        gotchagentSessionIds: sessionStates.map((candidate) => candidate.sessionId),
         canonicalSessionId: canonical.sessionId,
         removedSessionIds
     }

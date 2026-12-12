@@ -17,15 +17,16 @@ function accountFile(contents: string): string {
 }
 
 describe('Android push routing', () => {
-    it('defaults an unconfigured hub to the official relay and honors its URL override', () => {
-        expect(resolveAndroidPushConfig(base)).toEqual({ mode: 'relay', relayUrl: 'https://push.hapi.run' })
+    it('requires an explicit relay URL when no Firebase project is configured', () => {
+        expect(resolveAndroidPushConfig(base).mode).toBe('off')
+        expect(resolveAndroidPushConfig({ ...base, androidPushMode: 'relay' }).mode).toBe('off')
         expect(resolveAndroidPushConfig({ ...base, iosPushRelayUrl: 'https://custom' })).toEqual({ mode: 'relay', relayUrl: 'https://custom' })
     })
     it('keeps configured private projects on direct FCM; explicit relay overrides credentials', () => {
         const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' })
         const fcmServiceAccountPath = accountFile(JSON.stringify({ project_id: 'private', client_email: 'a@b', private_key: key }))
         expect(resolveAndroidPushConfig({ ...base, fcmServiceAccountPath }).mode).toBe('fcm')
-        expect(resolveAndroidPushConfig({ ...base, fcmServiceAccountPath, androidPushMode: 'relay' }).mode).toBe('relay')
+        expect(resolveAndroidPushConfig({ ...base, fcmServiceAccountPath, androidPushMode: 'relay', iosPushRelayUrl: 'https://custom' }).mode).toBe('relay')
     })
     it('never falls back to relay for malformed or missing configured accounts', () => {
         for (const fcmServiceAccountPath of ['/does/not/exist', accountFile('not json'), accountFile('{}'),

@@ -205,7 +205,7 @@ describe('usage service', () => {
             type: 'codex',
             data: {
                 type: 'token_count',
-                usageSchema: 'hapi.usage.v1',
+                usageSchema: 'gotchagent.usage.v1',
                 inputTokenSemantics: 'unknown',
                 info: {
                     total: {
@@ -262,7 +262,7 @@ describe('usage service', () => {
         )
         const messages = [
             { type: 'token_count', info: { total: { inputTokens: 100, outputTokens: 5, cachedInputTokens: 80 } } },
-            { type: 'token_count', usageSchema: 'hapi.usage.v1', inputTokenSemantics: 'includes-cache', info: { total: { inputTokens: 180, outputTokens: 5, cachedInputTokens: 80 } } },
+            { type: 'token_count', usageSchema: 'gotchagent.usage.v1', inputTokenSemantics: 'includes-cache', info: { total: { inputTokens: 180, outputTokens: 5, cachedInputTokens: 80 } } },
             { type: 'token_count', model: null, info: { total: { inputTokens: 180, outputTokens: 5, cachedInputTokens: 80 } } }
         ]
         for (const data of messages) addAgentMessage(store, session.id, { type: 'codex', data })
@@ -289,7 +289,7 @@ describe('usage service', () => {
             type: 'codex',
             data: {
                 type: 'token_count',
-                usageSchema: 'hapi.usage.v1',
+                usageSchema: 'gotchagent.usage.v1',
                 inputTokenSemantics: 'includes-cache',
                 info: {
                     total: {
@@ -337,7 +337,7 @@ describe('usage service', () => {
             type: 'codex',
             data: {
                 type: 'token_count',
-                usageSchema: 'hapi.usage.v1',
+                usageSchema: 'gotchagent.usage.v1',
                 inputTokenSemantics: 'excludes-cache',
                 threadId: 'thread-exclusive',
                 turnId: `turn-${index}`,
@@ -406,7 +406,7 @@ describe('usage service', () => {
             type: 'codex',
             data: {
                 type: 'usage',
-                usageSchema: 'hapi.usage.v1',
+                usageSchema: 'gotchagent.usage.v1',
                 inputTokenSemantics: 'includes-cache',
                 inputTokens: 100,
                 outputTokens: 20,
@@ -746,7 +746,7 @@ describe('usage service', () => {
         store.close()
     })
 
-    it('excludes pre-HAPI Codex transcript usage from imported sessions', () => {
+    it('excludes pre-GotchAgent Codex transcript usage from imported sessions', () => {
         const store = new Store(':memory:')
         const session = store.sessions.getOrCreateSession(
             'resumed-codex-usage-test',
@@ -806,7 +806,7 @@ describe('usage service', () => {
             type: 'codex',
             data: {
                 type: 'token_count',
-                hapiUsageScope: 'imported-history',
+                gotchagentUsageScope: 'imported-history',
                 info: {
                     total_token_usage: { input_tokens: 1_000_000, output_tokens: 10_000 },
                     last_token_usage: { input_tokens: 100_000, output_tokens: 1_000 }
@@ -817,7 +817,7 @@ describe('usage service', () => {
             type: 'codex',
             data: {
                 type: 'token_count',
-                hapiUsageScope: 'managed',
+                gotchagentUsageScope: 'managed',
                 thread_id: 'resumed-thread',
                 info: {
                     total_token_usage: { input_tokens: 1_100_000, output_tokens: 11_000 },
@@ -910,8 +910,8 @@ describe('usage service', () => {
     })
 
     it('reindexes historical Antigravity messages when upgrading a pre-parser_version usage_scan_state', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-agy-upgrade-'))
-        const dbPath = join(dir, 'hapi.db')
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-agy-upgrade-'))
+        const dbPath = join(dir, 'gotchagent.db')
         try {
             const initialStore = new Store(dbPath)
             const session = initialStore.sessions.getOrCreateSession(

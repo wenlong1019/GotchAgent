@@ -7,7 +7,7 @@ import {
     type RegisterSessionReceiptRequest,
     type SessionReceipt,
     type SessionReceiptOutcome
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import type { Store } from '../store'
 import { toPublicSessionReceipt, type StoredSessionReceipt } from '../store/sessionReceipts'
 

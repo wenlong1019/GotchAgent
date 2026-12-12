@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Metadata } from '@hapi/protocol/types'
+import type { Metadata } from '@gotchagent/protocol/types'
 import { applySessionWaiting, handleSessionWaitingTool } from './sessionWaitingMcp'
 
 function makeClient(initial: Metadata) {

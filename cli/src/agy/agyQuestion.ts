@@ -1,6 +1,6 @@
-import { asString, isObject } from '@hapi/protocol';
+import { asString, isObject } from '@gotchagent/protocol';
 
-/** The question card HAPI clients already render for an agent's question. */
+/** The question card GotchAgent clients already render for an agent's question. */
 export const QUESTION_TOOL_NAME = 'AskUserQuestion';
 
 type Choice = { value: string; label: string };

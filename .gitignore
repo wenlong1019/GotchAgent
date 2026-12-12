@@ -40,8 +40,6 @@ coverage/
 localdocs/
 execplan/
 
-# Generated npm bundle output (local)
-cli/npm/main/
 .ace-tool/
 
 # Playwright e2e artifacts
@@ -83,17 +81,24 @@ android/app/google-services.json
 /hapi/
 /.local/
 
-# Local PaneFleet, HAPI and Codex state, including custom data directories
+# Local agent state and credentials
 .hapi/
-.codex/
-panefleet.json
-panefleet-profiles.json
+.panefleet/
+panefleet*.json
 panefleet-bindings/
+hapi.db*
+.codex/
+gotchagent.json
+gotchagent-profiles.json
+gotchagent-roots.json
+gotchagent-latest.json
+.gotchagent/
+gotchagent-bindings/
 codex-runtimes/
 settings.json
 auth.json
-hapi.db
-hapi.db-*
+gotchagent.db
+gotchagent.db-*
 *.sqlite
 *.sqlite3
 *.sqlite-*

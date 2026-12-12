@@ -8,11 +8,11 @@ import {
     type CopilotAgentMode,
     type PermissionModeOf,
     type PermissionMode
-} from '@hapi/protocol'
+} from '@gotchagent/protocol'
 import type { AgentType, LaunchEffort, CodexReasoningEffort, NewSessionServiceTier, SessionType } from './types'
-import { resolvePermissionModeForFlavor } from '@hapi/protocol/peerSpawnDefaults'
+import { resolvePermissionModeForFlavor } from '@gotchagent/protocol/peerSpawnDefaults'
 
-const DRAFT_STORAGE_KEY = 'hapi:new-session-form-draft'
+const DRAFT_STORAGE_KEY = 'gotchagent:new-session-form-draft'
 
 export type NewSessionFormDraft = {
     agent: AgentType

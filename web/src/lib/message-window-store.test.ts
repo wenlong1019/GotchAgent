@@ -434,7 +434,7 @@ it('fetches one older context page before first paint when the cold page is tool
 
     it('does not fetch context on cached re-entry with a tool-only latest page', async () => {
         const id = sessionId('reentry-tool-only')
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [makeAgentMessage({ id: 'cached', seq: 5, at: 5_000 })],
             hasMore: true,
             oldestPositionAt: 5_000,
@@ -668,7 +668,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('renders a persisted window immediately, then requests a small latest tail on re-entry', async () => {
         const id = sessionId('reentry')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -716,7 +716,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('keeps the catch-up flag across a failed re-entry sync and clears it once a retry lands', async () => {
         const id = sessionId('reentry-failure')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -763,7 +763,7 @@ it('fetches one older context page before first paint when the cold page is tool
             { type: 'turn_duration', flavor: 'codex', durationMs: 39_426 }
         ].map((data, index) => ({ id: `round-${index}`, seq: 40 + index, localId: null,
             createdAt: 40_000 + index, content: { role: 'agent', content: { type: 'codex', data: { ...data, turn_id: 'round' } } } }))
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: tail, hasMore: true, oldestPositionAt: 40_000, oldestPositionSeq: 40,
             newestPositionAt: 40_002, newestPositionSeq: 42, epoch: 3
         }))
@@ -797,7 +797,7 @@ it('fetches one older context page before first paint when the cold page is tool
             invokedAt: null,
             status: 'queued'
         })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached, queued],
             hasMore: true,
             oldestPositionAt: 4_000,
@@ -826,7 +826,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('keeps the latest page cursor available for older history after re-entry', async () => {
         const id = sessionId('reentry-older-history')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -877,7 +877,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('keeps cached messages visible when the re-entry refresh fails', async () => {
         const id = sessionId('reentry-refresh-failure')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -905,7 +905,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('preserves live and optimistic rows that arrive during a re-entry refresh', async () => {
         const id = sessionId('reentry-concurrent-rows')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -947,7 +947,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('keeps incremental synchronization for non-activation refreshes', async () => {
         const id = sessionId('incremental-refresh')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -1177,7 +1177,7 @@ it('fetches one older context page before first paint when the cold page is tool
     it('invalidates an in-flight incremental request when re-entry prioritizes latest', async () => {
         const id = sessionId('reentry-in-flight')
         const cached = makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [cached],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -2356,7 +2356,7 @@ describe('reading forward from a context window', () => {
         const id = sessionId('context-forward-already-loaded')
         // A hit already inside the rendered window: loadMessageContext is
         // skipped, so there is no cursor, but the search lock is held.
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: Array.from({ length: 700 }, (_, i) => makeAgentMessage({
                 id: `row-${i}`, seq: i + 100, at: (i + 100) * 1_000
             })),
@@ -2399,7 +2399,7 @@ describe('reading forward from a context window', () => {
 
     it('restores the forward cursor from a persisted context window', () => {
         const id = sessionId('context-forward-persist')
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [makeAgentMessage({ id: 'target', seq: 40, at: 40_000 })],
             hasMore: false,
             oldestPositionAt: 40_000,
@@ -2418,7 +2418,7 @@ describe('reading forward from a context window', () => {
 
     it('does not resume forward loading for a legacy window with no context cursor', () => {
         const id = sessionId('context-forward-legacy')
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [makeAgentMessage({ id: 'cached', seq: 40, at: 40_000 })],
             hasMore: false,
             oldestPositionAt: 40_000,
@@ -2615,7 +2615,7 @@ describe('search-target message context', () => {
         await expect(loadMessageContext(api, id, target.id)).resolves.toBe(true)
         await new Promise((resolve) => setTimeout(resolve, 250))
 
-        const raw = sessionStorage.getItem(`hapi:message-window:v2:${id}`)
+        const raw = sessionStorage.getItem(`gotchagent:message-window:v2:${id}`)
         expect(raw).toBeNull()
 
         const reloadedId = sessionId('search-context-persistence-reloaded')
@@ -2625,7 +2625,7 @@ describe('search-target message context', () => {
 
     it('forces a latest reset for legacy cached windows without the persisted flag', () => {
         const id = sessionId('legacy-history-cache')
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [makeAgentMessage({ id: 'legacy', seq: 40, at: 40_000 })],
             hasMore: true,
             oldestPositionAt: 40_000,
@@ -2758,7 +2758,7 @@ describe('optimistic and queued-message operations', () => {
 describe('V2 persistence boundary', () => {
     it('ignores the V1 pending-buffer state entirely', () => {
         const id = sessionId('ignore-v1')
-        sessionStorage.setItem(`hapi:message-window:v1:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v1:${id}`, JSON.stringify({
             messages: [makeAgentMessage({ id: 'legacy', seq: 1, at: 1 })],
             pending: []
         }))
@@ -2768,7 +2768,7 @@ describe('V2 persistence boundary', () => {
 
     it('hydrates V2 sending rows as queued reconciliation candidates', () => {
         const id = sessionId('hydrate-sending')
-        sessionStorage.setItem(`hapi:message-window:v2:${id}`, JSON.stringify({
+        sessionStorage.setItem(`gotchagent:message-window:v2:${id}`, JSON.stringify({
             messages: [makeUserMessage({
                 id: 'local-1',
                 localId: 'local-1',
@@ -3631,7 +3631,7 @@ describe('gap recovery', () => {
             // once inactive count exceeded MAX_RETAINED_INACTIVE_WINDOWS.
             // Note: calling getMessageWindowState(evictableOldestId) re-creates an empty shell,
             // so verify both in-memory emptiness and sessionStorage cleanup.
-            expect(sessionStorage.getItem(`hapi:message-window:v2:${evictableOldestId}`)).toBeNull()
+            expect(sessionStorage.getItem(`gotchagent:message-window:v2:${evictableOldestId}`)).toBeNull()
             expect(getMessageWindowState(evictableOldestId).messages).toEqual([])
             expect(getMessageWindowState(ids.at(-1)!).messages).toHaveLength(1)
 
@@ -3648,9 +3648,9 @@ describe('gap recovery', () => {
             const unhydratedFailedId = sessionId('reload-failed')
             const unhydratedIndeterminateId = sessionId('reload-indeterminate')
             const unhydratedEvictableId = sessionId('reload-evictable')
-            const failedKey = `hapi:message-window:v2:${unhydratedFailedId}`
-            const indeterminateKey = `hapi:message-window:v2:${unhydratedIndeterminateId}`
-            const evictableKey = `hapi:message-window:v2:${unhydratedEvictableId}`
+            const failedKey = `gotchagent:message-window:v2:${unhydratedFailedId}`
+            const indeterminateKey = `gotchagent:message-window:v2:${unhydratedIndeterminateId}`
+            const evictableKey = `gotchagent:message-window:v2:${unhydratedEvictableId}`
 
             sessionStorage.setItem(failedKey, JSON.stringify({
                 messages: [
@@ -3759,7 +3759,7 @@ describe('gap recovery', () => {
         const parseSpy = vi.spyOn(JSON, 'parse')
         try {
             const unhydratedId = sessionId('unhydrated-under-limit')
-            sessionStorage.setItem(`hapi:message-window:v2:${unhydratedId}`, JSON.stringify({
+            sessionStorage.setItem(`gotchagent:message-window:v2:${unhydratedId}`, JSON.stringify({
                 messages: [makeUserMessage({ id: 'msg-unhydrated', seq: 1, createdAt: 100, invokedAt: 100 })],
                 hasMore: false,
                 oldestPositionAt: 100,
@@ -3782,7 +3782,7 @@ describe('gap recovery', () => {
             vi.advanceTimersByTime(300)
 
             expect(parseSpy).not.toHaveBeenCalled()
-            expect(sessionStorage.getItem(`hapi:message-window:v2:${unhydratedId}`)).not.toBeNull()
+            expect(sessionStorage.getItem(`gotchagent:message-window:v2:${unhydratedId}`)).not.toBeNull()
         } finally {
             parseSpy.mockRestore()
             vi.useRealTimers()

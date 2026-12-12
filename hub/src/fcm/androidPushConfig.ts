@@ -1,5 +1,4 @@
 import { resolveFcmConfig, type FcmConfig, type FcmSettings } from './fcmConfig'
-import { DEFAULT_PUSH_RELAY_URL } from '../push-native/relayClient'
 
 export type AndroidPushSettings = FcmSettings & {
     androidPushMode: string | null
@@ -19,9 +18,12 @@ export function resolveAndroidPushConfig(settings: AndroidPushSettings): Android
         return { mode: 'off', reason: `Unknown androidPushMode: ${mode}` }
     }
     // Decide from the configured path, not its validity. A broken private
-    // project must never silently switch to the official relay's project.
+    // project must never silently switch to another Firebase project.
     if (mode === 'relay' || (mode === 'auto' && !settings.fcmServiceAccountPath?.trim())) {
-        return { mode: 'relay', relayUrl: settings.iosPushRelayUrl?.trim() || DEFAULT_PUSH_RELAY_URL }
+        const relayUrl = settings.iosPushRelayUrl?.trim()
+        return relayUrl
+            ? { mode: 'relay', relayUrl }
+            : { mode: 'off', reason: 'Set FCM_SERVICE_ACCOUNT_PATH or GOTCHAGENT_PUSH_RELAY_URL to enable push' }
     }
     try {
         const fcm = resolveFcmConfig(settings)

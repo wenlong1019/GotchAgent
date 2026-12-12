@@ -166,7 +166,7 @@ describe('useComposerDraft', () => {
         expect(mockSaveDraftAttachments).toHaveBeenCalledWith('session-1', [])
     })
 
-    it('saves draft when the page becomes hidden, without unmounting (hapi#1882)', async () => {
+    it('saves draft when the page becomes hidden, without unmounting (gotchagent#1882)', async () => {
         mockGetDraft.mockReturnValue('')
         const setText = vi.fn()
 

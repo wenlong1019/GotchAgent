@@ -14,7 +14,7 @@ import {
     applyHubAgentTitlePolicy,
     resetAgentTitlePolicyForTests
 } from '@/modules/common/agentTitlePolicy'
-import { startHappyServer, toClaudeAllowedHapiMcpTools } from './startHappyServer'
+import { startHappyServer, toClaudeAllowedGotchAgentMcpTools } from './startHappyServer'
 
 vi.mock('@/api/upsertSessionExternalRef', () => ({
     upsertSessionExternalRef: vi.fn()
@@ -41,7 +41,7 @@ describe('startHappyServer skill_lookup', () => {
     let sendAgentMessage: ReturnType<typeof vi.fn>
 
     beforeEach(async () => {
-        sandboxDir = await mkdtemp(join(tmpdir(), 'hapi-skill-mcp-'))
+        sandboxDir = await mkdtemp(join(tmpdir(), 'gotchagent-skill-mcp-'))
         workingDirectory = join(sandboxDir, 'repo')
         process.env.HOME = join(sandboxDir, 'home')
         await mkdir(join(workingDirectory, '.git'), { recursive: true })
@@ -82,7 +82,7 @@ describe('startHappyServer skill_lookup', () => {
         stopServer = server.stop
 
         client = new Client(
-            { name: 'hapi-skill-lookup-test', version: '1.0.0' },
+            { name: 'gotchagent-skill-lookup-test', version: '1.0.0' },
             { capabilities: {} }
         )
         await client.connect(new StreamableHTTPClientTransport(new URL(server.url)))
@@ -157,7 +157,7 @@ describe('startHappyServer skill_lookup', () => {
         const onChangeTitle = vi.fn()
         const server = await startHappyServer(sessionClient, { onChangeTitle })
         stopServer = server.stop
-        const mcp = new Client({ name: 'hapi-test', version: '1.0.0' })
+        const mcp = new Client({ name: 'gotchagent-test', version: '1.0.0' })
         client = mcp
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
 
@@ -184,7 +184,7 @@ describe('startHappyServer skill_lookup', () => {
         const onChangeTitle = vi.fn()
         const server = await startHappyServer(sessionClient, { onChangeTitle })
         stopServer = server.stop
-        const mcp = new Client({ name: 'hapi-test', version: '1.0.0' })
+        const mcp = new Client({ name: 'gotchagent-test', version: '1.0.0' })
         client = mcp
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
 
@@ -214,7 +214,7 @@ describe('startHappyServer skill_lookup', () => {
         const onChangeTitle = vi.fn()
         const server = await startHappyServer(sessionClient, { ...options, onChangeTitle })
         stopServer = server.stop
-        client = new Client({ name: 'hapi-title-test', version: '1.0.0' })
+        client = new Client({ name: 'gotchagent-title-test', version: '1.0.0' })
         await client.connect(new StreamableHTTPClientTransport(new URL(server.url)))
 
         updateMetadata.mockClear()
@@ -483,7 +483,7 @@ describe('startHappyServer skill_lookup', () => {
         } as unknown as ApiSessionClient
         const server = await startHappyServer(sessionClient, { enableChangeTitle: false, enableLinkPr: false })
         stopServer = server.stop
-        const mcp = new Client({ name: 'hapi-test', version: '1.0.0' })
+        const mcp = new Client({ name: 'gotchagent-test', version: '1.0.0' })
         client = mcp
 
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
@@ -530,7 +530,7 @@ describe('startHappyServer link_pr', () => {
     async function connectWithClient(sessionClient: ApiSessionClient): Promise<Client> {
         const server = await startHappyServer(sessionClient, { enableChangeTitle: false, enableLinkPr: true })
         stopServer = server.stop
-        mcp = new Client({ name: 'hapi-link-pr-test', version: '1.0.0' })
+        mcp = new Client({ name: 'gotchagent-link-pr-test', version: '1.0.0' })
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
         return mcp
     }
@@ -787,7 +787,7 @@ describe('startHappyServer dynamic link_pr awareness', () => {
         stopServer = server.stop
         expect(server.toolNames).toContain('link_pr')
 
-        mcp = new Client({ name: 'hapi-awareness-dynamic', version: '1.0.0' })
+        mcp = new Client({ name: 'gotchagent-awareness-dynamic', version: '1.0.0' })
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
 
         const offTools = await mcp.listTools()
@@ -840,7 +840,7 @@ describe('startHappyServer dynamic link_pr awareness', () => {
         })
         stopServer = server.stop
 
-        mcp = new Client({ name: 'hapi-awareness-idempotent', version: '1.0.0' })
+        mcp = new Client({ name: 'gotchagent-awareness-idempotent', version: '1.0.0' })
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
         await mcp.listTools()
 
@@ -872,7 +872,7 @@ describe('startHappyServer dynamic link_pr awareness', () => {
         })
         stopServer = server.stop
 
-        mcp = new Client({ name: 'hapi-awareness-poll', version: '1.0.0' })
+        mcp = new Client({ name: 'gotchagent-awareness-poll', version: '1.0.0' })
         await mcp.connect(new StreamableHTTPClientTransport(new URL(server.url)))
         const baseline = await mcp.listTools()
         expect(baseline.tools.map((tool) => tool.name)).not.toContain('link_pr')
@@ -907,7 +907,7 @@ describe('startHappyServer change_title', () => {
         const server = await startHappyServer(sessionClient, options)
         stopServer = server.stop
         client = new Client(
-            { name: 'hapi-change-title-test', version: '1.0.0' },
+            { name: 'gotchagent-change-title-test', version: '1.0.0' },
             { capabilities: {} }
         )
         await client.connect(new StreamableHTTPClientTransport(new URL(server.url)))
@@ -1169,9 +1169,9 @@ describe('startHappyServer change_title', () => {
         expect(sendClaudeSessionMessage).not.toHaveBeenCalled()
     })
 })
-describe('toClaudeAllowedHapiMcpTools', () => {
+describe('toClaudeAllowedGotchAgentMcpTools', () => {
     it('keeps local-path and peer tools registered but out of Claude --allowedTools', () => {
-        expect(toClaudeAllowedHapiMcpTools([
+        expect(toClaudeAllowedGotchAgentMcpTools([
             'change_title',
             'display_image',
             'display_video',
@@ -1184,15 +1184,15 @@ describe('toClaudeAllowedHapiMcpTools', () => {
             'session_waiting',
             'skill_lookup'
         ])).toEqual([
-            'mcp__hapi__change_title',
-            'mcp__hapi__display_image',
-            'mcp__hapi__list_peers',
-            'mcp__hapi__session_job',
-            'mcp__hapi__session_waiting',
-            'mcp__hapi__skill_lookup'
+            'mcp__gotchagent__change_title',
+            'mcp__gotchagent__display_image',
+            'mcp__gotchagent__list_peers',
+            'mcp__gotchagent__session_job',
+            'mcp__gotchagent__session_waiting',
+            'mcp__gotchagent__skill_lookup'
         ])
-        expect(toClaudeAllowedHapiMcpTools(['display_video'])).not.toContain('mcp__hapi__display_video')
-        expect(toClaudeAllowedHapiMcpTools(['display_media'])).not.toContain('mcp__hapi__display_media')
+        expect(toClaudeAllowedGotchAgentMcpTools(['display_video'])).not.toContain('mcp__gotchagent__display_video')
+        expect(toClaudeAllowedGotchAgentMcpTools(['display_media'])).not.toContain('mcp__gotchagent__display_media')
     })
 })
 
@@ -1233,7 +1233,7 @@ describe('resolveMcpSpawnPeerCwd', () => {
 })
 
 describe('startHappyServer peer tools kill switch', () => {
-    const originalFlag = process.env.HAPI_DISABLE_PEER_TOOLS
+    const originalFlag = process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
     let client: Client | null
     let stopServer: (() => void) | null
 
@@ -1241,9 +1241,9 @@ describe('startHappyServer peer tools kill switch', () => {
         await client?.close()
         stopServer?.()
         if (originalFlag === undefined) {
-            delete process.env.HAPI_DISABLE_PEER_TOOLS
+            delete process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
         } else {
-            process.env.HAPI_DISABLE_PEER_TOOLS = originalFlag
+            process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = originalFlag
         }
     })
 
@@ -1256,7 +1256,7 @@ describe('startHappyServer peer tools kill switch', () => {
         const server = await startHappyServer(sessionClient, options)
         stopServer = server.stop
         client = new Client(
-            { name: 'hapi-peer-tools-test', version: '1.0.0' },
+            { name: 'gotchagent-peer-tools-test', version: '1.0.0' },
             { capabilities: {} }
         )
         await client.connect(new StreamableHTTPClientTransport(new URL(server.url)))
@@ -1265,7 +1265,7 @@ describe('startHappyServer peer tools kill switch', () => {
 
 
     it('supports a peer-only explicit tool allowlist', async () => {
-        delete process.env.HAPI_DISABLE_PEER_TOOLS
+        delete process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
         const { toolNames } = await startServer({
             enableChangeTitle: false,
             enabledTools: ['list_peers', 'ping_peer', 'inspect_peer', 'spawn_peer'],
@@ -1275,15 +1275,15 @@ describe('startHappyServer peer tools kill switch', () => {
         expect(tools.tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(['list_peers', 'ping_peer', 'inspect_peer', 'spawn_peer']))
     })
 
-    it('does not let the allowlist bypass HAPI_DISABLE_PEER_TOOLS', async () => {
-        process.env.HAPI_DISABLE_PEER_TOOLS = '1'
+    it('does not let the allowlist bypass GOTCHAGENT_DISABLE_PEER_TOOLS', async () => {
+        process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = '1'
         await expect(startServer({
             enableChangeTitle: false,
             enabledTools: ['list_peers', 'ping_peer', 'inspect_peer', 'spawn_peer'],
         })).rejects.toThrow('startHappyServer requires at least one enabled tool')
     })
     it('registers peer tools by default', async () => {
-        delete process.env.HAPI_DISABLE_PEER_TOOLS
+        delete process.env.GOTCHAGENT_DISABLE_PEER_TOOLS
         const { toolNames } = await startServer()
         expect(toolNames).toEqual(expect.arrayContaining(['list_peers', 'ping_peer', 'inspect_peer', 'spawn_peer']))
         const tools = await client!.listTools()
@@ -1291,8 +1291,8 @@ describe('startHappyServer peer tools kill switch', () => {
         expect(names).toEqual(expect.arrayContaining(['list_peers', 'ping_peer', 'inspect_peer', 'spawn_peer']))
     })
 
-    it('omits peer tools from registration and toolNames when HAPI_DISABLE_PEER_TOOLS is set', async () => {
-        process.env.HAPI_DISABLE_PEER_TOOLS = '1'
+    it('omits peer tools from registration and toolNames when GOTCHAGENT_DISABLE_PEER_TOOLS is set', async () => {
+        process.env.GOTCHAGENT_DISABLE_PEER_TOOLS = '1'
         mockFetchGithubPrAwarenessEnabled.mockResolvedValue(true)
         const { toolNames } = await startServer()
         // link_pr and session_job are own-session (not peer) - they stay available

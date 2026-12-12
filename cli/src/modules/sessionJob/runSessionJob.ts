@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { constants as osConstants } from 'node:os'
-import type { AttachedJobUpsert } from '@hapi/protocol'
+import type { AttachedJobUpsert } from '@gotchagent/protocol'
 import { killProcessByChildProcess } from '@/utils/process'
 import {
     SessionJobError,
@@ -68,7 +68,7 @@ export type RunSessionJobOptions = SessionJobClientOptions & {
     nowImpl?: () => number
     /**
      * How long to keep retrying terminal PATCH while the hub is unreachable
-     * (ECONNREFUSED after `hapi-restart-hub`, brief remat, etc.). Default 10m.
+     * (ECONNREFUSED after `gotchagent-restart-hub`, brief remat, etc.). Default 10m.
      */
     terminalHubDownDeadlineMs?: number
     /** Injected for tests — defaults to tree-kill via killProcessByChildProcess. */
@@ -82,11 +82,11 @@ const TERMINAL_HUB_DOWN_BACKOFF_CAP_MS = 30_000
 
 /** Detach handshake env — must never reach the supervised workload. */
 export const JOB_HANDSHAKE_ENV_KEYS = [
-    'HAPI_JOB_READY_FILE',
-    'HAPI_JOB_ACK_FILE',
-    'HAPI_JOB_CANCEL_FILE',
-    'HAPI_JOB_RUN_SUPERVISOR',
-    'HAPI_JOB_WORKLOAD_CWD',
+    'GOTCHAGENT_JOB_READY_FILE',
+    'GOTCHAGENT_JOB_ACK_FILE',
+    'GOTCHAGENT_JOB_CANCEL_FILE',
+    'GOTCHAGENT_JOB_RUN_SUPERVISOR',
+    'GOTCHAGENT_JOB_WORKLOAD_CWD',
 ] as const
 
 export function stripJobHandshakeEnv<T extends Record<string, string | undefined>>(
@@ -101,10 +101,10 @@ export function stripJobHandshakeEnv<T extends Record<string, string | undefined
 
 /** Argv tokens that take this hub (or active stack) down mid-supervision. */
 const HUB_STACK_CONTROL_BASENAMES = new Set([
-    'hapi-restart-hub',
-    'hapi-use-worktree',
-    'hapi-use-driver',
-    'hapi-watch-activate-driver',
+    'gotchagent-restart-hub',
+    'gotchagent-use-worktree',
+    'gotchagent-use-driver',
+    'gotchagent-watch-activate-driver',
 ])
 
 /**
@@ -223,7 +223,7 @@ export async function markTerminalWithRetry(options: {
                 loggedHubDownWait = true
                 const message = error instanceof Error ? error.message : String(error)
                 console.error(
-                    `[hapi job run] hub unreachable after child exit (${message}); `
+                    `[gotchagent job run] hub unreachable after child exit (${message}); `
                     + `retrying terminal ${options.status} for up to `
                     + `${Math.round(options.hubDownDeadlineMs / 1000)}s`
                 )
@@ -244,8 +244,8 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
     if (commandLooksLikeHubStackControl(options.command)) {
         throw new SessionJobError(
             'bad_args',
-            'do not wrap hapi-restart-hub / hapi-use-worktree / hapi-use-driver / '
-            + 'hapi-watch-activate-driver in `hapi job run` — the hub is down exactly when '
+            'do not wrap gotchagent-restart-hub / gotchagent-use-worktree / gotchagent-use-driver / '
+            + 'gotchagent-watch-activate-driver in `gotchagent job run` — the hub is down exactly when '
             + 'the terminal status PATCH must land, leaving a zombie running meter. '
             + 'Run the hub restart outside the job (job = remat/work only; restart after exit).'
         )
@@ -272,7 +272,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
     // Loud breadcrumb before any hub I/O so an empty redirected log means the
     // supervisor never entered run (vs silent nohup& shell-exit-0 footgun).
     // Do not dump argv — credentials often live in command flags / shell -c text.
-    console.error(`[hapi job run] starting key=${options.jobKey}`)
+    console.error(`[gotchagent job run] starting key=${options.jobKey}`)
 
     const sleep = options.sleepImpl
         ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
@@ -331,8 +331,8 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
             const terminalMessage = terminalError instanceof Error
                 ? terminalError.message
                 : String(terminalError)
-            console.error(`[hapi job run] failed to mark job failed (${detail}): ${terminalMessage}`)
-            const ready = process.env.HAPI_JOB_READY_FILE
+            console.error(`[gotchagent job run] failed to mark job failed (${detail}): ${terminalMessage}`)
+            const ready = process.env.GOTCHAGENT_JOB_READY_FILE
             if (ready) {
                 try {
                     writeFileSync(
@@ -412,7 +412,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
             })
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
-            console.error(`[hapi job run] registration response failed/ambiguous: ${message}`)
+            console.error(`[gotchagent job run] registration response failed/ambiguous: ${message}`)
             if (registrationFailureMayHavePersisted(error)) {
                 await failRegistered(
                     `registration response lost or failed; reconciling generation: ${message}`
@@ -428,7 +428,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
         }
 
         console.error(
-            `[hapi job run] registered key=${options.jobKey} runId=${runId} `
+            `[gotchagent job run] registered key=${options.jobKey} runId=${runId} `
             + `session=${resolved.sessionId}`
         )
         try {
@@ -439,7 +439,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
             })
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
-            console.error(`[hapi job run] readiness signal failed after register: ${message}`)
+            console.error(`[gotchagent job run] readiness signal failed after register: ${message}`)
             await failRegistered(`readiness signal failed: ${message}`)
             throw error instanceof Error ? error : new Error(message)
         }
@@ -455,7 +455,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
                 await options.waitForSpawnGate()
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error)
-                console.error(`[hapi job run] spawn gate failed; not starting workload: ${message}`)
+                console.error(`[gotchagent job run] spawn gate failed; not starting workload: ${message}`)
                 await failRegistered(`detach spawn gate failed: ${message}`)
                 throw error instanceof Error ? error : new Error(message)
             }
@@ -488,7 +488,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
     const untilMs = options.durationMs !== undefined
         ? childStartedAtMs + options.durationMs
         : options.untilMs
-    // Never forward detach handshake keys — a nested `hapi job run` must not
+    // Never forward detach handshake keys — a nested `gotchagent job run` must not
     // inherit the outer supervisor's ready/ack/cancel paths (already consumed).
     const childEnv = stripJobHandshakeEnv({ ...process.env })
     const child: ChildProcess = spawnFn(options.command[0]!, options.command.slice(1), {
@@ -528,7 +528,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
             if (!loggedHeartbeatFailure) {
                 loggedHeartbeatFailure = true
                 const message = error instanceof Error ? error.message : String(error)
-                console.error(`[hapi job run] heartbeat failed (will keep trying): ${message}`)
+                console.error(`[gotchagent job run] heartbeat failed (will keep trying): ${message}`)
             }
         })
     }, heartbeatMs)
@@ -586,7 +586,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
         const stopped = await terminationPromise
         if (!stopped) {
             treeKillFailed = true
-            console.error('[hapi job run] failed to terminate the complete child process tree')
+            console.error('[gotchagent job run] failed to terminate the complete child process tree')
         }
     }
 
@@ -615,7 +615,7 @@ export async function runSessionJob(options: RunSessionJobOptions): Promise<numb
             && (error.code === 'run_mismatch' || error.code === 'not_found')
         )
         const message = error instanceof Error ? error.message : String(error)
-        console.error(`[hapi job run] failed to mark job ${terminalStatus}: ${message}`)
+        console.error(`[gotchagent job run] failed to mark job ${terminalStatus}: ${message}`)
     }
 
     // Child success with a frozen "running" meter (or uncleared descendants) is

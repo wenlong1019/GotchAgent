@@ -25,7 +25,7 @@ export function androidRelayPlaintext(data: FcmSendPayload['data']): string | nu
         requestId: data.requestId,
         contractVersion: data.contractVersion,
         ...(data.hubId ? { hubId: data.hubId } : {}),
-        title: 'HAPI',
+        title: 'GotchAgent',
         body: 'New activity'
     })
     return fitsEnvelope(minimal) ? minimal : null

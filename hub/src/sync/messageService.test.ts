@@ -11,13 +11,13 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@hapi/protocol'
+import { AGENT_MESSAGE_PAYLOAD_TYPE } from '@gotchagent/protocol'
 import { MessageService } from './messageService'
 import type { EventPublisher } from './eventPublisher'
 import { Store } from '../store'
 import type { Server } from 'socket.io'
-import { SESSION_EXPORT_MESSAGE_LIMIT } from '@hapi/protocol/sessionExport'
-import type { Session, SyncEvent } from '@hapi/protocol/types'
+import { SESSION_EXPORT_MESSAGE_LIMIT } from '@gotchagent/protocol/sessionExport'
+import type { Session, SyncEvent } from '@gotchagent/protocol/types'
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -252,7 +252,7 @@ describe('MessageService goal status filtering', () => {
                 filename: 'note.png',
                 mimeType: 'image/png',
                 size: 42,
-                path: 'hapi-hub:scratchlist/att-1'
+                path: 'gotchagent-hub:scratchlist/att-1'
             }]
         })
         const newer = store.scratchlist.create(session.id, 'Follow up tomorrow', {
@@ -279,7 +279,7 @@ describe('MessageService goal status filtering', () => {
                     filename: 'note.png',
                     mimeType: 'image/png',
                     size: 42,
-                    path: 'hapi-hub:scratchlist/att-1'
+                    path: 'gotchagent-hub:scratchlist/att-1'
                 }]
             },
             {
@@ -1744,7 +1744,7 @@ describe('MessageService.releaseMatureScheduledMessages', () => {
     // #10: true cold-start restart simulation — new Store + new MessageService
     // share the same SQLite file, replicating what hub restart actually does.
     it('#10 hub cold-start restart: mature message is re-emitted by new Store+Service (true restart sim)', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-restart-test-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-restart-test-'))
         const dbPath = join(dir, 'test.db')
         let store1: Store | undefined
         let store2: Store | undefined
@@ -1796,7 +1796,7 @@ describe('MessageService.releaseMatureScheduledMessages', () => {
 })
 
 // ---------------------------------------------------------------------------
-// HAPI Bot R4: session-end sweep must not stamp mature scheduled rows
+// GotchAgent Bot R4: session-end sweep must not stamp mature scheduled rows
 // ---------------------------------------------------------------------------
 
 describe('MessageService.sweepImmediateQueuedOnSessionEnd — scheduled rows are preserved', () => {
@@ -1982,16 +1982,16 @@ describe('MessageService.sweepImmediateQueuedOnSessionEnd — scheduled rows are
         ).toBeUndefined()
     })
 
-    it('job-wake row (hapi-job-wake: localId) is exempt: session-end cannot confirm an unconsumed wake, replay preserves pending (#1489)', () => {
+    it('job-wake row (gotchagent-job-wake: localId) is exempt: session-end cannot confirm an unconsumed wake, replay preserves pending (#1489)', () => {
         const store = makeStore()
         const session = makeSession(store, 'job-wake-sweep-exempt')
         const publisher = makePublisher()
         const now = Date.now()
-        const wakeLocalId = 'hapi-job-wake:batch:claim-abc'
+        const wakeLocalId = 'gotchagent-job-wake:batch:claim-abc'
 
         store.messages.addMessage(
             session.id,
-            { role: 'user', content: { type: 'text', text: '[hapi job] Attached job reached completed' } },
+            { role: 'user', content: { type: 'text', text: '[gotchagent job] Attached job reached completed' } },
             wakeLocalId
         )
         store.messages.addMessage(

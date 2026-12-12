@@ -1,6 +1,6 @@
 import { HubClock } from '@/lib/hubClock'
-import type { AttachedJob } from '@hapi/protocol'
-import type { BranchConversationRequest, BranchConversationResponse } from '@hapi/protocol/apiTypes'
+import type { AttachedJob } from '@gotchagent/protocol'
+import type { BranchConversationRequest, BranchConversationResponse } from '@gotchagent/protocol/apiTypes'
 import { isAuthRejectionStatus } from '@/lib/authConnection'
 import type {
     AttachmentMetadata,
@@ -41,7 +41,7 @@ import type {
     SkillsResponse,
     SpawnResponse,
     VisibilityPayload,
-    HapiSessionExportResponse,
+    GotchAgentSessionExportResponse,
     HubHealthResponse,
     SessionResponse,
     SessionContentMatchesResponse,
@@ -85,14 +85,14 @@ import type {
     UsageQuotasResponse,
     UsageSummaryResponse,
     UploadFileResponse
-} from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol/apiTypes'
 import { fetchThroughAuthProxy } from '@/api/authProxy'
-import { FOLLOW_SESSION_REDIRECTS_HEADER } from '@hapi/protocol'
-import type { SessionReadState, SessionReadStateRequest, AgentFlavor, MessageDeliveryMode } from '@hapi/protocol'
-import type { PasskeyListResponse, PasskeyBrowserStartRequest, PasskeyBrowserStartResponse, PasskeyBrowserExchangeResponse } from '@hapi/protocol'
+import { FOLLOW_SESSION_REDIRECTS_HEADER } from '@gotchagent/protocol'
+import type { SessionReadState, SessionReadStateRequest, AgentFlavor, MessageDeliveryMode } from '@gotchagent/protocol'
+import type { PasskeyListResponse, PasskeyBrowserStartRequest, PasskeyBrowserStartResponse, PasskeyBrowserExchangeResponse } from '@gotchagent/protocol'
 
-import type { CancelMessageResponse, SteerQueuedMessageResponse } from '@hapi/protocol/schemas'
-import type { TranscriptionMode, TranscriptionProvider, TranscriptionProviderInfo } from '@hapi/protocol/voice'
+import type { CancelMessageResponse, SteerQueuedMessageResponse } from '@gotchagent/protocol/schemas'
+import type { TranscriptionMode, TranscriptionProvider, TranscriptionProviderInfo } from '@gotchagent/protocol/voice'
 
 export type RetryIndeterminateMessageResponse =
     | { status: 'retried' | 'already-queued' | 'retry-unavailable'; localId: string | null }
@@ -549,7 +549,7 @@ export class ApiClient {
     }
 
     async syncCodexSession(payload?: CodexDesktopSyncRequest): Promise<CodexDesktopScriptResponse> {
-        // 中文注释：当前按钮语义已改为“从 Codex 导入到 Hapi”；这里提交的是本地 transcript 对应的 Codex thread ID 列表。
+        // 中文注释：当前按钮语义已改为“从 Codex 导入到 GotchAgent”；这里提交的是本地 transcript 对应的 Codex thread ID 列表。
         return await this.request<CodexDesktopScriptResponse>('/api/codex/sync-session', {
             method: 'POST',
             ...(payload ? { body: JSON.stringify(payload) } : {})
@@ -678,9 +678,9 @@ export class ApiClient {
     async getSessionExport(
         sessionId: string,
         options?: { force?: boolean; signal?: AbortSignal }
-    ): Promise<HapiSessionExportResponse> {
+    ): Promise<GotchAgentSessionExportResponse> {
         const query = options?.force ? '?force=true' : ''
-        return await this.request<HapiSessionExportResponse>(
+        return await this.request<GotchAgentSessionExportResponse>(
             `/api/sessions/${encodeURIComponent(sessionId)}/export${query}`,
             { signal: options?.signal }
         )
@@ -1349,11 +1349,19 @@ export class ApiClient {
     }
 
     async fleetAgents() {
-        return this.request<{ agents: import('@hapi/protocol/paneFleet').FleetAgent[] }>('/api/fleet')
+        return this.request<import('@gotchagent/protocol/fleet').FleetCatalog>('/api/fleet')
     }
 
-    async fleetAction(id: string, intent: import('@hapi/protocol/paneFleet').FleetAction) {
-        return this.request<import('@hapi/protocol/paneFleet').FleetStatus>(`/api/fleet/${encodeURIComponent(id)}`, {
+    async fleetProfiles(machine: string) {
+        return this.request<{ profiles: string[] }>(`/api/fleet/profiles/${encodeURIComponent(machine)}`)
+    }
+
+    async editFleetAgent(edit: import('@gotchagent/protocol/fleet').FleetEdit) {
+        return this.request<{ ok: boolean }>('/api/fleet', { method: 'PUT', body: JSON.stringify(edit) })
+    }
+
+    async fleetAction(id: string, intent: import('@gotchagent/protocol/fleet').FleetAction) {
+        return this.request<import('@gotchagent/protocol/fleet').FleetStatus>(`/api/fleet/${encodeURIComponent(id)}`, {
             method: 'POST', body: JSON.stringify(intent)
         })
     }
@@ -1574,7 +1582,7 @@ export class ApiClient {
 
     async getFeatures(): Promise<{
         githubPrAwareness: { enabled: boolean; source: 'env' | 'file' | 'default' }
-        prChipDisplay: import('@hapi/protocol').PrChipDisplayProfile
+        prChipDisplay: import('@gotchagent/protocol').PrChipDisplayProfile
         inputTranslation?: { available: boolean }
     }> {
         return await this.request('/api/features')
@@ -1582,7 +1590,7 @@ export class ApiClient {
 
     async patchFeatures(patch: { githubPrAwareness?: boolean }): Promise<{
         githubPrAwareness: { enabled: boolean; source: 'env' | 'file' | 'default' }
-        prChipDisplay: import('@hapi/protocol').PrChipDisplayProfile
+        prChipDisplay: import('@gotchagent/protocol').PrChipDisplayProfile
         inputTranslation?: { available: boolean }
     }> {
         return await this.request('/api/features', {
@@ -1680,7 +1688,7 @@ export class ApiClient {
             text: string
             createdAt: number
             updatedAt: number
-            attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }>
     }> {
         return await this.request(
@@ -1695,7 +1703,7 @@ export class ApiClient {
         mimeType: string
     ): Promise<{
         success: boolean
-        attachment?: import('@hapi/protocol').ScratchlistAttachmentMetadata
+        attachment?: import('@gotchagent/protocol').ScratchlistAttachmentMetadata
         error?: string
         code?: string
     }> {
@@ -1740,7 +1748,7 @@ export class ApiClient {
             text: string
             entryId?: string
             createdAt?: number
-            attachments?: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments?: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }
     ): Promise<{
         entry: {
@@ -1748,7 +1756,7 @@ export class ApiClient {
             text: string
             createdAt: number
             updatedAt: number
-            attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }
     }> {
         return await this.request(
@@ -1770,7 +1778,7 @@ export class ApiClient {
             text: string
             createdAt: number
             updatedAt: number
-            attachments: import('@hapi/protocol').ScratchlistAttachmentMetadata[]
+            attachments: import('@gotchagent/protocol').ScratchlistAttachmentMetadata[]
         }
     }> {
         return await this.request(

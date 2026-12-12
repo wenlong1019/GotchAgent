@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { MACHINE_CAPABILITIES } from '@hapi/protocol'
-import type { SyncEvent } from '@hapi/protocol/types'
+import { MACHINE_CAPABILITIES } from '@gotchagent/protocol'
+import type { SyncEvent } from '@gotchagent/protocol/types'
 import { Store } from '../store'
 import { SessionCache } from './sessionCache'
 import { SyncEngine } from './syncEngine'
@@ -114,7 +114,7 @@ function harness() {
     /** What the hub posted into a session on a receipt: its localId and its text. */
     const receipts = (sessionId: string) => store.messages
         .getMessages(sessionId)
-        .filter((message) => message.localId?.startsWith('hapi-receipt:'))
+        .filter((message) => message.localId?.startsWith('gotchagent-receipt:'))
         .map((message) => ({ localId: message.localId as string, text: (message.content as { content: { text: string } }).content.text }))
 
     return {
@@ -377,7 +377,7 @@ function realCacheHarness() {
 
     const texts = (sessionId: string) => store.messages
         .getMessages(sessionId)
-        .filter((message) => message.localId?.startsWith('hapi-receipt:'))
+        .filter((message) => message.localId?.startsWith('gotchagent-receipt:'))
         .map((message) => (message.content as { content: { text: string } }).content.text)
 
     return { store, engine, sessionCache, addSession, texts }

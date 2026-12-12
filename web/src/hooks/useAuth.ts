@@ -68,7 +68,7 @@ function getTransientRetryDelayMs(attempt: number, hasToken: boolean): number {
     return Math.min(15_000, 3_000 * (2 ** Math.min(attempt - 1, 3)))
 }
 
-const ACCESS_TOKEN_PREFIX = 'hapi_access_token::'
+const ACCESS_TOKEN_PREFIX = 'gotchagent_access_token::'
 
 function rememberAccessToken(baseUrl: string, accessToken: string): void {
     try {

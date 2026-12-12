@@ -6,7 +6,7 @@
  * path may spawn/resume the agent.
  */
 
-import type { AttachedJobStatus } from '@hapi/protocol'
+import type { AttachedJobStatus } from '@gotchagent/protocol'
 
 export type JobWakeSnapshot = {
     key: string
@@ -22,13 +22,13 @@ export function isTerminalJobStatus(status: AttachedJobStatus): boolean {
 }
 
 /**
- * localId prefix for job-complete wake prompts (`hapi job run --wake-on-terminal`).
+ * localId prefix for job-complete wake prompts (`gotchagent job run --wake-on-terminal`).
  * Must stay exempt from MessageService.sweepImmediateQueuedOnSessionEnd — same
  * reason as `ping-peer-`: session-end must not synthetically confirm a wake the
  * runtime never consumed (otherwise claim is marked delivered and the prompt is
  * neither retried nor replayed).
  */
-export const JOB_WAKE_MESSAGE_LOCAL_ID_PREFIX = 'hapi-job-wake:'
+export const JOB_WAKE_MESSAGE_LOCAL_ID_PREFIX = 'gotchagent-job-wake:'
 
 export function buildJobWakeLocalId(jobKey: string, claimId: string): string {
     return `${JOB_WAKE_MESSAGE_LOCAL_ID_PREFIX}${jobKey}:${claimId}`
@@ -38,7 +38,7 @@ export function buildJobWakeLocalId(jobKey: string, claimId: string): string {
 export function buildJobTerminalWakePrompt(job: JobWakeSnapshot): string {
     const detail = job.detail?.trim() ? job.detail.trim() : '(none)'
     const lines = [
-        `[hapi job] Attached job "${job.key}" (${job.label}) reached status=${job.status}.`,
+        `[gotchagent job] Attached job "${job.key}" (${job.label}) reached status=${job.status}.`,
         `Detail: ${detail}`,
     ]
     if (job.runId) {

@@ -9,7 +9,7 @@ import { RpcRegistry } from '../socket/rpcRegistry'
 import { SyncEngine, hashOpenCodeRewindTranscript } from './syncEngine'
 import { registerSessionHandlers } from '../socket/handlers/cli/sessionHandlers'
 import type { CliSocketWithData } from '../socket/socketTypes'
-import type { OpenCodeRewindOperation } from '@hapi/protocol/schemas'
+import type { OpenCodeRewindOperation } from '@gotchagent/protocol/schemas'
 
 function fixture(searchable = false, dbPath = ':memory:') {
     const store = new Store(dbPath)
@@ -105,7 +105,7 @@ describe('OpenCode durable Hub rewind commit', () => {
         })
 
     it.each(['prepare-first', 'reject-first'] as const)('serializes preparation and rejection with file SQLite (%s)', async order => {
-        const f = fixture(true, join(mkdtempSync(join(tmpdir(), 'hapi-rewind-cas-')), 'hub.sqlite'))
+        const f = fixture(true, join(mkdtempSync(join(tmpdir(), 'gotchagent-rewind-cas-')), 'hub.sqlite'))
         let operation!: OpenCodeRewindOperation
         const hashes = { sourceHash: 'a'.repeat(64), prefixHash: 'b'.repeat(64) }
         try {

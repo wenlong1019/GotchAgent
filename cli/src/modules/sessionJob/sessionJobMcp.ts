@@ -3,12 +3,12 @@
  * Same discovery class as ping_peer / inspect_peer — tool catalog, not docs-only.
  *
  * Hard contract: MCP cannot create a long-lived bar (action=set is refused).
- * Create meters with Shell + `hapi job run` (babysitter). MCP is for
+ * Create meters with Shell + `gotchagent job run` (babysitter). MCP is for
  * update / clear / list after a supervisor or CLI wrapper owns heartbeats.
  */
 
 import { z } from 'zod'
-import type { AttachedJobPatch } from '@hapi/protocol'
+import type { AttachedJobPatch } from '@gotchagent/protocol'
 import {
     SessionJobError,
     SESSION_JOB_GATE,
@@ -42,7 +42,7 @@ export const SESSION_JOB_SET_REFUSED_TEXT = [
  * Write for selection, not for humans browsing a README.
  */
 export const SESSION_JOB_TOOL_DESCRIPTION = [
-    'Progress meter on THIS HAPI session for work that OUTLIVES the agent turn.',
+    'Progress meter on THIS GotchAgent session for work that OUTLIVES the agent turn.',
     SESSION_JOB_GATE,
     'Own-session only. CRITICAL: do NOT use action=set — it is refused.',
     'HYGIENE: call action=list on session start/resume AND before claiming done or inviting archive.',
@@ -57,7 +57,7 @@ export const SESSION_JOB_TOOL_DESCRIPTION = [
 
 export const sessionJobInputSchema: z.ZodTypeAny = z.object({
     action: z.enum(['set', 'update', 'clear', 'list']).describe(
-        'set=REFUSED (use Shell hapi job run). update=heartbeat/progress/status; clear=remove; list=show jobs'
+        'set=REFUSED (use Shell gotchagent job run). update=heartbeat/progress/status; clear=remove; list=show jobs'
     ),
     jobKey: z.string().trim().min(1).max(128).optional().describe(
         'Stable job key (alnum . _ -). Required for update/clear.'
@@ -138,10 +138,10 @@ export async function handleSessionJobTool(
 ): Promise<{ text: string; isError: boolean }> {
     // Own-session only — sessionId is not in the schema so auto-approve cannot
     // become a silent cross-session write (cold-review pass 3 Major).
-    const sessionIdPrefix = (defaultSessionId || process.env.HAPI_SESSION_ID || '').trim()
+    const sessionIdPrefix = (defaultSessionId || process.env.GOTCHAGENT_SESSION_ID || '').trim()
     if (!sessionIdPrefix) {
         return {
-            text: 'own session id required (set HAPI_SESSION_ID / call from a HAPI-wrapped session)',
+            text: 'own session id required (set GOTCHAGENT_SESSION_ID / call from a GOTCHAGENT-wrapped session)',
             isError: true
         }
     }

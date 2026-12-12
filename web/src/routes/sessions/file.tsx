@@ -30,7 +30,7 @@ import { useCodeWrap } from '@/hooks/useCodeWrap'
 import { useSession } from '@/hooks/queries/useSession'
 
 const MAX_COPYABLE_FILE_BYTES = 1_000_000
-const FILE_SCROLL_KEY_PREFIX = 'hapi-file-scroll-'
+const FILE_SCROLL_KEY_PREFIX = 'gotchagent-file-scroll-'
 
 function getFileScrollStorageKey(sessionId: string, filePath: string, staged: boolean | undefined): string {
     return `${FILE_SCROLL_KEY_PREFIX}${sessionId}:${encodeURIComponent(filePath)}:${staged === true ? 'staged' : 'unstaged'}`
@@ -149,7 +149,7 @@ function FileContentHeader(props: {
 
     return (
         <div
-            data-hapi-file-content-header="true"
+            data-gotchagent-file-content-header="true"
             className="flex items-center justify-between gap-3 bg-[var(--app-code-header-bg)] px-3 py-2"
         >
             <div className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--app-code-header-fg)]">
@@ -159,9 +159,9 @@ function FileContentHeader(props: {
                 {showWrapToggle ? (
                     <button
                         type="button"
-                        data-hapi-code-wrap-toggle="true"
-                        data-hapi-wrap-enable-label={props.wrapEnableLabel}
-                        data-hapi-wrap-disable-label={props.wrapDisableLabel}
+                        data-gotchagent-code-wrap-toggle="true"
+                        data-gotchagent-wrap-enable-label={props.wrapEnableLabel}
+                        data-gotchagent-wrap-disable-label={props.wrapDisableLabel}
                         onClick={props.onToggleWrap}
                         className={`rounded-md p-1 transition-colors hover:bg-[var(--app-code-copy-hover-bg)] hover:text-[var(--app-fg)] ${props.codeWrap ? 'text-[var(--app-fg)]' : 'text-[var(--app-code-header-fg)]'}`}
                         title={wrapLabel}
@@ -486,7 +486,7 @@ export default function FilePage() {
                 </div>
             ) : null}
 
-            <div ref={fileScrollRef} data-hapi-file-scroll="true" className="app-scroll-y file-preview-scroll-y flex-1 min-h-0">
+            <div ref={fileScrollRef} data-gotchagent-file-scroll="true" className="app-scroll-y file-preview-scroll-y flex-1 min-h-0">
                 <div className="file-preview-scroll-content mx-auto w-full max-w-content p-4">
                     {diffErrorMessage ? (
                         <ExpandableErrorMessage
@@ -549,7 +549,7 @@ export default function FilePage() {
                                     </div>
                                 ) : (
                                     <div
-                                        data-hapi-file-source-preview="true"
+                                        data-gotchagent-file-source-preview="true"
                                         className="min-w-0 max-w-full overflow-hidden rounded-md bg-[var(--app-code-bg)]"
                                     >
                                         <FileContentHeader

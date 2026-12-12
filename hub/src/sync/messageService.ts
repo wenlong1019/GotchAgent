@@ -1,23 +1,23 @@
 import {
-    HAPI_SESSION_EXPORT_SCHEMA_VERSION,
+    GOTCHAGENT_SESSION_EXPORT_SCHEMA_VERSION,
     SESSION_EXPORT_MAX_BYTES,
     SESSION_EXPORT_MESSAGE_LIMIT,
-    type HapiSessionExport,
-    type HapiSessionExportResult
-} from '@hapi/protocol/sessionExport'
-import type { AttachmentMetadata, DecryptedMessage, Metadata, Session } from '@hapi/protocol/types'
+    type GotchAgentSessionExport,
+    type GotchAgentSessionExportResult
+} from '@gotchagent/protocol/sessionExport'
+import type { AttachmentMetadata, DecryptedMessage, Metadata, Session } from '@gotchagent/protocol/types'
 import {
     isClaudeChatVisibleMessage,
     isRedundantGoalStatusEventContent,
     unwrapRoleWrappedRecordEnvelope
-} from '@hapi/protocol/messages'
-import { AGENT_MESSAGE_PAYLOAD_TYPE, isObject, isSessionReceiptMessageLocalId } from '@hapi/protocol'
+} from '@gotchagent/protocol/messages'
+import { AGENT_MESSAGE_PAYLOAD_TYPE, isObject, isSessionReceiptMessageLocalId } from '@gotchagent/protocol'
 import type {
     MessageContextResponse,
     MessageDeliveryMode,
     MessagesResponse,
     QueuedStateResponse
-} from '@hapi/protocol/apiTypes'
+} from '@gotchagent/protocol/apiTypes'
 import type { Server } from 'socket.io'
 import { randomUUID } from 'node:crypto'
 import type { Store, CancelQueuedMessageResult } from '../store'
@@ -36,7 +36,7 @@ const MESSAGE_CONTEXT_BEFORE_LIMIT = 20
 const MESSAGE_CONTEXT_AFTER_LIMIT = 20
 const TOOL_CALL_TARGET_PREFIX = 'tool-call:'
 /**
- * localId prefix for peer submissions (`hapi ping-peer` / MCP `ping_peer`).
+ * localId prefix for peer submissions (`gotchagent ping-peer` / MCP `ping_peer`).
  * Excludes peer rows from the session-end synthetic sweep so their invocation
  * timestamps reflect real runtime consumption and unconsumed rows remain
  * replayable. Shared with the CLI sender.
@@ -117,10 +117,10 @@ function estimateSessionExportBytes(
     session: Session,
     exportedAt: number,
     messages: StoredMessageForDelivery[],
-    scratchlist: HapiSessionExport['scratchlist']
+    scratchlist: GotchAgentSessionExport['scratchlist']
 ): number {
     const prefix = JSON.stringify({
-        schemaVersion: HAPI_SESSION_EXPORT_SCHEMA_VERSION,
+        schemaVersion: GOTCHAGENT_SESSION_EXPORT_SCHEMA_VERSION,
         exportedAt,
         session
     })
@@ -330,7 +330,7 @@ export class MessageService {
         sessionId: string,
         session: Session,
         options: { force?: boolean } = {}
-    ): HapiSessionExportResult {
+    ): GotchAgentSessionExportResult {
         const storedMessages = this.store.messages.getAllMessages(sessionId)
             .filter(isExportVisibleStoredMessage)
             .sort((a, b) => {
@@ -377,7 +377,7 @@ export class MessageService {
         return {
             type: 'success',
             payload: {
-                schemaVersion: HAPI_SESSION_EXPORT_SCHEMA_VERSION,
+                schemaVersion: GOTCHAGENT_SESSION_EXPORT_SCHEMA_VERSION,
                 exportedAt,
                 session,
                 messages: storedMessages.map(toDecryptedMessage),
@@ -969,7 +969,7 @@ export class MessageService {
             text: string
             localId?: string | null
             attachments?: AttachmentMetadata[]
-            sentFrom?: 'telegram-bot' | 'webapp' | 'hapi-system'
+            sentFrom?: 'telegram-bot' | 'webapp' | 'gotchagent-system'
             scheduledAt?: number | null
             deliveryMode?: MessageDeliveryMode
         }
@@ -1033,7 +1033,7 @@ export class MessageService {
             text: string
             localId?: string | null
             attachments?: AttachmentMetadata[]
-            sentFrom?: 'telegram-bot' | 'webapp' | 'hapi-system'
+            sentFrom?: 'telegram-bot' | 'webapp' | 'gotchagent-system'
             scheduledAt?: number | null
             deliveryMode?: MessageDeliveryMode
         },
@@ -1154,16 +1154,16 @@ export class MessageService {
      * for scheduled rows and relies on the CLI ack to write invoked_at; if this
      * sweep stamped a mature scheduled row, a subsequent re-attach would never
      * see the row in the next mature-scan tick and the user's prompt would be
-     * silently dropped.  See HAPI Bot R4 finding.
+     * silently dropped.  See GotchAgent Bot R4 finding.
      *
-     * Peer rows (`ping-peer-` localIds) and job-complete wakes (`hapi-job-wake:`)
+     * Peer rows (`ping-peer-` localIds) and job-complete wakes (`gotchagent-job-wake:`)
      * are also skipped: the sweep's synthetic invokedAt is not a runtime-consumption
      * ACK, so stamping one would falsely confirm a delivery the recipient runtime
      * never made. Skipped rows stay pending and replayable on re-attach; only a
      * real runtime ACK (messages-consumed) confirms them. Job wakes additionally
      * mark the SQLite claim delivered before the agent may have consumed the
      * prompt — sweeping them would strand the batch continuation (#1489 / #1424).
-     * Replies the hub posts on a receipt (`hapi-receipt:`) are skipped as well: a
+     * Replies the hub posts on a receipt (`gotchagent-receipt:`) are skipped as well: a
      * receipt is delivered once, so one swept here would be lost for good.
      *
      * Returns the list of localIds that were stamped and the invokedAt timestamp,

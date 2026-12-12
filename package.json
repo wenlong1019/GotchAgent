@@ -1,21 +1,20 @@
 {
-    "name": "panefleet",
+    "name": "gotchagent",
     "private": true,
     "workspaces": [
         "cli",
         "shared",
         "hub",
         "web",
-        "website",
-        "docs",
         "relay"
     ],
     "packageManager": "bun@1.4.4",
     "scripts": {
         "build:passkey-site": "bun web/scripts/build-passkey-site.ts",
-        "build:site": "bun run --cwd website build && bun run --cwd docs docs:build && cp -r docs/.vitepress/dist website/dist/public/docs && bun website/scripts/generate-llms.ts && bun run build:passkey-site",
         "dev": "bun run --parallel dev:hub dev:web",
         "build": "bun run build:cli && bun run build:web && (cd hub && bun run generate:embedded-web-assets) && bun run build:hub",
+        "build:gotchagent": "bun run build:web && bun run --cwd hub generate:embedded-web-assets && bun packaging/build.ts",
+        "pack:gotchagent": "bun run build:gotchagent && cd dist/npm && npm pack --ignore-scripts",
         "build:cli": "bun run typecheck:cli",
         "build:single-exe": "bun run download:tunwg && bun run build:web && (cd hub && bun run generate:embedded-web-assets) && (cd cli && bun run build:exe:allinone)",
         "build:single-exe:all": "bun run download:tunwg && bun run build:web && (cd hub && bun run generate:embedded-web-assets) && (cd cli && bun run build:exe:allinone:all)",
@@ -41,14 +40,14 @@
         "test:passkey:browser": "bun run build:passkey-site && bun hub/scripts/test-passkey-browser.ts",
         "test:e2e": "playwright test",
         "test:e2e:ui": "playwright test --ui",
-        "test:panefleet": "python3 e2e/panefleet/smoke.py",
+        "test:gotchagent": "python3 e2e/fleet/smoke.py",
         "test:mermaid-lightbox:playwright": "timeout 600 node scripts/dev/mermaid-lightbox-playwright.mjs",
-        "test:mermaid-lightbox:live": "timeout 900 env HAPI_LIVE=1 bun run --cwd web playwright test -c e2e/config/live.config.ts",
-        "test:session-content-search:live": "timeout 900 env HAPI_LIVE=1 bun run --cwd web playwright test -c e2e/config/content-search.live.config.ts",
+        "test:mermaid-lightbox:live": "timeout 900 env GOTCHAGENT_LIVE=1 bun run --cwd web playwright test -c e2e/config/live.config.ts",
+        "test:session-content-search:live": "timeout 900 env GOTCHAGENT_LIVE=1 bun run --cwd web playwright test -c e2e/config/content-search.live.config.ts",
         "seed:mermaid-lightbox:session": "bun run scripts/dev/mermaid-lightbox-seed-session-db.ts",
         "gen:fixtures": "cd web && bun scripts/generate-fixtures.ts",
         "clean-session": "bun run hub/scripts/cleanup-sessions.ts",
-        "release-all": "cd cli && bun run release-all"
+        "pack:gotchagent:all": "bun run build:gotchagent --all && cd dist/npm && npm pack --ignore-scripts"
     },
     "overrides": {
         "ws": "8.21.0",
@@ -59,5 +58,6 @@
         "playwright": "1.61.0",
         "react-devtools-core": "^7.0.1",
         "vite-plugin-pwa": "^1.2.0"
-    }
+    },
+    "version": "0.10.0"
 }

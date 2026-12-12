@@ -48,17 +48,17 @@ describe('protectSpans / restoreSpans', () => {
 describe('readTranslationProviderConfig', () => {
     it('prefers dedicated settings and falls back to the title provider', () => {
         expect(readTranslationProviderConfig({
-            HAPI_TRANSLATION_PROVIDER_BASE_URL: 'https://t.example/v1',
-            HAPI_TRANSLATION_PROVIDER_API_KEY: 'tk',
-            HAPI_TRANSLATION_PROVIDER_MODEL: 'tm',
-            HAPI_TITLE_PROVIDER_BASE_URL: 'https://title.example/v1',
-            HAPI_TITLE_PROVIDER_API_KEY: 'k',
-            HAPI_TITLE_PROVIDER_MODEL: 'm'
+            GOTCHAGENT_TRANSLATION_PROVIDER_BASE_URL: 'https://t.example/v1',
+            GOTCHAGENT_TRANSLATION_PROVIDER_API_KEY: 'tk',
+            GOTCHAGENT_TRANSLATION_PROVIDER_MODEL: 'tm',
+            GOTCHAGENT_TITLE_PROVIDER_BASE_URL: 'https://title.example/v1',
+            GOTCHAGENT_TITLE_PROVIDER_API_KEY: 'k',
+            GOTCHAGENT_TITLE_PROVIDER_MODEL: 'm'
         })).toMatchObject({ baseUrl: 'https://t.example/v1', model: 'tm' })
         expect(readTranslationProviderConfig({
-            HAPI_TITLE_PROVIDER_BASE_URL: 'https://title.example/v1',
-            HAPI_TITLE_PROVIDER_API_KEY: 'k',
-            HAPI_TITLE_PROVIDER_MODEL: 'm'
+            GOTCHAGENT_TITLE_PROVIDER_BASE_URL: 'https://title.example/v1',
+            GOTCHAGENT_TITLE_PROVIDER_API_KEY: 'k',
+            GOTCHAGENT_TITLE_PROVIDER_MODEL: 'm'
         })).toMatchObject({ baseUrl: 'https://title.example/v1', model: 'm' })
         expect(readTranslationProviderConfig({})).toBeNull()
     })
@@ -84,10 +84,10 @@ describe('OpenAICompatibleTranslationProvider', () => {
     it('sends the configured reasoning effort', async () => {
         let body: Record<string, unknown> | null = null
         const config = readTranslationProviderConfig({
-            HAPI_TRANSLATION_PROVIDER_BASE_URL: 'https://p.example/v1',
-            HAPI_TRANSLATION_PROVIDER_API_KEY: 'k',
-            HAPI_TRANSLATION_PROVIDER_MODEL: 'm',
-            HAPI_TRANSLATION_PROVIDER_REASONING_EFFORT: 'low'
+            GOTCHAGENT_TRANSLATION_PROVIDER_BASE_URL: 'https://p.example/v1',
+            GOTCHAGENT_TRANSLATION_PROVIDER_API_KEY: 'k',
+            GOTCHAGENT_TRANSLATION_PROVIDER_MODEL: 'm',
+            GOTCHAGENT_TRANSLATION_PROVIDER_REASONING_EFFORT: 'low'
         })
         const provider = new OpenAICompatibleTranslationProvider(config!, async (_url, init) => {
             body = JSON.parse(String(init?.body))

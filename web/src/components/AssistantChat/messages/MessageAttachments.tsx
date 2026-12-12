@@ -58,8 +58,8 @@ export function MessageAttachments(props: { attachments: AttachmentMetadata[] })
         <div className="mt-2 flex flex-col gap-2">
             {images.length > 0 && (
                 <div
-                    className="hapi-share-media-grid flex flex-wrap gap-2"
-                    data-hapi-image-count={images.length}
+                    className="gotchagent-share-media-grid flex flex-wrap gap-2"
+                    data-gotchagent-image-count={images.length}
                 >
                     {images.map(attachment => (
                         <ImageAttachment key={attachment.id} attachment={attachment} />

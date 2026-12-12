@@ -1,5 +1,5 @@
 ---
-description: "How a native client obtains and refreshes credentials for a HAPI hub, including pairing, JWTs and passkeys."
+description: "How a native client obtains and refreshes credentials for a GotchAgent hub, including pairing, JWTs and passkeys."
 ---
 
 # Auth & pairing
@@ -26,10 +26,10 @@ The hub terminal (when started with `--relay`) prints two QR codes; the web app'
 
 | QR | Format | Params |
 |----|--------|--------|
-| Web direct-access | `https://app.hapi.run/#hub=<url>&token=<accessToken>` | `hub`, `token` (in `#fragment`; legacy `?query` still accepted) |
-| Companion deeplink | `hapicompanion://bind?hub=<url>&code=<accessToken>` | `hub`, `code` |
+| Web direct-access | `https://ui.example.com/#hub=<url>&token=<accessToken>` | `hub`, `token` (in `#fragment`; legacy `?query` still accepted) |
+| Companion deeplink | `gotchagent://bind?hub=<url>&code=<accessToken>` | `hub`, `code` |
 
-The web direct-access link places `hub` and `token` in the URL `#fragment` so credentials never appear in HTTP request paths, proxy logs or `Referer` headers; web and native parsers prefer fragment parameters and fall back to legacy `?hub=…&token=…` query parameters. Native clients register the `hapicompanion://` scheme and parse `bind` links: `hub` is the hub base URL, `code` is the access token. Note the param-name mismatch: the web QR carries the same value under `token=`, the companion deeplink under `code=`. A robust scanner may accept both forms; the deeplink form is the canonical one for natives. Always provide a manual fallback (type hub URL + access token) for `--relay`-less local hubs.
+The web direct-access link places `hub` and `token` in the URL `#fragment` so credentials never appear in HTTP request paths, proxy logs or `Referer` headers; web and native parsers prefer fragment parameters and fall back to legacy `?hub=…&token=…` query parameters. Native clients register the `gotchagent://` scheme and parse `bind` links: `hub` is the hub base URL, `code` is the access token. Note the param-name mismatch: the web QR carries the same value under `token=`, the companion deeplink under `code=`. A robust scanner may accept both forms; the deeplink form is the canonical one for natives. Always provide a manual fallback (type hub URL + access token) for `--relay`-less local hubs.
 
 Both repository apps accept both QR forms in their in-app scanners. Android
 requires HTTPS for the hub and web-QR URL, and disables cleartext traffic in
@@ -40,7 +40,7 @@ the pairing examples. See [Native apps → Pairing](../../guide/native-apps.md#p
 Both apps normalize hub identities to `scheme://host[:port]`, lowercasing
 scheme/host and removing default ports, paths, queries and fragments. Reverse
 proxies must expose the hub at that origin, not solely under a path prefix.
-Sources: iOS `HapiClient/Auth/HubRegistry.swift` (`HubURLNormalization`),
+Sources: iOS `GotchAgentClient/Auth/HubRegistry.swift` (`HubURLNormalization`),
 Android `core/data/.../auth/HubUrls.kt` and `core/protocol/.../pairing/PairingLinks.kt`.
 
 ## Access-token grammar
@@ -101,8 +101,8 @@ Source of truth: `hub/src/web/middleware/auth.ts`.
 
 ## Silent re-auth (401 handling)
 
-Native implementations: iOS `HapiClient/Auth/AuthManager.swift` and
-`HapiClient/APIClient.swift`; Android `core/data/.../auth/TokenAuthenticator.kt`.
+Native implementations: iOS `GotchAgentClient/Auth/AuthManager.swift` and
+`GotchAgentClient/APIClient.swift`; Android `core/data/.../auth/TokenAuthenticator.kt`.
 Web reference: `web/src/api/client.ts` (`request()`),
 `web/src/hooks/useAuth.ts` (`refreshAuth`).
 
@@ -129,7 +129,7 @@ from either client can sign in to the other, for the **same Hub and namespace**.
 The public key and credential-to-namespace mapping stay in that Hub's database;
 the official authentication site is static, not an account server.
 
-Set `HAPI_PUBLIC_URL` to the Hub's canonical **HTTPS origin** (no path, query,
+Set `GOTCHAGENT_PUBLIC_URL` to the Hub's canonical **HTTPS origin** (no path, query,
 credentials, or fragment). The configured origin, never an untrusted proxy Host
 header, identifies the Hub. The client must connect through that same origin.
 The web app must also use HTTPS and allow the authentication popup. Separately
@@ -170,7 +170,7 @@ Registration authorization is scoped to the JWT namespace and the current
 aborts it. Code exchange re-checks credential existence, namespace and token
 fingerprint; deletion/rotation cannot revive a pending authorization.
 
-The web stores `passkeySession` under `hapi_passkey_session::<baseUrl>` instead of
+The web stores `passkeySession` under `gotchagent_passkey_session::<baseUrl>` instead of
 an access token. Refresh remains `POST /api/auth {passkeySession}`. Sessions last
 30 days while the credential is valid. Deletion revokes them immediately;
 rotating `CLI_API_TOKEN` revokes all passkeys and their refresh sessions.
@@ -193,7 +193,7 @@ The v2 user handle is self-describing, at most 64 bytes:
   (16 bytes)]`, exactly 50 bytes. These credentials work with a manually entered
   Hub, but cannot discover its address.
 - `accountTag` is the first 16 bytes of
-  `HMAC-SHA256(jwtSecret, "hapi-passkey-user:" + namespace)`. It is stable per
+  `HMAC-SHA256(jwtSecret, "gotchagent-passkey-user:" + namespace)`. It is stable per
   namespace and never contains the access token.
 
 Registration clients validate the canonical origin encoded in the handle, or
@@ -281,19 +281,19 @@ origin or the official apps could pre-sign assertions valid for at most a few
 minutes; that same position already compromises the shared RP.
 
 - iOS/macOS declares `webcredentials:auth.hapi.run`. The RP's static
-  `/.well-known/apple-app-site-association` lists `XJB862F92W.run.hapi.app`.
+  `/.well-known/apple-app-site-association` lists `XJB862F92W.run.gotchagent.app`.
   Expected client-data origin: `https://auth.hapi.run`.
 - Android uses Credential Manager. The RP's static `/.well-known/assetlinks.json`
-  grants `delegate_permission/common.get_login_creds` to `run.hapi.companion`
+  grants `delegate_permission/common.get_login_creds` to `app.gotchagent.companion`
   with the official signing-certificate fingerprint. Expected origin:
   `android:apk-key-hash:<base64url SHA-256 certificate digest>`.
-- `HAPI_PASSKEY_NATIVE_ORIGINS` adds explicitly trusted Android signing-certificate
+- `GOTCHAGENT_PASSKEY_NATIVE_ORIGINS` adds explicitly trusted Android signing-certificate
   origins for debug builds. Arbitrary HTTPS origins and per-Hub RP overrides
   are not accepted. Forks change the shared constant, static site and app
   associations together.
 
 Static association sources: `web/passkey-site/.well-known/`. Build with
-`bun run build:passkey-site`; deploy **only `website/dist/auth/`** to
+`bun run build:passkey-site`; deploy **only `dist/auth/`** to
 `https://auth.hapi.run`, with the supplied security headers. The bridge uses `strict-origin` referrers
 (origin only, no request parameters); `no-referrer` would turn Chromium form
 POST origins into `null` and is not appropriate for this bridge. It is independent
@@ -322,7 +322,7 @@ namespace suffix. The hub remains authoritative for every owner-only request.
 ## Credential storage guidance
 
 - Store the **access token** in platform-secure storage: iOS Keychain, Android `EncryptedSharedPreferences` (behind an interface so the mechanism can be swapped). Never plain files, never logs.
-- Key credentials **per hub base URL** (normalized), since a client can pair with several hubs. Web reference: localStorage key `hapi_access_token::<baseUrl>` (`web/src/hooks/useAuth.ts`, `web/src/components/settings/CompanionPairing.tsx`).
+- Key credentials **per hub base URL** (normalized), since a client can pair with several hubs. Web reference: localStorage key `gotchagent_access_token::<baseUrl>` (`web/src/hooks/useAuth.ts`, `web/src/components/settings/CompanionPairing.tsx`).
 - The JWT is a sensitive bearer credential, but need not be persisted: hold it in memory and re-exchange on cold start. If persisted (to save one round-trip at launch), store it alongside the access token with the same protection.
 - On unpair/sign-out: delete both credentials, and unregister native push (`DELETE /api/devices/register`) first while you still hold a valid JWT.
 

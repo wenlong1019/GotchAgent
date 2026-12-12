@@ -1,4 +1,4 @@
-import { isObject, type AgentStateRequest } from '@hapi/protocol'
+import { isObject, type AgentStateRequest } from '@gotchagent/protocol'
 import type { Session } from '../sync/syncEngine'
 import { getAgentName, getSessionName } from './sessionInfo'
 

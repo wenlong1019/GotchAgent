@@ -4,7 +4,7 @@ import { HappyChatProvider, type HappyChatContextValue } from '@/components/Assi
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getInitialCodeWrap, useCodeWrap, useCodeWrapToggle } from '@/hooks/useCodeWrap'
 
-const STORAGE_KEY = 'hapi-code-wrap'
+const STORAGE_KEY = 'gotchagent-code-wrap'
 
 describe('useCodeWrap helpers', () => {
     beforeEach(() => {
@@ -83,7 +83,7 @@ describe('useCodeWrap', () => {
 
         act(() => {
             window.dispatchEvent(new StorageEvent('storage', {
-                key: 'hapi-some-other-key',
+                key: 'gotchagent-some-other-key',
                 newValue: '1',
             }))
         })

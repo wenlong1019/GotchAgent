@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { RPC_METHODS } from '@hapi/protocol'
+import { RPC_METHODS } from '@gotchagent/protocol'
 
 const harness = vi.hoisted(() => {
     const session = {
@@ -57,7 +57,7 @@ vi.mock('@/agent/sessionConfigRpc', () => ({
 }))
 vi.mock('@/ui/logger', () => ({
     logger: {
-        getLogPath: vi.fn(() => '/tmp/dsh-test/hapi.log'),
+        getLogPath: vi.fn(() => '/tmp/dsh-test/gotchagent.log'),
         debug: vi.fn()
     }
 }))
@@ -96,7 +96,7 @@ describe('runDsh', () => {
             api: {},
             session: harness.session,
             sessionInfo: {
-                id: 'hapi-session-dsh',
+                id: 'gotchagent-session-dsh',
                 metadata: { dshSessionId: 'dsh-session-1' }
             },
             machineId: 'm1'
@@ -104,7 +104,7 @@ describe('runDsh', () => {
         harness.bootstrapSession.mockResolvedValue({
             api: {},
             session: harness.session,
-            sessionInfo: { id: 'hapi-session-fresh', metadata: {} },
+            sessionInfo: { id: 'gotchagent-session-fresh', metadata: {} },
             machineId: 'm1'
         })
     })
@@ -125,7 +125,7 @@ describe('runDsh', () => {
 
     it('registers the local handoff RPC for an active DSH resume', async () => {
         await runDsh({
-            existingSessionId: 'hapi-session-dsh',
+            existingSessionId: 'gotchagent-session-dsh',
             resumeSessionId: 'dsh-session-1',
             startedBy: 'terminal',
             startingMode: 'remote',
@@ -163,18 +163,18 @@ describe('runDsh', () => {
         harness.bootstrapExistingSession.mockResolvedValue({
             api: {},
             session: harness.session,
-            sessionInfo: { id: 'hapi-session-dsh', metadata: prior },
+            sessionInfo: { id: 'gotchagent-session-dsh', metadata: prior },
             machineId: 'm1'
         })
 
-        await runDsh({ existingSessionId: 'hapi-session-dsh', workingDirectory: '/tmp/project' })
+        await runDsh({ existingSessionId: 'gotchagent-session-dsh', workingDirectory: '/tmp/project' })
 
         const options = harness.bootstrapExistingSession.mock.calls[0][0]
         expect(options.requireMetadataFlush(prior)).toBe(true)
         expect(options.requireMetadataFlush({ ...prior, dshConfirmedNativeId: undefined })).toBe(false)
 
         harness.session.getMetadata.mockReturnValue({ dshConfirmedNativeId: { machineId: 'm1', sessionId: 'd1' } })
-        await expect(runDsh({ existingSessionId: 'hapi-session-dsh', workingDirectory: '/tmp/project' }))
+        await expect(runDsh({ existingSessionId: 'gotchagent-session-dsh', workingDirectory: '/tmp/project' }))
             .rejects.toThrow('retained native-id confirmation')
     })
 
@@ -183,7 +183,7 @@ describe('runDsh', () => {
             api: {},
             session: harness.session,
             sessionInfo: {
-                id: 'hapi-session-dsh',
+                id: 'gotchagent-session-dsh',
                 metadata: {
                     path: '/tmp/project',
                     host: 'localhost',
@@ -195,7 +195,7 @@ describe('runDsh', () => {
             },
             machineId: 'm1'
         })
-        await runDsh({ existingSessionId: 'hapi-session-dsh', workingDirectory: '/tmp/project' })
+        await runDsh({ existingSessionId: 'gotchagent-session-dsh', workingDirectory: '/tmp/project' })
 
         expect(metadataAfterConfirmation('d1')).toEqual({
             dshSessionId: 'd1',
@@ -219,10 +219,10 @@ describe('runDsh', () => {
         harness.bootstrapExistingSession.mockResolvedValue({
             api: {},
             session: harness.session,
-            sessionInfo: { id: 'hapi-session-dsh', metadata: prior as never },
+            sessionInfo: { id: 'gotchagent-session-dsh', metadata: prior as never },
             machineId
         })
-        await runDsh({ existingSessionId: 'hapi-session-dsh', workingDirectory: '/tmp/project' })
+        await runDsh({ existingSessionId: 'gotchagent-session-dsh', workingDirectory: '/tmp/project' })
 
         const updated = metadataAfterConfirmation(confirmedId)
         expect(updated.dshSessionId).toBe(confirmedId)

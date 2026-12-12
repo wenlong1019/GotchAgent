@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { desktopChrome } from './chromium'
 
-/** Live hub session tests — no Vite; hits HAPI_URL with HAPI_LIVE=1. */
+/** Live hub session tests — no Vite; hits GOTCHAGENT_URL with GOTCHAGENT_LIVE=1. */
 export default defineConfig({
     testDir: '..',
     testMatch: [

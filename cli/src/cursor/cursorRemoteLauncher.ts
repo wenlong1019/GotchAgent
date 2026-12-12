@@ -1,4 +1,4 @@
-import type { Metadata } from '@hapi/protocol/schemas';
+import type { Metadata } from '@gotchagent/protocol/schemas';
 import type { CursorSession } from './session';
 import { cursorAcpRemoteLauncher } from './cursorAcpRemoteLauncher';
 import { cursorLegacyRemoteLauncher } from './cursorLegacyRemoteLauncher';

@@ -30,7 +30,7 @@ import { killProcessByChildProcess } from '@/utils/process'
 import { stripNewlinesForWindowsShellArg } from '@/utils/shellEscape'
 import type { Writable } from 'node:stream'
 import { logger } from '@/ui/logger'
-import type { PermissionModeOf, Flavors } from '@hapi/protocol/types'
+import type { PermissionModeOf, Flavors } from '@gotchagent/protocol/types'
 import { appendMcpConfigArg } from '../utils/mcpConfig'
 
 const DEFAULT_PROMPT_FAILURE_CLEANUP_TIMEOUT_MS = 3_000

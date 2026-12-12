@@ -15,7 +15,7 @@ describe('withSettingsFileLock', () => {
     })
 
     test('serializes concurrent writers without .tmp collisions', async () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-settings-lock-race-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-settings-lock-race-'))
         const settingsFile = join(dir, 'settings.json')
         writeFileSync(settingsFile, JSON.stringify({ n: 0 }))
         const { writeFile, rename, readFile } = await import('node:fs/promises')
@@ -34,14 +34,14 @@ describe('withSettingsFileLock', () => {
 
         const saved = JSON.parse(readFileSync(settingsFile, 'utf8')) as { n: number }
         expect(saved.n).toBe(8)
-        expect(existsSync(`${settingsFile}.hapi.lock`)).toBe(false)
+        expect(existsSync(`${settingsFile}.gotchagent.lock`)).toBe(false)
     })
 
     test('reclaims a stale lock left by a crashed holder', async () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-settings-lock-stale-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-settings-lock-stale-'))
         const settingsFile = join(dir, 'settings.json')
         writeFileSync(settingsFile, JSON.stringify({ ok: true }))
-        const lockDir = `${settingsFile}.hapi.lock`
+        const lockDir = `${settingsFile}.gotchagent.lock`
         mkdirSync(lockDir)
         // proper-lockfile treats mtime older than `stale` as reclaimable.
         setSettingsLockStaleMsForTests(5_000)
@@ -55,7 +55,7 @@ describe('withSettingsFileLock', () => {
     })
 
     test('does not allow overlapping critical sections', async () => {
-        const dir = mkdtempSync(join(tmpdir(), 'hapi-settings-lock-excl-'))
+        const dir = mkdtempSync(join(tmpdir(), 'gotchagent-settings-lock-excl-'))
         const settingsFile = join(dir, 'settings.json')
         writeFileSync(settingsFile, '{}')
 
@@ -80,11 +80,11 @@ describe('withSettingsFileLock', () => {
 
     test('creates the lock parent when the settings home does not exist yet', async () => {
         // proper-lockfile mkdirs the lockfile path non-recursively, so a missing
-        // parent used to surface as `ENOENT ... mkdir '<dir>/settings.json.hapi.lock'`
+        // parent used to surface as `ENOENT ... mkdir '<dir>/settings.json.gotchagent.lock'`
         // — an error naming the lock instead of the absent home. Hit in production
-        // on first run into a fresh HAPI_HOME, and in hub/src/web/routes/cli.test.ts
+        // on first run into a fresh GOTCHAGENT_HOME, and in hub/src/web/routes/cli.test.ts
         // beforeAll against a temp home it had not created.
-        const fresh = join(tmpdir(), `hapi-lock-fresh-${Math.random().toString(36).slice(2)}`)
+        const fresh = join(tmpdir(), `gotchagent-lock-fresh-${Math.random().toString(36).slice(2)}`)
         const settingsFile = join(fresh, 'settings.json')
         expect(existsSync(fresh)).toBe(false)
         await expect(withSettingsFileLock(settingsFile, async () => 'ok')).resolves.toBe('ok')
