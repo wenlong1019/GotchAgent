@@ -56,7 +56,7 @@ export default {
   'shareTurn.saving': 'Saving…',
 
   // Login / Auth
-  'login.title': 'HAPI',
+  'login.title': 'PaneFleet',
   'login.subtitle': 'Vibe Coding Anytime, Anywhere',
   'login.bind.title': 'Bind Telegram',
   'login.submit': 'Sign In',

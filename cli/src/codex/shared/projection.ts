@@ -60,7 +60,22 @@ export class SharedCodexProjection {
     // Unlike transcript emission, title side effects survive reset/replay.
     private readonly pendingTitles = new Map<string, string>();
     private readonly completedTitles = new Set<string>();
+    private readonly drafts = new Map<string, string>();
+    private draftTimer?: ReturnType<typeof setTimeout>;
     private titleRevision = 0;
+
+    private publishDrafts(): void {
+        clearTimeout(this.draftTimer);
+        this.draftTimer = undefined;
+        const value = Object.fromEntries(this.drafts);
+        this.session.updateAgentState(state => ({ ...state, fleetDrafts: value }));
+    }
+
+    private clearDrafts(): void {
+        if (!this.drafts.size) return;
+        this.drafts.clear();
+        this.publishDrafts();
+    }
     private latestChildTurnId?: string;
     private readonly supersededChildTurns = new Set<string>();
     private readonly terminalChildTurns = new Map<string, string>();
@@ -78,7 +93,7 @@ export class SharedCodexProjection {
     // Transport replay clears emission state, not child ordering: queued native
     // events can drain before the replacement snapshot arrives. Reverted native
     // history uses a new projection/view instead of this reconnect path.
-    reset(): void { this.converter = new AppServerEventConverter(); this.emitted.clear(); this.generation.reset(); }
+    reset(): void { this.clearDrafts(); this.converter = new AppServerEventConverter(); this.emitted.clear(); this.generation.reset(); }
 
     /**
      * Hub-only reconnect variant: replay final history with stable IDs, but
@@ -87,7 +102,7 @@ export class SharedCodexProjection {
      * Only an app-server reconnect may drop the ledger (reset), because the
      * resumed turn re-announces itself and re-measures from its own start.
      */
-    resetAfterHubReconnect(): void { this.converter = new AppServerEventConverter(); this.emitted.clear(); }
+    resetAfterHubReconnect(): void { this.clearDrafts(); this.converter = new AppServerEventConverter(); this.emitted.clear(); }
     private send(body: Record<string, unknown>, key: string): void {
         if (this.emitted.has(key)) return;
         this.emitted.add(key);
@@ -219,6 +234,15 @@ export class SharedCodexProjection {
         }
         if (this.parentThreadId && (method === 'turn/started' || method === 'turn/completed')) {
             this.projectChildLifecycle(method, record(p.turn), turnId, fromHistory);
+        }
+        if (process.env.PANEFLEET_INITIAL_ID && !this.parentThreadId && !fromHistory && turnId && p.threadId === this.threadId) {
+            const id = `codex:${this.threadId}:${turnId}:${itemId}:agent_message`;
+            if (method === 'item/agentMessage/delta' && itemId && typeof p.delta === 'string') {
+                this.drafts.set(id, ((this.drafts.get(id) ?? '') + p.delta).slice(-32768));
+                this.draftTimer ??= setTimeout(() => this.publishDrafts(), 180);
+            } else if (method === 'item/completed' && this.drafts.delete(id)) {
+                this.publishDrafts();
+            } else if (method === 'turn/completed') this.clearDrafts();
         }
         const events = this.converter.handleNotification(method, params);
         // Only a live root-turn feed reaches the generation ledger: history

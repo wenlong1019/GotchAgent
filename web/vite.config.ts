@@ -115,8 +115,8 @@ export default defineConfig({
             srcDir: 'src',
             filename: 'sw.ts',
             manifest: {
-                name: 'HAPI',
-                short_name: 'HAPI',
+                name: 'PaneFleet',
+                short_name: 'PaneFleet',
                 description: 'AI-powered development assistant',
                 // An installed Android WebAPK stores theme_color once at install time and uses it
                 // as a fixed toolbar color, so any value here pins the status bar to one appearance.

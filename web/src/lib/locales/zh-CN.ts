@@ -56,7 +56,7 @@ export default {
   'shareTurn.saving': '保存中…',
 
   // Login / Auth
-  'login.title': 'HAPI',
+  'login.title': 'PaneFleet',
   'login.subtitle': '随时随地，Vibe Coding',
   'login.bind.title': '绑定 Telegram',
   'login.submit': '登录',

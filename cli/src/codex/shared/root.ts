@@ -300,7 +300,7 @@ export class SharedCodexRoot {
             // advertise a destructive operation we cannot make atomic yet.
             conversationHistory: { forkCurrent: !this.host.attached, forkAtMessage: !this.host.attached, forkLatestCompleted: false, rewindToMessage: false, forkPreview: true }
         } }));
-        this.session.updateAgentState(state => ({ ...state, controlledByUser: false, startingMode: undefined, codexPlanProposalId: null, codexCompactionPendingMessageIds: [], requests: {},
+        this.session.updateAgentState(state => ({ ...state, controlledByUser: false, startingMode: undefined, ...(process.env.PANEFLEET_INITIAL_ID ? { fleetDrafts: {} } : {}), codexPlanProposalId: null, codexCompactionPendingMessageIds: [], requests: {},
             completedRequests: { ...state.completedRequests, ...Object.fromEntries(Object.entries(state.requests ?? {}).map(([id, request]) =>
                 [id, { ...request, completedAt: Date.now(), status: 'canceled' as const }])) }
         }));
@@ -884,7 +884,7 @@ export class SharedCodexRoot {
             config: { ...record(sandbox.config), model_reasoning_effort: this.settings.modelReasoningEffort ?? undefined } };
     }
     private notice(message: string): void { this.session.sendSessionEvent({ type: 'message', message }); }
-    private async newConversation(): Promise<SharedCodexRoot> {
+    async newConversation(): Promise<SharedCodexRoot> {
         if (this.host.attached) throw new Error('Create new conversations in the owning desktop, then attach them explicitly');
         const child = await this.host.create('thread/start', this.freshParams());
         await child.initialSettings({ collaborationMode: this.settings.collaborationMode }); return child;

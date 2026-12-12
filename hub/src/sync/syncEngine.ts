@@ -7871,6 +7871,16 @@ export class SyncEngine {
         return await this.rpcGateway.getAgentAvailability(machineId)
     }
 
+    async paneFleet(agent: import('@hapi/protocol/paneFleet').FleetAgent, initialId: string, intent: import('@hapi/protocol/paneFleet').FleetAction) {
+        if (intent.action === 'open' && !this.getSession(initialId)) {
+            this.sessionCache.getOrCreateSession(`machine-spawn:${initialId}`, {
+                path: agent.cwd, flavor: 'codex', machineId: agent.machineId, startedBy: 'runner',
+                host: this.getMachine(agent.machineId)?.metadata?.host ?? 'unknown'
+            }, null, agent.namespace, agent.model, undefined, undefined, initialId)
+        }
+        return this.rpcGateway.paneFleet(agent.machineId, { agent, initialId, intent })
+    }
+
     async getUsageQuerySettings(machineId: string, agent: UsageQueryAgent): Promise<UsageQuerySettingsResponse> {
         return await this.rpcGateway.getUsageQuerySettings(machineId, agent)
     }

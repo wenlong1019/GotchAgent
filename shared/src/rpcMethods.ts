@@ -4,6 +4,7 @@ export const DEFAULT_RPC_TIMEOUT_MS = 30_000
 export type SessionStopPreparationLease = { id: string; expiresAt: number }
 
 export const RPC_METHODS = {
+    PaneFleet: 'panefleet-agent',
     Permission: 'permission',
     Abort: 'abort',
     Switch: 'switch',

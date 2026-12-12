@@ -9,12 +9,16 @@ import { getProcessStartMarker, isProcessAlive } from '@/utils/process';
 import { windowsGenerationMayBeAlive, type WindowsProcessTable } from '@/utils/windowsProcessStop';
 import { withSettingsFileLock } from '@hapi/protocol/settingsFileLock';
 
-const RuntimeSchema = z.object({
+export const RuntimeSchema = z.object({
     id: z.string(), pid: z.number().int().positive(), marker: z.string(),
     kind: z.literal('attached').optional(), nativeEndpoint: z.string().optional(), attachedAt: z.number().optional(), supersedes: z.string().optional(),
     serverPid: z.number().int().positive().optional(), serverMarker: z.string().optional(),
     endpoint: z.string(), token: z.string().optional(),
     command: z.string(), args: z.array(z.string()), codexHome: z.string(), hub: z.string(), authHash: z.string(),
+    fleet: z.object({
+        initialId: z.string(), profileId: z.string(), endpoint: z.string(), cwd: z.string(),
+        current: z.string(), ready: z.boolean(), version: z.number().int()
+    }).optional(),
     pendingCreations: z.array(z.string()).optional(),
     sessions: z.record(z.string(), z.object({ threadId: z.string(), namespace: z.string(), active: z.boolean() }))
 }).refine(value => value.kind !== 'attached' || (!value.serverPid && !value.serverMarker && value.command === '' && value.args.length === 0),

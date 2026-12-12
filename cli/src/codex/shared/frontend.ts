@@ -10,7 +10,7 @@ import { findRuntime, runtimeAlive, type CodexRuntimeRecord } from './registry';
 import { initializeSharedClient, sharedLaunchConfig, SharedLaunchSchema, type SharedLaunchOptions } from './launch';
 import { runSharedRuntime, type RuntimeReady } from './runtime';
 
-export async function runtimeControl(runtime: CodexRuntimeRecord, method: string, sessionId: string): Promise<unknown> {
+export async function runtimeControl(runtime: CodexRuntimeRecord, method: string, sessionId: string, params: Record<string, unknown> = {}): Promise<unknown> {
     if (!runtimeAlive(runtime)) throw new Error('Shared runtime is not alive');
     if (runtime.kind === 'attached') {
         const { attachedRuntimeControl } = await import('./attachedControl');
@@ -18,7 +18,7 @@ export async function runtimeControl(runtime: CodexRuntimeRecord, method: string
     }
     const client = new CodexAppServerClient({ endpoint: runtime.endpoint, token: runtime.token });
     client.setServerRequestHandler(() => {});
-    try { await initializeSharedClient(client); return await client.request(method, { sessionId }); }
+    try { await initializeSharedClient(client); return await client.request(method, { ...params, sessionId }); }
     finally { await client.disconnect(); }
 }
 

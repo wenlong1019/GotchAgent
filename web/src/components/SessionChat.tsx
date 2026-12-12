@@ -676,6 +676,8 @@ type PendingRequestTarget = {
 }
 
 type SessionChatProps = {
+    fleetHistory?: { id: string; label: string }[]
+    fleetCommand?: (target?: string) => Promise<void>
     checkingSession?: boolean
     readThroughRevision?: number
     api: ApiClient
@@ -769,6 +771,8 @@ export function SessionChat(props: SessionChatProps) {
 }
 
 function SessionChatInner(props: SessionChatProps) {
+    const [fleetPicker, setFleetPicker] = useState(false)
+    const [fleetError, setFleetError] = useState('')
     const { haptic } = usePlatform()
     const { t } = useTranslation()
     const { codexExplorationCollapsed } = useCodexExplorationCollapse()
@@ -1174,6 +1178,17 @@ function SessionChatInner(props: SessionChatProps) {
                 }
                 return accepted
             }
+            if (props.fleetCommand && !scratchlistMode && scheduledAt == null && !attachments?.length) {
+                if (text.trim() === '/resume') {
+                    setFleetPicker(true)
+                    return { attemptId: null }
+                }
+                const cmd = /^\/(?:new|clear|resume\s+([a-zA-Z0-9_-]+))$/.exec(text.trim())
+                if (cmd) {
+                    await props.fleetCommand(cmd[1])
+                    return { attemptId: null }
+                }
+            }
             if (!scratchlistMode && scheduledAt == null && !attachments?.length
                 && props.session.metadata?.capabilities?.concurrentClients && /^\/(clear|new)\s*$/.test(text.trim())) {
                 const result = await props.api.clearConversation(props.session.id)
@@ -1182,7 +1197,7 @@ function SessionChatInner(props: SessionChatProps) {
             }
             return props.onSend(text, attachments, scheduledAt, deliveryMode)
         },
-        [props.onSend, props.api, props.session.id, props.session.metadata?.capabilities?.concurrentClients, navigate, scratchlist, scratchlistMode],
+        [props.onSend, props.fleetCommand, props.api, props.session.id, props.session.metadata?.capabilities?.concurrentClients, navigate, scratchlist, scratchlistMode],
     )
     const agentFlavor = props.session.metadata?.flavor ?? null
     const supportsModelReasoningEffort = agentFlavor === 'codex' || agentFlavor === 'opencode' || agentFlavor === 'dsh'
@@ -2541,6 +2556,21 @@ function SessionChatInner(props: SessionChatProps) {
                     </div>
 
                     <div className={outlineOpen ? 'max-sm:hidden' : undefined}>
+                        {fleetPicker && props.fleetCommand && <section className="mx-auto max-w-content px-4 py-2 text-sm">
+                            <label>切换对话 <select defaultValue="" onChange={e => {
+                                const target = e.target.value
+                                if (target) void props.fleetCommand!(target).then(() => setFleetPicker(false)).catch(e => setFleetError(String(e)))
+                            }}>
+                                <option value="">选择历史对话</option>
+                                {props.fleetHistory?.filter(row => row.id !== props.session.id).map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
+                            </select></label>
+                            <button className="ml-2 underline" onClick={() => setFleetPicker(false)}>关闭</button>
+                            {fleetError && <p role="alert">{fleetError}</p>}
+                        </section>}
+                        {props.session.active && props.viewMode === 'tail' && Object.entries(props.session.agentState?.fleetDrafts ?? {}).map(([key, text]) =>
+                            props.messages.some(msg => msg.localId === key) ? null : <div key={key}
+                                className="mx-auto max-h-32 w-full max-w-content overflow-auto whitespace-pre-wrap px-4 py-2 text-sm"
+                                aria-label="Codex 正在回复">{text}</div>)}
                         {codexCollaborationModeSupported && codexModelsState.error ? (
                             <div className="px-3 pb-2">
                                 <div className="mx-auto w-full max-w-content rounded-md bg-[var(--app-subtle-bg)] p-3 text-sm text-red-600">

@@ -886,6 +886,10 @@ export class RpcGateway {
         return await this.rpcCall(`${sessionId}:${method}`, params, timeoutMs)
     }
 
+    async paneFleet(machineId: string, request: unknown): Promise<unknown> {
+        return this.machineRpc(machineId, RPC_METHODS.PaneFleet, request, 120_000)
+    }
+
     private async machineRpc(
         machineId: string,
         method: string,

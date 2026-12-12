@@ -6,6 +6,11 @@ import { printCliHelp } from './help'
 export async function runCli(): Promise<void> {
     const args = getCliArgs()
 
+    if (args[0] === 'panefleet-pane') {
+        const { followPane } = await import('@/runner/paneFleetTerminal')
+        return followPane(args[1])
+    }
+
     if (args[0] === '--help' || args[0] === '-h' || args[0] === 'help') {
         printCliHelp()
         return

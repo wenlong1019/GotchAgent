@@ -655,7 +655,7 @@ export async function startRunner(options: { workspaceRoots?: string[] } = {}): 
     // Spawn a new session (sessionId reserved for future --resume functionality)
     let spawnSession!: SpawnDeduplicator;
     const spawnSessionOnce = async (options: SpawnSessionOptions): Promise<SpawnSessionResult> => {
-      logger.debugLargeJson('[RUNNER RUN] Spawning session', options);
+      logger.debugLargeJson('[RUNNER RUN] Spawning session', options.fleet ? { directory: options.directory, profileId: options.fleet.profileId } : options);
 
       const { directory, sessionId, machineId, approvedNewDirectoryCreation = true } = options;
       const agent = options.agent ?? 'claude';
@@ -886,7 +886,18 @@ export async function startRunner(options: { workspaceRoots?: string[] } = {}): 
             // high-water mark. Placed before process.env so users can override it.
             BUN_JSC_forceRAMSize: String(256 * 1024 * 1024),
             ...process.env,
-            ...extraEnv
+            ...extraEnv,
+            ...(options.fleet ? {
+              CODEX_HOME: options.fleet.home,
+              PANEFLEET_INITIAL_ID: options.fleet.initialId,
+              PANEFLEET_PROFILE: options.fleet.profileId,
+              OPENAI_API_KEY: options.fleet.apiKey,
+              CODEX_API_KEY: undefined,
+              OPENAI_BASE_URL: undefined,
+              OPENAI_ORG_ID: undefined,
+              CODEX_ACCESS_TOKEN: undefined,
+              CODEX_AUTH_JSON: undefined
+            } : {})
           }
         });
         happyProcess.once('exit', () => {

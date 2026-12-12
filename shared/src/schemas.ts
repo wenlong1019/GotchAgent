@@ -508,6 +508,7 @@ export type AgentStateCompletedRequest = z.infer<typeof AgentStateCompletedReque
 export const AgentStateSchema = z.object({
     controlledByUser: z.boolean().nullish(),
     // Current actionable shared Codex proposal; content remains in the transcript.
+    fleetDrafts: z.record(z.string(), z.string()).nullish(),
     codexPlanProposalId: z.string().nullish(),
     // Observed dequeue during live context compaction; not a consumption ACK.
     codexCompactionPendingMessageIds: z.array(z.string()).nullish(),

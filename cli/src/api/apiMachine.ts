@@ -634,6 +634,10 @@ export class ApiMachineClient {
     }
 
     setRPCHandlers({ spawnSession, stopSession, requestShutdown }: MachineRpcHandlers): void {
+        this.rpcHandlerManager.registerHandler(RPC_METHODS.PaneFleet, async raw => {
+            const { runFleetAction } = await import('@/runner/paneFleet')
+            return runFleetAction(raw, this.machine.id, path => this.pathPolicy.allowsSpawn(path), spawnSession)
+        })
         this.rpcHandlerManager.registerHandler(RPC_METHODS.ForkArchivedCodex, async (raw: unknown) => {
             const request = ForkArchivedCodexRequestSchema.parse(raw)
             const { forkArchivedCodex } = await import('@/codex/shared/archivedFork')

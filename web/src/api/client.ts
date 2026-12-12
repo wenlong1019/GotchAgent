@@ -1348,6 +1348,16 @@ export class ApiClient {
         )
     }
 
+    async fleetAgents() {
+        return this.request<{ agents: import('@hapi/protocol/paneFleet').FleetAgent[] }>('/api/fleet')
+    }
+
+    async fleetAction(id: string, intent: import('@hapi/protocol/paneFleet').FleetAction) {
+        return this.request<import('@hapi/protocol/paneFleet').FleetStatus>(`/api/fleet/${encodeURIComponent(id)}`, {
+            method: 'POST', body: JSON.stringify(intent)
+        })
+    }
+
     async spawnSession(
         machineId: string,
         directory: string,

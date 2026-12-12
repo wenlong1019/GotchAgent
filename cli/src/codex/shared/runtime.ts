@@ -56,8 +56,11 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
     const env: NodeJS.ProcessEnv = { ...process.env, CODEX_HOME: home };
     // Every thread injects its own identity. A launch from another agent must not inherit that root's identity.
     delete env.HAPI_SESSION_ID;
+    delete env.PANEFLEET_INITIAL_ID;
+    delete env.PANEFLEET_PROFILE;
     let server: ChildProcess | undefined;
     let gateway: Awaited<ReturnType<typeof startCodexGateway>> | undefined;
+    let paneGateway: typeof gateway;
     let stopping = false;
     let failure: unknown;
     let shutdownPromise: Promise<void> | undefined;
@@ -126,6 +129,7 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             // No root may materialize after cleanup took its snapshot.
             await gateway?.close().catch(() => {});
             await startup.catch(() => {});
+            await paneGateway?.close().catch(() => {});
             while (operations.size) await Promise.allSettled([...operations]);
             let timer: ReturnType<typeof setTimeout> | undefined;
             try {
@@ -337,6 +341,78 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
         }
         return undefined;
     });
+    // Only the dedicated pane socket can acknowledge a selection or originate native navigation.
+    let paneConnection: string | undefined;
+    let navigating = false;
+    const admissions = new Map<string, number>();
+    const startPaneGateway = async () => {
+        const fleet = runtime.fleet!;
+        return startCodexGateway({ upstream, path: join(sockets, 'pane.sock'), token, hooks: {
+            before: async (request, connection) => {
+                const method = request.method;
+                const params = record(request.params);
+                if (params.ephemeral === true) return before(request, connection);
+                if (['thread/start', 'thread/fork', 'thread/resume'].includes(method ?? '')) {
+                    if (navigating || admissions.size || (paneConnection && paneConnection !== connection)) {
+                        throw new Error('Another pane navigation is pending');
+                    }
+                    if (!fleet.ready && (method !== 'thread/resume' || params.threadId !== runtime.sessions[fleet.current]?.threadId)) {
+                        throw new Error('Waiting for pane to resume the selected thread');
+                    }
+                    admissions.set(connection, fleet.version);
+                    try { return await before(request, connection); }
+                    catch (error) { admissions.delete(connection); throw error; }
+                }
+                if ((method?.startsWith('turn/') || method?.startsWith('thread/queue/')) &&
+                    (!fleet.ready || navigating || paneConnection !== connection || (params.threadId && params.threadId !== runtime.sessions[fleet.current]?.threadId))) {
+                    throw new Error('Waiting for pane attachment');
+                }
+                return before(request, connection);
+            },
+            after: async (request, response, connection) => {
+                const navigation = ['thread/start', 'thread/fork', 'thread/resume'].includes(request.method ?? '') && record(request.params).ephemeral !== true;
+                try {
+                    const replay = await after(request, response, connection);
+                    if (navigation && !response.error && admissions.get(connection) === fleet.version) {
+                        const threadId = string(record(record(response.result).thread).id);
+                        const root = roots.get(threadId ?? '');
+                        if (!root) throw new Error('Native thread has no HAPI binding');
+                        const next = root.session.sessionId;
+                        if (fleet.current !== next) fleet.version++;
+                        fleet.current = next; fleet.ready = true; paneConnection = connection;
+                        await persist();
+                    }
+                    return replay;
+                } finally { if (navigation) admissions.delete(connection); }
+            },
+            disconnected: connection => {
+                admissions.delete(connection);
+                if (paneConnection === connection) {
+                    paneConnection = undefined; fleet.ready = false;
+                    void persist().catch(error => logger.debug('[PaneFleet] pane disconnected', error));
+                }
+            },
+            control: async () => { throw new Error('Unsupported pane control'); }
+        } });
+    };
+    const switchPane = async (sid: string, params: Record<string, unknown>) => {
+        const fleet = runtime.fleet;
+        if (!fleet || navigating || admissions.size || !fleet.ready || fleet.current !== sid || fleet.version !== params.version) {
+            throw new Error('Agent selection changed or pane is reconnecting. Refresh the current conversation.');
+        }
+        navigating = true;
+        try {
+            const current = roots.get(runtime.sessions[sid].threadId)!;
+            if (runtime.pendingCreations?.length) throw new Error('Unconfirmed thread creation; inspect the runtime before retrying');
+            const target = typeof params.target === 'string'
+                ? roots.get(runtime.sessions[params.target]?.threadId)
+                : await current.newConversation();
+            if (!target) throw new Error('Conversation is not active in this runtime');
+            fleet.current = target.session.sessionId; fleet.version++; fleet.ready = false;
+            await persist();
+            return { sessionId: fleet.current };
+        } finally { navigating = false; }
+    };
     const signal = () => { void shutdown(); };
     abortSignal?.addEventListener('abort', signal, { once: true });
     process.on('SIGTERM', signal); process.on('SIGINT', signal); process.on('SIGHUP', signal);
@@ -373,6 +449,7 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
                 const sid = string(record(params).sessionId); const root = [...roots.values()].find(root => root.session.sessionId === sid);
                 if (!root) throw new Error('Shared session not found');
                 if (method === 'hapi/stopSession') { await end(root); return { stopped: true }; }
+                if (method === 'hapi/fleetSwitch') return switchPane(root.session.sessionId, record(params));
                 if (method === 'hapi/attach') return { threadId: root.threadId };
                 throw new Error('Unknown runtime control');
             }) } });
@@ -414,6 +491,13 @@ export async function runSharedRuntime(options: SharedLaunchOptions, onReady?: (
             await bind(root, response, false, options);
         } else root = await create('thread/start', { ...launch.threadParams, cwd: launch.cwd }, undefined, options);
         assertRunning();
+        if (options.startedBy === 'runner' && process.env.PANEFLEET_INITIAL_ID && process.env.PANEFLEET_PROFILE) {
+            runtime.fleet = { initialId: process.env.PANEFLEET_INITIAL_ID, profileId: process.env.PANEFLEET_PROFILE,
+                cwd: launch.cwd, current: root.session.sessionId, version: 1, ready: false, endpoint: '' };
+            paneGateway = await startPaneGateway();
+            runtime.fleet.endpoint = paneGateway.endpoint;
+            await persist();
+        }
         onReady?.({ sessionId: root.session.sessionId, runtime });
     })();
     void startup.catch(error => { if (!stopping) void shutdown(error); });
